@@ -17,7 +17,7 @@
 - `datasets/category-classification/v0.1/README.md`: 분류 기준, 예외 상태와 검수 절차.
 - `datasets/category-classification/v0.1/categories.json`: 카테고리 20개 ID.
 - `datasets/category-classification/v0.1/draft.csv`, `draft.jsonl`: 동일한 220건의 두 가지 형식.
-- `docs/superpowers/plans/2026-12-01-spending-ai-lab.md`: 백엔드부터 평가/학습까지의 단계별 계획.
+- `docs/AI_EXPERIMENT_PLAN.md`: 백엔드부터 평가/학습까지의 단계별 계획.
 
 ## 이번 담당 작업
 
