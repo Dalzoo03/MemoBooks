@@ -1,0 +1,221 @@
+﻿id,text,category_id,category,decision,scenario_group,source,review_status,split
+food-001,점심 김치찌개 9000원,food,식비,classified,food-001,assistant_authored_synthetic,pending_human_review,unassigned
+food-002,삼겹살 6000,food,식비,classified,food-002,assistant_authored_synthetic,pending_human_review,unassigned
+food-003,저녁에 초밥 먹고 2만 원,food,식비,classified,food-003,assistant_authored_synthetic,pending_human_review,unassigned
+food-004,배달로 치킨 시켰어,food,식비,classified,food-004,assistant_authored_synthetic,pending_human_review,unassigned
+food-005,구내식당 식권 샀다,food,식비,classified,food-005,assistant_authored_synthetic,pending_human_review,unassigned
+food-006,편의점 도시락으로 점심 해결,food,식비,classified,food-006,assistant_authored_synthetic,pending_human_review,unassigned
+food-007,아침에 김밥 사먹음,food,식비,classified,food-007,assistant_authored_synthetic,pending_human_review,unassigned
+food-008,햄버거 세트로 저녁 먹었어,food,식비,classified,food-008,assistant_authored_synthetic,pending_human_review,unassigned
+food-009,친구랑 쌀국수 먹었어,food,식비,classified,food-009,assistant_authored_synthetic,pending_human_review,unassigned
+food-010,회사 근처 백반집에서 밥값 냈어,food,식비,classified,food-010,assistant_authored_synthetic,pending_human_review,unassigned
+cafe_snack-001,아메리카노 4500원,cafe_snack,카페·간식,classified,cafe_snack-001,assistant_authored_synthetic,pending_human_review,unassigned
+cafe_snack-002,퇴근길 붕어빵 삼천원,cafe_snack,카페·간식,classified,cafe_snack-002,assistant_authored_synthetic,pending_human_review,unassigned
+cafe_snack-003,카페에서 라테 마심,cafe_snack,카페·간식,classified,cafe_snack-003,assistant_authored_synthetic,pending_human_review,unassigned
+cafe_snack-004,편의점에서 간식으로 과자 샀어,cafe_snack,카페·간식,classified,cafe_snack-004,assistant_authored_synthetic,pending_human_review,unassigned
+cafe_snack-005,디저트로 마카롱 샀다,cafe_snack,카페·간식,classified,cafe_snack-005,assistant_authored_synthetic,pending_human_review,unassigned
+cafe_snack-006,오후 간식으로 빵 하나,cafe_snack,카페·간식,classified,cafe_snack-006,assistant_authored_synthetic,pending_human_review,unassigned
+cafe_snack-007,목말라서 탄산음료 샀어,cafe_snack,카페·간식,classified,cafe_snack-007,assistant_authored_synthetic,pending_human_review,unassigned
+cafe_snack-008,출근길 테이크아웃 커피,cafe_snack,카페·간식,classified,cafe_snack-008,assistant_authored_synthetic,pending_human_review,unassigned
+cafe_snack-009,아이스크림 사먹음,cafe_snack,카페·간식,classified,cafe_snack-009,assistant_authored_synthetic,pending_human_review,unassigned
+cafe_snack-010,카페 케이크 한 조각 결제,cafe_snack,카페·간식,classified,cafe_snack-010,assistant_authored_synthetic,pending_human_review,unassigned
+groceries-001,집에서 요리할 쌀 샀어,groceries,장보기·생필품,classified,groceries-001,assistant_authored_synthetic,pending_human_review,unassigned
+groceries-002,마트에서 일주일치 식재료 장봄,groceries,장보기·생필품,classified,groceries-002,assistant_authored_synthetic,pending_human_review,unassigned
+groceries-003,휴지 30롤 주문,groceries,장보기·생필품,classified,groceries-003,assistant_authored_synthetic,pending_human_review,unassigned
+groceries-004,세탁세제 리필 구매,groceries,장보기·생필품,classified,groceries-004,assistant_authored_synthetic,pending_human_review,unassigned
+groceries-005,편의점에서 주방세제 샀어,groceries,장보기·생필품,classified,groceries-005,assistant_authored_synthetic,pending_human_review,unassigned
+groceries-006,반찬 만들 채소 샀다,groceries,장보기·생필품,classified,groceries-006,assistant_authored_synthetic,pending_human_review,unassigned
+groceries-007,화장실 청소용 세정제 결제,groceries,장보기·생필품,classified,groceries-007,assistant_authored_synthetic,pending_human_review,unassigned
+groceries-008,설거지용 수세미 구매,groceries,장보기·생필품,classified,groceries-008,assistant_authored_synthetic,pending_human_review,unassigned
+groceries-009,요리할 계란 한 판 샀음,groceries,장보기·생필품,classified,groceries-009,assistant_authored_synthetic,pending_human_review,unassigned
+groceries-010,욕실용 두루마리 휴지 주문했어,groceries,장보기·생필품,classified,groceries-010,assistant_authored_synthetic,pending_human_review,unassigned
+transport-001,버스비 1500원,transport,교통,classified,transport-001,assistant_authored_synthetic,pending_human_review,unassigned
+transport-002,지하철 교통카드 충전했어,transport,교통,classified,transport-002,assistant_authored_synthetic,pending_human_review,unassigned
+transport-003,늦어서 택시 탔다,transport,교통,classified,transport-003,assistant_authored_synthetic,pending_human_review,unassigned
+transport-004,출퇴근 정기 교통권 구매,transport,교통,classified,transport-004,assistant_authored_synthetic,pending_human_review,unassigned
+transport-005,따릉이 이용권 결제,transport,교통,classified,transport-005,assistant_authored_synthetic,pending_human_review,unassigned
+transport-006,회사 출장 KTX 표 샀어,transport,교통,classified,transport-006,assistant_authored_synthetic,pending_human_review,unassigned
+transport-007,공항 출근용 버스 요금,transport,교통,classified,transport-007,assistant_authored_synthetic,pending_human_review,unassigned
+transport-008,시내버스 환승 요금 냄,transport,교통,classified,transport-008,assistant_authored_synthetic,pending_human_review,unassigned
+transport-009,집에 오는 택시비 결제,transport,교통,classified,transport-009,assistant_authored_synthetic,pending_human_review,unassigned
+transport-010,통근용 시외버스 승차권 샀다,transport,교통,classified,transport-010,assistant_authored_synthetic,pending_human_review,unassigned
+vehicle-001,주유 5만원,vehicle,차량,classified,vehicle-001,assistant_authored_synthetic,pending_human_review,unassigned
+vehicle-002,전기차 충전비 결제,vehicle,차량,classified,vehicle-002,assistant_authored_synthetic,pending_human_review,unassigned
+vehicle-003,회사 앞 주차장 요금,vehicle,차량,classified,vehicle-003,assistant_authored_synthetic,pending_human_review,unassigned
+vehicle-004,고속도로 통행료 냈다,vehicle,차량,classified,vehicle-004,assistant_authored_synthetic,pending_human_review,unassigned
+vehicle-005,자동차 엔진오일 교환,vehicle,차량,classified,vehicle-005,assistant_authored_synthetic,pending_human_review,unassigned
+vehicle-006,타이어 네 개 교체했어,vehicle,차량,classified,vehicle-006,assistant_authored_synthetic,pending_human_review,unassigned
+vehicle-007,셀프 세차장 이용료,vehicle,차량,classified,vehicle-007,assistant_authored_synthetic,pending_human_review,unassigned
+vehicle-008,자동차 정기검사 비용 냄,vehicle,차량,classified,vehicle-008,assistant_authored_synthetic,pending_human_review,unassigned
+vehicle-009,와이퍼 교체용품 구매,vehicle,차량,classified,vehicle-009,assistant_authored_synthetic,pending_human_review,unassigned
+vehicle-010,차량 배터리 교체했음,vehicle,차량,classified,vehicle-010,assistant_authored_synthetic,pending_human_review,unassigned
+shopping-001,내 운동화 새로 샀어,shopping,쇼핑,classified,shopping-001,assistant_authored_synthetic,pending_human_review,unassigned
+shopping-002,겨울 코트 결제,shopping,쇼핑,classified,shopping-002,assistant_authored_synthetic,pending_human_review,unassigned
+shopping-003,청바지 한 벌 구매,shopping,쇼핑,classified,shopping-003,assistant_authored_synthetic,pending_human_review,unassigned
+shopping-004,휴대폰 기기값 일시불 결제,shopping,쇼핑,classified,shopping-004,assistant_authored_synthetic,pending_human_review,unassigned
+shopping-005,집에서 쓸 냉장고 샀다,shopping,쇼핑,classified,shopping-005,assistant_authored_synthetic,pending_human_review,unassigned
+shopping-006,책상 의자 주문,shopping,쇼핑,classified,shopping-006,assistant_authored_synthetic,pending_human_review,unassigned
+shopping-007,양말 세 켤레 구매,shopping,쇼핑,classified,shopping-007,assistant_authored_synthetic,pending_human_review,unassigned
+shopping-008,내 가방 하나 샀어,shopping,쇼핑,classified,shopping-008,assistant_authored_synthetic,pending_human_review,unassigned
+shopping-009,소파 바꿨음,shopping,쇼핑,classified,shopping-009,assistant_authored_synthetic,pending_human_review,unassigned
+shopping-010,태블릿 구매 60만원,shopping,쇼핑,classified,shopping-010,assistant_authored_synthetic,pending_human_review,unassigned
+culture_hobby-001,영화표 15000원,culture_hobby,문화·취미,classified,culture_hobby-001,assistant_authored_synthetic,pending_human_review,unassigned
+culture_hobby-002,뮤지컬 공연 티켓 구매,culture_hobby,문화·취미,classified,culture_hobby-002,assistant_authored_synthetic,pending_human_review,unassigned
+culture_hobby-003,게임 아이템 결제,culture_hobby,문화·취미,classified,culture_hobby-003,assistant_authored_synthetic,pending_human_review,unassigned
+culture_hobby-004,취미로 조립할 프라모델 샀어,culture_hobby,문화·취미,classified,culture_hobby-004,assistant_authored_synthetic,pending_human_review,unassigned
+culture_hobby-005,방탈출 카페 이용료,culture_hobby,문화·취미,classified,culture_hobby-005,assistant_authored_synthetic,pending_human_review,unassigned
+culture_hobby-006,미술관 입장권 샀다,culture_hobby,문화·취미,classified,culture_hobby-006,assistant_authored_synthetic,pending_human_review,unassigned
+culture_hobby-007,보드게임 하나 구매,culture_hobby,문화·취미,classified,culture_hobby-007,assistant_authored_synthetic,pending_human_review,unassigned
+culture_hobby-008,취미용 기타 줄 교체,culture_hobby,문화·취미,classified,culture_hobby-008,assistant_authored_synthetic,pending_human_review,unassigned
+culture_hobby-009,노래방 이용료 냈어,culture_hobby,문화·취미,classified,culture_hobby-009,assistant_authored_synthetic,pending_human_review,unassigned
+culture_hobby-010,콘서트 티켓 결제했음,culture_hobby,문화·취미,classified,culture_hobby-010,assistant_authored_synthetic,pending_human_review,unassigned
+exercise-001,헬스장 한 달 등록,exercise,운동,classified,exercise-001,assistant_authored_synthetic,pending_human_review,unassigned
+exercise-002,수영 강습료 냈어,exercise,운동,classified,exercise-002,assistant_authored_synthetic,pending_human_review,unassigned
+exercise-003,필라테스 수업 결제,exercise,운동,classified,exercise-003,assistant_authored_synthetic,pending_human_review,unassigned
+exercise-004,요가원 등록비,exercise,운동,classified,exercise-004,assistant_authored_synthetic,pending_human_review,unassigned
+exercise-005,테니스 레슨 비용,exercise,운동,classified,exercise-005,assistant_authored_synthetic,pending_human_review,unassigned
+exercise-006,운동용 아령 샀다,exercise,운동,classified,exercise-006,assistant_authored_synthetic,pending_human_review,unassigned
+exercise-007,축구할 때 쓸 공 구매,exercise,운동,classified,exercise-007,assistant_authored_synthetic,pending_human_review,unassigned
+exercise-008,배드민턴 라켓 구매,exercise,운동,classified,exercise-008,assistant_authored_synthetic,pending_human_review,unassigned
+exercise-009,클라이밍 일일 이용권,exercise,운동,classified,exercise-009,assistant_authored_synthetic,pending_human_review,unassigned
+exercise-010,헬스 PT 열 번 결제,exercise,운동,classified,exercise-010,assistant_authored_synthetic,pending_human_review,unassigned
+medical-001,감기 진료비 냈어,medical,의료·건강,classified,medical-001,assistant_authored_synthetic,pending_human_review,unassigned
+medical-002,처방약 약국에서 결제,medical,의료·건강,classified,medical-002,assistant_authored_synthetic,pending_human_review,unassigned
+medical-003,치과 충치 치료,medical,의료·건강,classified,medical-003,assistant_authored_synthetic,pending_human_review,unassigned
+medical-004,정기 건강검진 비용,medical,의료·건강,classified,medical-004,assistant_authored_synthetic,pending_human_review,unassigned
+medical-005,물리치료 받고 계산,medical,의료·건강,classified,medical-005,assistant_authored_synthetic,pending_human_review,unassigned
+medical-006,안과 진료비 8000원,medical,의료·건강,classified,medical-006,assistant_authored_synthetic,pending_human_review,unassigned
+medical-007,피부염 치료 진료비,medical,의료·건강,classified,medical-007,assistant_authored_synthetic,pending_human_review,unassigned
+medical-008,병원 혈액검사 비용,medical,의료·건강,classified,medical-008,assistant_authored_synthetic,pending_human_review,unassigned
+medical-009,약국에서 상처 소독약 샀어,medical,의료·건강,classified,medical-009,assistant_authored_synthetic,pending_human_review,unassigned
+medical-010,의사 처방으로 받은 연고 결제,medical,의료·건강,classified,medical-010,assistant_authored_synthetic,pending_human_review,unassigned
+beauty-001,미용실 커트 2만원,beauty,미용,classified,beauty-001,assistant_authored_synthetic,pending_human_review,unassigned
+beauty-002,염색하고 결제했어,beauty,미용,classified,beauty-002,assistant_authored_synthetic,pending_human_review,unassigned
+beauty-003,네일아트 받음,beauty,미용,classified,beauty-003,assistant_authored_synthetic,pending_human_review,unassigned
+beauty-004,선크림 하나 샀다,beauty,미용,classified,beauty-004,assistant_authored_synthetic,pending_human_review,unassigned
+beauty-005,색조 화장품 구매,beauty,미용,classified,beauty-005,assistant_authored_synthetic,pending_human_review,unassigned
+beauty-006,얼굴 보습용 크림 주문,beauty,미용,classified,beauty-006,assistant_authored_synthetic,pending_human_review,unassigned
+beauty-007,미용 목적 피부관리 받았어,beauty,미용,classified,beauty-007,assistant_authored_synthetic,pending_human_review,unassigned
+beauty-008,눈썹 정리 시술 비용,beauty,미용,classified,beauty-008,assistant_authored_synthetic,pending_human_review,unassigned
+beauty-009,립스틱 구매했음,beauty,미용,classified,beauty-009,assistant_authored_synthetic,pending_human_review,unassigned
+beauty-010,미용실 파마 비용 냈다,beauty,미용,classified,beauty-010,assistant_authored_synthetic,pending_human_review,unassigned
+education-001,개발 공부용 책 샀어,education,교육,classified,education-001,assistant_authored_synthetic,pending_human_review,unassigned
+education-002,자격증 시험 응시료,education,교육,classified,education-002,assistant_authored_synthetic,pending_human_review,unassigned
+education-003,온라인 자바 강의 결제,education,교육,classified,education-003,assistant_authored_synthetic,pending_human_review,unassigned
+education-004,영어 학원 수강료 냄,education,교육,classified,education-004,assistant_authored_synthetic,pending_human_review,unassigned
+education-005,대학 등록금 납부,education,교육,classified,education-005,assistant_authored_synthetic,pending_human_review,unassigned
+education-006,코딩 학원 등록,education,교육,classified,education-006,assistant_authored_synthetic,pending_human_review,unassigned
+education-007,업무 공부할 기술 서적 구매,education,교육,classified,education-007,assistant_authored_synthetic,pending_human_review,unassigned
+education-008,토익 시험 접수비,education,교육,classified,education-008,assistant_authored_synthetic,pending_human_review,unassigned
+education-009,학습용 문제집 샀어,education,교육,classified,education-009,assistant_authored_synthetic,pending_human_review,unassigned
+education-010,프랑스어 수업 수강료 결제,education,교육,classified,education-010,assistant_authored_synthetic,pending_human_review,unassigned
+telecom-001,휴대폰 요금 납부,telecom,통신,classified,telecom-001,assistant_authored_synthetic,pending_human_review,unassigned
+telecom-002,집 인터넷 요금 냈어,telecom,통신,classified,telecom-002,assistant_authored_synthetic,pending_human_review,unassigned
+telecom-003,알뜰폰 이번 달 통신비,telecom,통신,classified,telecom-003,assistant_authored_synthetic,pending_human_review,unassigned
+telecom-004,업무용 전화 기본요금,telecom,통신,classified,telecom-004,assistant_authored_synthetic,pending_human_review,unassigned
+telecom-005,인터넷 설치비 결제,telecom,통신,classified,telecom-005,assistant_authored_synthetic,pending_human_review,unassigned
+telecom-006,휴대폰 데이터 추가 구매,telecom,통신,classified,telecom-006,assistant_authored_synthetic,pending_human_review,unassigned
+telecom-007,선불 유심 통신요금 충전,telecom,통신,classified,telecom-007,assistant_authored_synthetic,pending_human_review,unassigned
+telecom-008,집 유선전화 요금 납부,telecom,통신,classified,telecom-008,assistant_authored_synthetic,pending_human_review,unassigned
+telecom-009,해외 로밍 데이터 요금 냈다,telecom,통신,classified,telecom-009,assistant_authored_synthetic,pending_human_review,unassigned
+telecom-010,인터넷 회선 이전 설치비,telecom,통신,classified,telecom-010,assistant_authored_synthetic,pending_human_review,unassigned
+subscription-001,넷플릭스 월정액 결제,subscription,구독,classified,subscription-001,assistant_authored_synthetic,pending_human_review,unassigned
+subscription-002,유튜브 프리미엄 갱신,subscription,구독,classified,subscription-002,assistant_authored_synthetic,pending_human_review,unassigned
+subscription-003,음악 스트리밍 구독료,subscription,구독,classified,subscription-003,assistant_authored_synthetic,pending_human_review,unassigned
+subscription-004,클라우드 저장공간 월정액,subscription,구독,classified,subscription-004,assistant_authored_synthetic,pending_human_review,unassigned
+subscription-005,생산성 앱 연간 구독 결제,subscription,구독,classified,subscription-005,assistant_authored_synthetic,pending_human_review,unassigned
+subscription-006,전자책 구독 서비스 갱신,subscription,구독,classified,subscription-006,assistant_authored_synthetic,pending_human_review,unassigned
+subscription-007,OTT 정기결제 됐어,subscription,구독,classified,subscription-007,assistant_authored_synthetic,pending_human_review,unassigned
+subscription-008,사진 편집 앱 구독료 냈다,subscription,구독,classified,subscription-008,assistant_authored_synthetic,pending_human_review,unassigned
+subscription-009,뉴스 유료 구독 갱신,subscription,구독,classified,subscription-009,assistant_authored_synthetic,pending_human_review,unassigned
+subscription-010,소프트웨어 월 이용권 결제,subscription,구독,classified,subscription-010,assistant_authored_synthetic,pending_human_review,unassigned
+housing-001,이번 달 월세 냈어,housing,주거·공과금,classified,housing-001,assistant_authored_synthetic,pending_human_review,unassigned
+housing-002,아파트 관리비 납부,housing,주거·공과금,classified,housing-002,assistant_authored_synthetic,pending_human_review,unassigned
+housing-003,전기요금 3만원,housing,주거·공과금,classified,housing-003,assistant_authored_synthetic,pending_human_review,unassigned
+housing-004,도시가스 요금 결제,housing,주거·공과금,classified,housing-004,assistant_authored_synthetic,pending_human_review,unassigned
+housing-005,수도요금 냈다,housing,주거·공과금,classified,housing-005,assistant_authored_synthetic,pending_human_review,unassigned
+housing-006,자취방 도배 수리비,housing,주거·공과금,classified,housing-006,assistant_authored_synthetic,pending_human_review,unassigned
+housing-007,집 보일러 수리 비용,housing,주거·공과금,classified,housing-007,assistant_authored_synthetic,pending_human_review,unassigned
+housing-008,주거용 전세대출 이자 납부,housing,주거·공과금,classified,housing-008,assistant_authored_synthetic,pending_human_review,unassigned
+housing-009,집 현관 도어록 수리비,housing,주거·공과금,classified,housing-009,assistant_authored_synthetic,pending_human_review,unassigned
+housing-010,월세방 누수 수리비 냈어,housing,주거·공과금,classified,housing-010,assistant_authored_synthetic,pending_human_review,unassigned
+travel-001,여름휴가 호텔 예약금,travel,여행,classified,travel-001,assistant_authored_synthetic,pending_human_review,unassigned
+travel-002,제주도 여행 항공권 구매,travel,여행,classified,travel-002,assistant_authored_synthetic,pending_human_review,unassigned
+travel-003,여행 패키지 비용 결제,travel,여행,classified,travel-003,assistant_authored_synthetic,pending_human_review,unassigned
+travel-004,휴가 때 묵을 펜션 결제,travel,여행,classified,travel-004,assistant_authored_synthetic,pending_human_review,unassigned
+travel-005,여행용 숙소 예약했어,travel,여행,classified,travel-005,assistant_authored_synthetic,pending_human_review,unassigned
+travel-006,관광지 투어 참가비,travel,여행,classified,travel-006,assistant_authored_synthetic,pending_human_review,unassigned
+travel-007,부산 여행 가는 KTX 표,travel,여행,classified,travel-007,assistant_authored_synthetic,pending_human_review,unassigned
+travel-008,해외여행 현지 투어 비용,travel,여행,classified,travel-008,assistant_authored_synthetic,pending_human_review,unassigned
+travel-009,휴가용 캠핑장 숙박료,travel,여행,classified,travel-009,assistant_authored_synthetic,pending_human_review,unassigned
+travel-010,여행 중 리조트 숙박비 냈다,travel,여행,classified,travel-010,assistant_authored_synthetic,pending_human_review,unassigned
+insurance-001,실손보험 보험료 냈어,insurance,보험,classified,insurance-001,assistant_authored_synthetic,pending_human_review,unassigned
+insurance-002,자동차보험 갱신 결제,insurance,보험,classified,insurance-002,assistant_authored_synthetic,pending_human_review,unassigned
+insurance-003,치아보험 월 보험료,insurance,보험,classified,insurance-003,assistant_authored_synthetic,pending_human_review,unassigned
+insurance-004,운전자보험 납부,insurance,보험,classified,insurance-004,assistant_authored_synthetic,pending_human_review,unassigned
+insurance-005,화재보험 보험료 결제,insurance,보험,classified,insurance-005,assistant_authored_synthetic,pending_human_review,unassigned
+insurance-006,종신보험 이번 달 보험료,insurance,보험,classified,insurance-006,assistant_authored_synthetic,pending_human_review,unassigned
+insurance-007,여행자보험 가입비 냄,insurance,보험,classified,insurance-007,assistant_authored_synthetic,pending_human_review,unassigned
+insurance-008,반려동물 보험료 납부,insurance,보험,classified,insurance-008,assistant_authored_synthetic,pending_human_review,unassigned
+insurance-009,건강보험 고지서 납부,insurance,보험,classified,insurance-009,assistant_authored_synthetic,pending_human_review,unassigned
+insurance-010,보장성 암보험 보험료 냈다,insurance,보험,classified,insurance-010,assistant_authored_synthetic,pending_human_review,unassigned
+gift_event-001,친구 결혼식 축의금 10만원,gift_event,선물·경조사,classified,gift_event-001,assistant_authored_synthetic,pending_human_review,unassigned
+gift_event-002,동료 부친상 부의금 보냈어,gift_event,선물·경조사,classified,gift_event-002,assistant_authored_synthetic,pending_human_review,unassigned
+gift_event-003,엄마 생신 선물 구매,gift_event,선물·경조사,classified,gift_event-003,assistant_authored_synthetic,pending_human_review,unassigned
+gift_event-004,친구 생일 선물로 향수 샀어,gift_event,선물·경조사,classified,gift_event-004,assistant_authored_synthetic,pending_human_review,unassigned
+gift_event-005,조카 입학 축하금 줬다,gift_event,선물·경조사,classified,gift_event-005,assistant_authored_synthetic,pending_human_review,unassigned
+gift_event-006,결혼 축하 화환 주문,gift_event,선물·경조사,classified,gift_event-006,assistant_authored_synthetic,pending_human_review,unassigned
+gift_event-007,아빠 선물용 운동화 구매,gift_event,선물·경조사,classified,gift_event-007,assistant_authored_synthetic,pending_human_review,unassigned
+gift_event-008,친구 출산 축하 선물 결제,gift_event,선물·경조사,classified,gift_event-008,assistant_authored_synthetic,pending_human_review,unassigned
+gift_event-009,할머니 생신 용돈 드렸어,gift_event,선물·경조사,classified,gift_event-009,assistant_authored_synthetic,pending_human_review,unassigned
+gift_event-010,집들이 선물로 휴지 샀어,gift_event,선물·경조사,classified,gift_event-010,assistant_authored_synthetic,pending_human_review,unassigned
+dues-001,동호회 월 회비 납부,dues,회비·모임,classified,dues-001,assistant_authored_synthetic,pending_human_review,unassigned
+dues-002,동창회 연회비 냈다,dues,회비·모임,classified,dues-002,assistant_authored_synthetic,pending_human_review,unassigned
+dues-003,친목 모임 정기회비 입금,dues,회비·모임,classified,dues-003,assistant_authored_synthetic,pending_human_review,unassigned
+dues-004,회사 상조회 회비 납부,dues,회비·모임,classified,dues-004,assistant_authored_synthetic,pending_human_review,unassigned
+dues-005,독서 모임 운영 회비 냄,dues,회비·모임,classified,dues-005,assistant_authored_synthetic,pending_human_review,unassigned
+dues-006,사진 동아리 회비 결제,dues,회비·모임,classified,dues-006,assistant_authored_synthetic,pending_human_review,unassigned
+dues-007,지역 봉사 모임 회비 납부,dues,회비·모임,classified,dues-007,assistant_authored_synthetic,pending_human_review,unassigned
+dues-008,산악회 연회비 냈어,dues,회비·모임,classified,dues-008,assistant_authored_synthetic,pending_human_review,unassigned
+dues-009,대학 동문회 운영 회비,dues,회비·모임,classified,dues-009,assistant_authored_synthetic,pending_human_review,unassigned
+dues-010,취미 모임 공용 운영비 회비 냈다,dues,회비·모임,classified,dues-010,assistant_authored_synthetic,pending_human_review,unassigned
+tax_fee-001,주민세 납부했어,tax_fee,세금·수수료,classified,tax_fee-001,assistant_authored_synthetic,pending_human_review,unassigned
+tax_fee-002,자동차세 냈다,tax_fee,세금·수수료,classified,tax_fee-002,assistant_authored_synthetic,pending_human_review,unassigned
+tax_fee-003,재산세 고지서 납부,tax_fee,세금·수수료,classified,tax_fee-003,assistant_authored_synthetic,pending_human_review,unassigned
+tax_fee-004,종합소득세 납부,tax_fee,세금·수수료,classified,tax_fee-004,assistant_authored_synthetic,pending_human_review,unassigned
+tax_fee-005,해외송금 수수료 결제,tax_fee,세금·수수료,classified,tax_fee-005,assistant_authored_synthetic,pending_human_review,unassigned
+tax_fee-006,계좌 이체 수수료 냈어,tax_fee,세금·수수료,classified,tax_fee-006,assistant_authored_synthetic,pending_human_review,unassigned
+tax_fee-007,여권 발급 수수료 납부,tax_fee,세금·수수료,classified,tax_fee-007,assistant_authored_synthetic,pending_human_review,unassigned
+tax_fee-008,증명서 발급 수수료 결제,tax_fee,세금·수수료,classified,tax_fee-008,assistant_authored_synthetic,pending_human_review,unassigned
+tax_fee-009,은행 ATM 출금 수수료,tax_fee,세금·수수료,classified,tax_fee-009,assistant_authored_synthetic,pending_human_review,unassigned
+tax_fee-010,카드 연회비 청구됨,tax_fee,세금·수수료,classified,tax_fee-010,assistant_authored_synthetic,pending_human_review,unassigned
+other-001,비영리단체에 정기 후원금 냈어,other,기타,classified,other-001,assistant_authored_synthetic,pending_human_review,unassigned
+other-002,유기동물 보호소에 기부했어,other,기타,classified,other-002,assistant_authored_synthetic,pending_human_review,unassigned
+other-003,반려견 사료 샀다,other,기타,classified,other-003,assistant_authored_synthetic,pending_human_review,unassigned
+other-004,고양이 모래 주문,other,기타,classified,other-004,assistant_authored_synthetic,pending_human_review,unassigned
+other-005,반려견 미용 비용 결제,other,기타,classified,other-005,assistant_authored_synthetic,pending_human_review,unassigned
+other-006,강아지 동물병원 진료비,other,기타,classified,other-006,assistant_authored_synthetic,pending_human_review,unassigned
+other-007,자선 모금함에 기부금 냈어,other,기타,classified,other-007,assistant_authored_synthetic,pending_human_review,unassigned
+other-008,반려묘 장난감 구매,other,기타,classified,other-008,assistant_authored_synthetic,pending_human_review,unassigned
+other-009,유기견 구조단체 후원금 보냈어,other,기타,classified,other-009,assistant_authored_synthetic,pending_human_review,unassigned
+other-010,반려견 돌봄 위탁 비용 냈다,other,기타,classified,other-010,assistant_authored_synthetic,pending_human_review,unassigned
+edge-001,편의점 5000원,,,needs_review,edge-001,assistant_authored_synthetic,pending_human_review,unassigned
+edge-002,쿠팡에서 3만원 썼어,,,needs_review,edge-002,assistant_authored_synthetic,pending_human_review,unassigned
+edge-003,회비 냈어,,,needs_review,edge-003,assistant_authored_synthetic,pending_human_review,unassigned
+edge-004,매달 이용료 9900원,,,needs_review,edge-004,assistant_authored_synthetic,pending_human_review,unassigned
+edge-005,카드로 만원 결제,,,needs_review,edge-005,assistant_authored_synthetic,pending_human_review,unassigned
+edge-006,마트에서 샀어,,,needs_review,edge-006,assistant_authored_synthetic,pending_human_review,unassigned
+edge-007,병원인지 미용인지 모를 피부 시술 결제,,,needs_review,edge-007,assistant_authored_synthetic,pending_human_review,unassigned
+edge-008,점심하고 커피 합쳐서 15000원,,,needs_review,edge-008,assistant_authored_synthetic,pending_human_review,unassigned
+edge-009,청소세제랑 우유 같이 샀어,,,needs_review,edge-009,assistant_authored_synthetic,pending_human_review,unassigned
+edge-010,친구에게 3만원 보냈어,,,needs_review,edge-010,assistant_authored_synthetic,pending_human_review,unassigned
+edge-011,내일 운동화 사야지,,,not_expense,edge-011,assistant_authored_synthetic,pending_human_review,unassigned
+edge-012,이번 달 커피 줄이고 싶어,,,not_expense,edge-012,assistant_authored_synthetic,pending_human_review,unassigned
+edge-013,치킨 가격이 얼마야,,,not_expense,edge-013,assistant_authored_synthetic,pending_human_review,unassigned
+edge-014,아직 결제 안 했어,,,not_expense,edge-014,assistant_authored_synthetic,pending_human_review,unassigned
+edge-015,지난주 소비 내역 보여줘,,,not_expense,edge-015,assistant_authored_synthetic,pending_human_review,unassigned
+edge-016,월급 300만원 받았어,,,out_of_scope,edge-016,assistant_authored_synthetic,pending_human_review,unassigned
+edge-017,내 계좌에서 내 적금으로 20만원 옮겼어,,,out_of_scope,edge-017,assistant_authored_synthetic,pending_human_review,unassigned
+edge-018,지난달 구매 건 환불 받았어,,,out_of_scope,edge-018,assistant_authored_synthetic,pending_human_review,unassigned
+edge-019,기록한 카드 사용액의 카드대금 납부,,,out_of_scope,edge-019,assistant_authored_synthetic,pending_human_review,unassigned
+edge-020,대출 원금 10만원 갚았어,,,out_of_scope,edge-020,assistant_authored_synthetic,pending_human_review,unassigned
