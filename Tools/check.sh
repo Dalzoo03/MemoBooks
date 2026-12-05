@@ -15,7 +15,7 @@ if [[ "${1:-}" == "--ai" ]]; then
 fi
 if [[ $# -ne 0 ]]; then echo "Usage: $0 [--ai [report.json]]" >&2; exit 64; fi
 xcrun swiftc -module-cache-path "$work_dir/modules" \
-  MemoBooks/Services/DraftValidation.swift MemoBooks/Models/LedgerTypes.swift \
+  MemoBooks/Services/DraftValidation.swift MemoBooks/Models/LedgerTypes.swift MemoBooks/Services/CategoryRetriever.swift \
   Tests/main.swift -o "$work_dir/validation"
 "$work_dir/validation"
 xcrun swiftc -parse-as-library -module-cache-path "$work_dir/modules" \

@@ -382,18 +382,20 @@ struct EntryView: View {
                 memo = result.draft.memo
                 kind = result.kind; category = result.category; date = result.date
                 wasAI = true; showPreview = true
-            } catch ParsingError.needsReview where !serverEnabled && InputHints.amount(in: original) != nil {
+            } catch {
+                guard requestID == id, !Task.isCancelled else { return }
                 // Amount is known but the model is unsure (unknown item, mixed purchase, possible transfer):
                 // show the draft and ask the user to choose instead of failing.
-                guard requestID == id, !Task.isCancelled else { return }
-                amount = String(InputHints.amount(in: original)!)
+                guard case ParsingError.needsReview = error, !serverEnabled, let hinted = InputHints.amount(in: original) else {
+                    errorMessage = "정리하지 못했어요. \(error.localizedDescription) 직접 입력도 가능해요."
+                    if requestID == id { isLoading = false; request = nil }
+                    return
+                }
+                amount = String(hinted)
                 memo = original.trimmingCharacters(in: .whitespacesAndNewlines)
                 date = ((try? InputHints.date(in: original, today: today)) ?? nil) ?? today
                 kind = .expense; category = .other
                 wasAI = true; showPreview = true; mustPickCategory = true
-            } catch {
-                guard requestID == id, !Task.isCancelled else { return }
-                errorMessage = "정리하지 못했어요. \(error.localizedDescription) 직접 입력도 가능해요."
             }
             if requestID == id { isLoading = false; request = nil }
         }

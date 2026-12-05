@@ -64,14 +64,16 @@ struct CategoryRetriever: Sendable {
         return norm == 0 ? v : v.mapValues { $0 / norm }
     }
 
+    // Compiled once; termFrequency runs for every corpus row at load and for every query.
+    private static let amountRegex = try! NSRegularExpression(pattern: #"\d[\d,]*\s*(?:만\s*원|만원|천원|원|만)?"#)
+    private static let wordRegex = try! NSRegularExpression(pattern: "[가-힣a-z]+")
+
     static func termFrequency(_ text: String) -> [String: Int] {
-        let cleaned = text.lowercased().replacingOccurrences(
-            of: #"\d[\d,]*\s*(?:만\s*원|만원|천원|원|만)?"#, with: " ", options: .regularExpression)
-        var words: [String] = []
-        if let regex = try? NSRegularExpression(pattern: "[가-힣a-z]+") {
-            let ns = cleaned as NSString
-            words = regex.matches(in: cleaned, range: NSRange(location: 0, length: ns.length)).map { ns.substring(with: $0.range) }
-        }
+        let lowered = text.lowercased()
+        let cleaned = amountRegex.stringByReplacingMatches(
+            in: lowered, range: NSRange(location: 0, length: (lowered as NSString).length), withTemplate: " ")
+        let ns = cleaned as NSString
+        let words = wordRegex.matches(in: cleaned, range: NSRange(location: 0, length: ns.length)).map { ns.substring(with: $0.range) }
         var grams = words
         let compact = Array(words.joined())
         for n in 2...3 where compact.count >= n {

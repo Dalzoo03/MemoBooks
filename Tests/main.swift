@@ -56,6 +56,22 @@ check(ExpenseCategory.categories(for: .income).allSatisfy { $0.serverID == nil }
 for (legacy, current) in [("카페", "카페·간식"), ("문화", "문화·취미"), ("의료", "의료·건강"), ("주거", "주거·공과금"), ("식비", "식비"), ("미정", "미정")] {
     check(ExpenseCategory.normalized(legacy) == current, "legacy name \(legacy) -> \(current)")
 }
+// On-device RAG corpus: bundled file loads, retrieval finds the right neighbours, every decision formats.
+let retriever = try CategoryRetriever(contentsOf: URL(fileURLWithPath: "MemoBooks/Resources/category_examples.json"))
+check(retriever.count == 835, "RAG corpus is the 835-row train split")
+check(retriever.search("스벅 아이스 아메리카노 4500", k: 8).contains { $0.c == "cafe_snack" }, "cafe query retrieves cafe_snack examples")
+check(retriever.search("", k: 8).isEmpty && retriever.promptSection(for: "1234").isEmpty, "empty or digits-only query adds no examples")
+let section = retriever.promptSection(for: "월급 입금 이체 환불 편의점 결제", k: 40)
+check(section.hasPrefix("비슷한 입력의 정답 사례:") && section.split(separator: "\n").count == 41, "prompt section lists k examples")
+check(section.contains("→ 지출, 카테고리 ") && section.contains("needsReview=true") && section.contains("지출 아님"), "all decision kinds are formatted")
+let corpus = try JSONDecoder().decode([CategoryRetriever.Example].self,
+    from: Data(contentsOf: URL(fileURLWithPath: "MemoBooks/Resources/category_examples.json")))
+check(corpus.allSatisfy { $0.d != "classified" || ExpenseCategory(serverID: $0.c ?? "") != nil }, "every classified example maps to an app category")
+check(Set(corpus.map(\.d)) == ["classified", "needs_review", "not_expense", "out_of_scope"], "corpus has the four decisions")
+let evalTexts = Set(try String(contentsOfFile: "datasets/category-classification/v0.2/eval_independent.jsonl", encoding: .utf8)
+    .split(separator: "\n").map { try JSONDecoder().decode([String: String?].self, from: Data($0.utf8))["text"]!! })
+check(corpus.allSatisfy { !evalTexts.contains($0.t) }, "no independent-eval text leaks into the RAG corpus")
+
 // Server /classify responses map to app decisions; anything malformed is needsReview.
 func server(_ json: String) -> ServerClassification { ServerClassification.decode(Data(json.utf8)) }
 check(server(#"{"decision":"classified","category_id":"cafe_snack","category":"카페·간식","latency_ms":700}"#) == .classified(.cafe), "server classified")

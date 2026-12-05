@@ -95,7 +95,7 @@ enum InputHints {
     private static let counters = "인분|개입|개월|개|장|팩|병|잔|인치|시간|게임|년|호선|호|회|권|켤레|벌|마리|박|명|인|매|알|정|포|캔|봉|판|줄|그릇|접시|세트|대|층|번|kg|g|ml|L|cm|mm|GB|TB|M"
 
     static func withoutQuantities(_ text: String) -> String {
-        text.replacingOccurrences(of: #"(?<=[A-Za-z가-힣])[0-9]+"#, with: "", options: .regularExpression)
+        text.replacingOccurrences(of: #"(?<=[A-Za-z가-힣])[0-9]{1,2}(?![0-9,.]|\s*(?:억|만|천|백|십|원))"#, with: "", options: .regularExpression)
             .replacingOccurrences(of: #"[0-9]+(?:\.[0-9]+)?\s*(?:\#(counters))(?![0-9])"#, with: "", options: .regularExpression)
             .replacingOccurrences(of: #"[0-9]+(?=[A-Z]{2,})"#, with: "", options: .regularExpression)
     }
