@@ -1,0 +1,82 @@
+[
+  {
+    "id": "food",
+    "name": "식비"
+  },
+  {
+    "id": "cafe_snack",
+    "name": "카페·간식"
+  },
+  {
+    "id": "groceries",
+    "name": "장보기·생필품"
+  },
+  {
+    "id": "transport",
+    "name": "교통"
+  },
+  {
+    "id": "vehicle",
+    "name": "차량"
+  },
+  {
+    "id": "shopping",
+    "name": "쇼핑"
+  },
+  {
+    "id": "culture_hobby",
+    "name": "문화·취미"
+  },
+  {
+    "id": "exercise",
+    "name": "운동"
+  },
+  {
+    "id": "medical",
+    "name": "의료·건강"
+  },
+  {
+    "id": "beauty",
+    "name": "미용"
+  },
+  {
+    "id": "education",
+    "name": "교육"
+  },
+  {
+    "id": "telecom",
+    "name": "통신"
+  },
+  {
+    "id": "subscription",
+    "name": "구독"
+  },
+  {
+    "id": "housing",
+    "name": "주거·공과금"
+  },
+  {
+    "id": "travel",
+    "name": "여행"
+  },
+  {
+    "id": "insurance",
+    "name": "보험"
+  },
+  {
+    "id": "gift_event",
+    "name": "선물·경조사"
+  },
+  {
+    "id": "dues",
+    "name": "회비·모임"
+  },
+  {
+    "id": "tax_fee",
+    "name": "세금·수수료"
+  },
+  {
+    "id": "other",
+    "name": "기타"
+  }
+]

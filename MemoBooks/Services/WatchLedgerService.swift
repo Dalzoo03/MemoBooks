@@ -11,7 +11,7 @@ import SwiftData
             return WatchLedgerDraft(id: id, amount: existing.amount, memo: existing.memo, category: existing.category,
                 kind: existing.kind, date: existing.date, createdAt: existing.createdAt)
         }
-        let record = Expense(amount: draft.amount, category: draft.category, memo: draft.memo.trimmingCharacters(in: .whitespacesAndNewlines),
+        let record = Expense(amount: draft.amount, category: ExpenseCategory.normalized(draft.category), memo: draft.memo.trimmingCharacters(in: .whitespacesAndNewlines),
             date: draft.date, isAiClassified: true, kind: draft.kind, recordID: id, createdAt: draft.createdAt)
         context.insert(record)
         do { try context.save() }

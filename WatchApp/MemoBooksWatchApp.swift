@@ -91,7 +91,7 @@ struct WatchDraftView: View {
                 Picker("유형", selection: $draft.kind) {
                     ForEach(TransactionKind.allCases) { Text($0.title).tag($0) }
                 }.onChange(of: draft.kind) { _, value in
-                    if ExpenseCategory(rawValue: draft.category)?.kind != value { draft.category = ExpenseCategory.fallback(for: value).rawValue }
+                    if ExpenseCategory(stored: draft.category)?.kind != value { draft.category = ExpenseCategory.fallback(for: value).rawValue }
                 }
                 TextField("금액 (원)", text: $amount)
                 Picker("분류", selection: $draft.category) {

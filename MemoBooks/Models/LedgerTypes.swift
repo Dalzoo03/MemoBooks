@@ -6,11 +6,59 @@ enum TransactionKind: String, Codable, CaseIterable, Identifiable, Sendable {
     var title: String { self == .expense ? "지출" : "수입" }
 }
 
+// Expense cases mirror datasets/category-classification/v0.2/categories.json (20 fixed IDs).
+// Raw values are the Korean names persisted in SwiftData and backups.
 enum ExpenseCategory: String, CaseIterable, Identifiable {
-    case food = "식비", cafe = "카페", transport = "교통", shopping = "쇼핑"
-    case culture = "문화", medical = "의료", housing = "주거", other = "기타"
+    case food = "식비", cafe = "카페·간식", groceries = "장보기·생필품", transport = "교통", vehicle = "차량"
+    case shopping = "쇼핑", culture = "문화·취미", exercise = "운동", medical = "의료·건강", beauty = "미용"
+    case education = "교육", telecom = "통신", subscription = "구독", housing = "주거·공과금", travel = "여행"
+    case insurance = "보험", giftEvent = "선물·경조사", dues = "회비·모임", taxFee = "세금·수수료", other = "기타"
     case salary = "급여", allowance = "용돈", sideJob = "부수입", incomeOther = "기타 수입"
     var id: String { rawValue }
+
+    // Names used before the 20-category expansion; stored rows and old backups may still carry them.
+    static let legacyNames: [String: Self] = ["카페": .cafe, "문화": .culture, "의료": .medical, "주거": .housing]
+
+    init?(stored name: String) {
+        guard let value = Self(rawValue: name) ?? Self.legacyNames[name] else { return nil }
+        self = value
+    }
+
+    /// Current name for a stored category string (legacy names upgraded, unknown names kept as-is).
+    static func normalized(_ name: String) -> String { Self(stored: name)?.rawValue ?? name }
+
+    /// category_id used by the classification dataset and the Spring AI backend.
+    var serverID: String? {
+        switch self {
+        case .food: "food"
+        case .cafe: "cafe_snack"
+        case .groceries: "groceries"
+        case .transport: "transport"
+        case .vehicle: "vehicle"
+        case .shopping: "shopping"
+        case .culture: "culture_hobby"
+        case .exercise: "exercise"
+        case .medical: "medical"
+        case .beauty: "beauty"
+        case .education: "education"
+        case .telecom: "telecom"
+        case .subscription: "subscription"
+        case .housing: "housing"
+        case .travel: "travel"
+        case .insurance: "insurance"
+        case .giftEvent: "gift_event"
+        case .dues: "dues"
+        case .taxFee: "tax_fee"
+        case .other: "other"
+        case .salary, .allowance, .sideJob, .incomeOther: nil
+        }
+    }
+
+    init?(serverID: String) {
+        guard let value = Self.allCases.first(where: { $0.serverID == serverID }) else { return nil }
+        self = value
+    }
+
     var kind: TransactionKind {
         switch self {
         case .salary, .allowance, .sideJob, .incomeOther: .income
@@ -23,16 +71,54 @@ enum ExpenseCategory: String, CaseIterable, Identifiable {
         switch self {
         case .food: "fork.knife"
         case .cafe: "cup.and.saucer.fill"
+        case .groceries: "cart.fill"
         case .transport: "bus.fill"
+        case .vehicle: "car.fill"
         case .shopping: "bag.fill"
         case .culture: "ticket.fill"
+        case .exercise: "figure.run"
         case .medical: "cross.case.fill"
+        case .beauty: "scissors"
+        case .education: "book.fill"
+        case .telecom: "antenna.radiowaves.left.and.right"
+        case .subscription: "repeat"
         case .housing: "house.fill"
+        case .travel: "airplane"
+        case .insurance: "umbrella.fill"
+        case .giftEvent: "gift.fill"
+        case .dues: "person.3.fill"
+        case .taxFee: "building.columns.fill"
         case .other: "ellipsis"
         case .salary: "briefcase.fill"
-        case .allowance: "gift.fill"
+        case .allowance: "wonsign.circle.fill"
         case .sideJob: "laptopcomputer"
         case .incomeOther: "arrow.down.left"
+        }
+    }
+}
+
+/// Decision from POST /classify on the Spring AI backend (backend/).
+enum ServerClassification: Equatable {
+    case classified(ExpenseCategory)
+    case needsReview
+    case notExpense
+    case outOfScope
+
+    private struct Body: Decodable {
+        let decision: String
+        let category_id: String?
+    }
+
+    /// Anything unexpected (bad JSON, unknown decision/ID, income category) is treated as needsReview.
+    static func decode(_ data: Data) -> Self {
+        guard let body = try? JSONDecoder().decode(Body.self, from: data) else { return .needsReview }
+        switch body.decision {
+        case "classified":
+            guard let id = body.category_id, let category = ExpenseCategory(serverID: id) else { return .needsReview }
+            return .classified(category)
+        case "not_expense": return .notExpense
+        case "out_of_scope": return .outOfScope
+        default: return .needsReview
         }
     }
 }
@@ -95,7 +181,7 @@ enum BackupCodec {
             guard record.amount > 0, record.amount <= DraftValidation.maximumAmount,
                   !record.memo.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                   record.memo.count <= 500,
-                  let category = ExpenseCategory(rawValue: record.category), category.kind == record.kind,
+                  let category = ExpenseCategory(stored: record.category), category.kind == record.kind,
                   record.date.timeIntervalSince1970.isFinite,
                   (0...32_503_680_000).contains(record.date.timeIntervalSince1970),
                   (0...32_503_680_000).contains(record.createdAt.timeIntervalSince1970) else {

@@ -57,10 +57,10 @@ struct MemoBooksApp: App {
                 let calendar = Calendar.current
                 for (offset, amount, category, memo, kind) in [
                     (0, 9000, "식비", "점심 김치찌개", TransactionKind.expense),
-                    (0, 4500, "카페", "오후 아이스라테", .expense),
+                    (0, 4500, "카페·간식", "오후 아이스라테", .expense),
                     (-1, 1500, "교통", "퇴근 버스", .expense),
-                    (-2, 32000, "쇼핑", "주말 장보기", .expense),
-                    (-3, 15000, "문화", "영화 한 편", .expense),
+                    (-2, 32000, "장보기·생필품", "주말 장보기", .expense),
+                    (-3, 15000, "문화·취미", "영화 한 편", .expense),
                     (-4, 3000000, "급여", "11월 급여", .income)
                 ] {
                     let date = calendar.date(byAdding: .day, value: offset, to: .now)!
