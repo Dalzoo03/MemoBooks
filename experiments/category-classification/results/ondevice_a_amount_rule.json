@@ -1,0 +1,2061 @@
+{
+  "predictions" : [
+    {
+      "category" : "식비",
+      "gold" : "classified:food",
+      "id" : "eval-food-001",
+      "pred" : "classified:food",
+      "seconds" : 2.221560001373291,
+      "stage" : "ok",
+      "text" : "점심 부대찌개 2인분 22000"
+    },
+    {
+      "category" : "장보기·생필품",
+      "gold" : "classified:food",
+      "id" : "eval-food-002",
+      "pred" : "classified:groceries",
+      "seconds" : 1.3777279853820801,
+      "stage" : "ok",
+      "text" : "이마트24 김치제육 도시락 5200원"
+    },
+    {
+      "category" : "식비",
+      "gold" : "classified:food",
+      "id" : "eval-food-003",
+      "pred" : "classified:food",
+      "seconds" : 1.3045040369033813,
+      "stage" : "ok",
+      "text" : "배달의민족 보쌈 소자 29000"
+    },
+    {
+      "category" : "식비",
+      "gold" : "classified:food",
+      "id" : "eval-food-004",
+      "pred" : "classified:food",
+      "seconds" : 1.2499240636825562,
+      "stage" : "ok",
+      "text" : "아침 토스트 세트로 식사 5800"
+    },
+    {
+      "category" : "식비",
+      "gold" : "classified:food",
+      "id" : "eval-food-005",
+      "pred" : "classified:food",
+      "seconds" : 1.2161399126052856,
+      "stage" : "ok",
+      "text" : "라멘집에서 돈코츠라멘 11000"
+    },
+    {
+      "category" : "식비",
+      "gold" : "classified:food",
+      "id" : "eval-food-006",
+      "pred" : "classified:food",
+      "seconds" : 1.2153960466384888,
+      "stage" : "ok",
+      "text" : "동료랑 순두부찌개 먹음 9500원"
+    },
+    {
+      "category" : "식비",
+      "gold" : "classified:food",
+      "id" : "eval-food-007",
+      "pred" : "classified:food",
+      "seconds" : 1.292483925819397,
+      "stage" : "ok",
+      "text" : "이자카야 저녁 안주랑 생맥주 36000"
+    },
+    {
+      "category" : "식비",
+      "gold" : "classified:food",
+      "id" : "eval-food-008",
+      "pred" : "classified:food",
+      "seconds" : 1.3876780271530151,
+      "stage" : "ok",
+      "text" : "피자스쿨 페퍼로니 피자 포장 12900"
+    },
+    {
+      "category" : "식비",
+      "gold" : "classified:food",
+      "id" : "eval-food-009",
+      "pred" : "classified:food",
+      "seconds" : 1.3032900094985962,
+      "stage" : "ok",
+      "text" : "한솥 치킨마요 곱빼기 4900"
+    },
+    {
+      "category" : "식비",
+      "gold" : "classified:food",
+      "id" : "eval-food-010",
+      "pred" : "classified:food",
+      "seconds" : 1.3375970125198364,
+      "stage" : "ok",
+      "text" : "고깃집에서 소갈비살 회식 분담 45000"
+    },
+    {
+      "category" : "카페·간식",
+      "gold" : "classified:cafe_snack",
+      "id" : "eval-cafe_snack-001",
+      "pred" : "classified:cafe_snack",
+      "seconds" : 1.307824969291687,
+      "stage" : "ok",
+      "text" : "블루보틀 싱글오리진 드립 6800"
+    },
+    {
+      "category" : "카페·간식",
+      "gold" : "classified:cafe_snack",
+      "id" : "eval-cafe_snack-002",
+      "pred" : "classified:cafe_snack",
+      "seconds" : 1.3696329593658447,
+      "stage" : "ok",
+      "text" : "세븐일레븐 프링글스랑 제로콜라 4800"
+    },
+    {
+      "category" : "카페·간식",
+      "gold" : "classified:cafe_snack",
+      "id" : "eval-cafe_snack-003",
+      "pred" : "classified:cafe_snack",
+      "seconds" : 1.2064419984817505,
+      "stage" : "ok",
+      "text" : "뚜레쥬르 에그타르트 간식 5400"
+    },
+    {
+      "category" : "카페·간식",
+      "gold" : "classified:cafe_snack",
+      "id" : "eval-cafe_snack-004",
+      "pred" : "classified:cafe_snack",
+      "seconds" : 1.2136200666427612,
+      "stage" : "ok",
+      "text" : "와플대학 사과잼 와플 3500원"
+    },
+    {
+      "category" : "카페·간식",
+      "gold" : "classified:cafe_snack",
+      "id" : "eval-cafe_snack-005",
+      "pred" : "classified:cafe_snack",
+      "seconds" : 1.3194619417190552,
+      "stage" : "ok",
+      "text" : "더벤티 아이스 말차라떼 3900"
+    },
+    {
+      "category" : "카페·간식",
+      "gold" : "classified:cafe_snack",
+      "id" : "eval-cafe_snack-006",
+      "pred" : "classified:cafe_snack",
+      "seconds" : 1.2265290021896362,
+      "stage" : "ok",
+      "text" : "오후 간식으로 츄러스 사먹음 4000"
+    },
+    {
+      "category" : "카페·간식",
+      "gold" : "classified:cafe_snack",
+      "id" : "eval-cafe_snack-007",
+      "pred" : "classified:cafe_snack",
+      "seconds" : 1.2624120712280273,
+      "stage" : "ok",
+      "text" : "하겐다즈 미니컵 5900원"
+    },
+    {
+      "category" : "카페·간식",
+      "gold" : "classified:cafe_snack",
+      "id" : "eval-cafe_snack-008",
+      "pred" : "classified:cafe_snack",
+      "seconds" : 1.3023010492324829,
+      "stage" : "ok",
+      "text" : "카페 휘낭시에 두 개 포장 6400"
+    },
+    {
+      "category" : "카페·간식",
+      "gold" : "classified:cafe_snack",
+      "id" : "eval-cafe_snack-009",
+      "pred" : "classified:cafe_snack",
+      "seconds" : 1.3124749660491943,
+      "stage" : "ok",
+      "text" : "편의점 바나나맛우유 하나 사마심 1700"
+    },
+    {
+      "category" : "카페·간식",
+      "gold" : "classified:cafe_snack",
+      "id" : "eval-cafe_snack-010",
+      "pred" : "classified:cafe_snack",
+      "seconds" : 1.2807029485702515,
+      "stage" : "ok",
+      "text" : "스무디킹 스트로베리 익스트림 5900"
+    },
+    {
+      "category" : "장보기·생필품",
+      "gold" : "classified:groceries",
+      "id" : "eval-groceries-001",
+      "pred" : "classified:groceries",
+      "seconds" : 1.3228250741958618,
+      "stage" : "ok",
+      "text" : "트레이더스 식재료 대량 장보기 112000"
+    },
+    {
+      "category" : "장보기·생필품",
+      "gold" : "classified:groceries",
+      "id" : "eval-groceries-002",
+      "pred" : "classified:groceries",
+      "seconds" : 1.4186769723892212,
+      "stage" : "ok",
+      "text" : "오아시스마켓 유정란이랑 콩나물 주문 16500"
+    },
+    {
+      "category" : "장보기·생필품",
+      "gold" : "classified:groceries",
+      "id" : "eval-groceries-003",
+      "pred" : "classified:groceries",
+      "seconds" : 1.2412940263748169,
+      "stage" : "ok",
+      "text" : "편의점에서 종량제봉투 5장 샀어 2500"
+    },
+    {
+      "gold" : "classified:groceries",
+      "id" : "eval-groceries-004",
+      "pred" : "needs_review",
+      "seconds" : 1.276589035987854,
+      "stage" : "ai_review",
+      "text" : "식기세척기 타블렛 세제 21900"
+    },
+    {
+      "category" : "장보기·생필품",
+      "gold" : "classified:groceries",
+      "id" : "eval-groceries-005",
+      "pred" : "classified:groceries",
+      "seconds" : 1.2499469518661499,
+      "stage" : "ok",
+      "text" : "습기제거제 물먹는하마 8개입 10900"
+    },
+    {
+      "category" : "장보기·생필품",
+      "gold" : "classified:groceries",
+      "id" : "eval-groceries-006",
+      "pred" : "classified:groceries",
+      "seconds" : 1.2142080068588257,
+      "stage" : "ok",
+      "text" : "전통시장 반찬가게에서 밑반찬 3팩 12000"
+    },
+    {
+      "gold" : "classified:groceries",
+      "id" : "eval-groceries-007",
+      "pred" : "needs_review",
+      "seconds" : 1.2186310291290283,
+      "stage" : "ai_review",
+      "text" : "치실이랑 가글 대용량 구매 11500"
+    },
+    {
+      "category" : "식비",
+      "gold" : "classified:groceries",
+      "id" : "eval-groceries-008",
+      "pred" : "classified:food",
+      "seconds" : 1.2730040550231934,
+      "stage" : "ok",
+      "text" : "주방 행주랑 음식물 거름망 4500"
+    },
+    {
+      "category" : "장보기·생필품",
+      "gold" : "classified:groceries",
+      "id" : "eval-groceries-009",
+      "pred" : "classified:groceries",
+      "seconds" : 1.4448790550231934,
+      "stage" : "ok",
+      "text" : "밀가루랑 올리브유 마트 결제 15800"
+    },
+    {
+      "gold" : "classified:groceries",
+      "id" : "eval-groceries-010",
+      "pred" : "needs_review",
+      "seconds" : 1.3342010974884033,
+      "stage" : "ai_review",
+      "text" : "탈취제 페브리즈 리필 두 개 11800"
+    },
+    {
+      "category" : "교통",
+      "gold" : "classified:transport",
+      "id" : "eval-transport-001",
+      "pred" : "classified:transport",
+      "seconds" : 1.2080349922180176,
+      "stage" : "ok",
+      "text" : "아이엠택시 새벽 귀가 19400"
+    },
+    {
+      "category" : "교통",
+      "gold" : "classified:transport",
+      "id" : "eval-transport-002",
+      "pred" : "classified:transport",
+      "seconds" : 1.1162040233612061,
+      "stage" : "ok",
+      "text" : "캐시비 교통카드 5만원 충전"
+    },
+    {
+      "category" : "교통",
+      "gold" : "classified:transport",
+      "id" : "eval-transport-003",
+      "pred" : "classified:transport",
+      "seconds" : 1.2484619617462158,
+      "stage" : "ok",
+      "text" : "부산 지사 출장 KTX 예매 59800"
+    },
+    {
+      "category" : "교통",
+      "gold" : "classified:transport",
+      "id" : "eval-transport-004",
+      "pred" : "classified:transport",
+      "seconds" : 1.2527639865875244,
+      "stage" : "ok",
+      "text" : "따릉이 1년 정기권 30000원"
+    },
+    {
+      "category" : "교통",
+      "gold" : "classified:transport",
+      "id" : "eval-transport-005",
+      "pred" : "classified:transport",
+      "seconds" : 1.2536760568618774,
+      "stage" : "ok",
+      "text" : "수인분당선 출퇴근 요금 1750"
+    },
+    {
+      "category" : "교통",
+      "gold" : "classified:transport",
+      "id" : "eval-transport-006",
+      "pred" : "classified:transport",
+      "seconds" : 1.3043969869613647,
+      "stage" : "ok",
+      "text" : "전동킥보드 디어 출근길 이용 2200"
+    },
+    {
+      "category" : "교통",
+      "gold" : "classified:transport",
+      "id" : "eval-transport-007",
+      "pred" : "classified:transport",
+      "seconds" : 1.1866530179977417,
+      "stage" : "ok",
+      "text" : "부모님 댁 가는 고속버스 21300"
+    },
+    {
+      "category" : "교통",
+      "gold" : "classified:transport",
+      "id" : "eval-transport-008",
+      "pred" : "classified:transport",
+      "seconds" : 1.2448070049285889,
+      "stage" : "ok",
+      "text" : "서울시 알뜰교통 후불 교통비 출금 53200"
+    },
+    {
+      "category" : "교통",
+      "gold" : "classified:transport",
+      "id" : "eval-transport-009",
+      "pred" : "classified:transport",
+      "seconds" : 1.2021950483322144,
+      "stage" : "ok",
+      "text" : "비 와서 집 앞까지 택시 6400원"
+    },
+    {
+      "category" : "교통",
+      "gold" : "classified:transport",
+      "id" : "eval-transport-010",
+      "pred" : "classified:transport",
+      "seconds" : 1.2629899978637695,
+      "stage" : "ok",
+      "text" : "김포공항 외근 지하철 왕복 3400"
+    },
+    {
+      "gold" : "classified:vehicle",
+      "id" : "eval-vehicle-001",
+      "pred" : "needs_review",
+      "seconds" : 1.3160450458526611,
+      "stage" : "ai_review",
+      "text" : "알뜰주유소 휘발유 4만원 넣었어"
+    },
+    {
+      "category" : "교통",
+      "gold" : "classified:vehicle",
+      "id" : "eval-vehicle-002",
+      "pred" : "classified:transport",
+      "seconds" : 1.1984429359436035,
+      "stage" : "ok",
+      "text" : "티맵 대리운전 28000원"
+    },
+    {
+      "category" : "기타",
+      "gold" : "classified:vehicle",
+      "id" : "eval-vehicle-003",
+      "pred" : "classified:other",
+      "seconds" : 1.2913440465927124,
+      "stage" : "ok",
+      "text" : "오토큐 미션오일 교환 165000"
+    },
+    {
+      "category" : "교통",
+      "gold" : "classified:vehicle",
+      "id" : "eval-vehicle-004",
+      "pred" : "classified:transport",
+      "seconds" : 1.2904109954833984,
+      "stage" : "ok",
+      "text" : "하이패스 단말기 배터리 교체 4500"
+    },
+    {
+      "category" : "차량",
+      "gold" : "classified:vehicle",
+      "id" : "eval-vehicle-005",
+      "pred" : "classified:vehicle",
+      "seconds" : 1.2232309579849243,
+      "stage" : "ok",
+      "text" : "백화점 유료주차 정산 6000"
+    },
+    {
+      "category" : "차량",
+      "gold" : "classified:vehicle",
+      "id" : "eval-vehicle-006",
+      "pred" : "classified:vehicle",
+      "seconds" : 1.2082879543304443,
+      "stage" : "ok",
+      "text" : "자동차 종합검사 예약 결제 56000"
+    },
+    {
+      "category" : "차량",
+      "gold" : "classified:vehicle",
+      "id" : "eval-vehicle-007",
+      "pred" : "classified:vehicle",
+      "seconds" : 1.347046971321106,
+      "stage" : "ok",
+      "text" : "고속도로 휴게소 전기차 급속충전 15200"
+    },
+    {
+      "gold" : "classified:vehicle",
+      "id" : "eval-vehicle-008",
+      "pred" : "needs_review",
+      "seconds" : 1.3659100532531738,
+      "stage" : "ai_review",
+      "text" : "차량 유막제거제랑 발수코팅제 18900"
+    },
+    {
+      "category" : "차량",
+      "gold" : "classified:vehicle",
+      "id" : "eval-vehicle-009",
+      "pred" : "classified:vehicle",
+      "seconds" : 1.2151139974594116,
+      "stage" : "ok",
+      "text" : "타이어 위치교환 공임비 30000"
+    },
+    {
+      "category" : "교통",
+      "gold" : "classified:vehicle",
+      "id" : "eval-vehicle-010",
+      "pred" : "classified:transport",
+      "seconds" : 1.1667499542236328,
+      "stage" : "ok",
+      "text" : "남산 1호터널 혼잡통행료 2000"
+    },
+    {
+      "category" : "쇼핑",
+      "gold" : "classified:shopping",
+      "id" : "eval-shopping-001",
+      "pred" : "classified:shopping",
+      "seconds" : 1.196599006652832,
+      "stage" : "ok",
+      "text" : "29CM 맨투맨 결제 64000"
+    },
+    {
+      "category" : "쇼핑",
+      "gold" : "classified:shopping",
+      "id" : "eval-shopping-002",
+      "pred" : "classified:shopping",
+      "seconds" : 1.2094900608062744,
+      "stage" : "ok",
+      "text" : "삼성 모니터 27인치 구매 249000"
+    },
+    {
+      "category" : "쇼핑",
+      "gold" : "classified:shopping",
+      "id" : "eval-shopping-003",
+      "pred" : "classified:shopping",
+      "seconds" : 1.1760190725326538,
+      "stage" : "ok",
+      "text" : "당근마켓에서 중고 스탠드선풍기 삼 25000"
+    },
+    {
+      "category" : "주거·공과금",
+      "gold" : "classified:shopping",
+      "id" : "eval-shopping-004",
+      "pred" : "classified:housing",
+      "seconds" : 1.2328519821166992,
+      "stage" : "ok",
+      "text" : "쿠쿠 전기밥솥 주문 189000"
+    },
+    {
+      "category" : "미용",
+      "gold" : "classified:shopping",
+      "id" : "eval-shopping-005",
+      "pred" : "classified:beauty",
+      "seconds" : 1.2164039611816406,
+      "stage" : "ok",
+      "text" : "안경테 교체용 패션안경 55000"
+    },
+    {
+      "category" : "장보기·생필품",
+      "gold" : "classified:shopping",
+      "id" : "eval-shopping-006",
+      "pred" : "classified:groceries",
+      "seconds" : 1.3324871063232422,
+      "stage" : "ok",
+      "text" : "데스크매트랑 멀티탭 정리함 22000"
+    },
+    {
+      "category" : "쇼핑",
+      "gold" : "classified:shopping",
+      "id" : "eval-shopping-007",
+      "pred" : "classified:shopping",
+      "seconds" : 1.2312999963760376,
+      "stage" : "ok",
+      "text" : "레인부츠 장화 구매 62000"
+    },
+    {
+      "gold" : "classified:shopping",
+      "id" : "eval-shopping-008",
+      "pred" : "needs_review",
+      "seconds" : 1.25468909740448,
+      "stage" : "ai_review",
+      "text" : "에코백 천가방 19000원"
+    },
+    {
+      "category" : "주거·공과금",
+      "gold" : "classified:shopping",
+      "id" : "eval-shopping-009",
+      "pred" : "classified:housing",
+      "seconds" : 1.3351060152053833,
+      "stage" : "ok",
+      "text" : "침대 매트리스 토퍼 주문 145000"
+    },
+    {
+      "gold" : "classified:shopping",
+      "id" : "eval-shopping-010",
+      "pred" : "needs_review",
+      "seconds" : 1.3615618944168091,
+      "stage" : "ai_review",
+      "text" : "프라이팬이랑 냄비 세트 58000"
+    },
+    {
+      "category" : "문화·취미",
+      "gold" : "classified:culture_hobby",
+      "id" : "eval-culture_hobby-001",
+      "pred" : "classified:culture_hobby",
+      "seconds" : 1.2191169261932373,
+      "stage" : "ok",
+      "text" : "인터파크 뮤지컬 R석 예매 140000"
+    },
+    {
+      "category" : "운동",
+      "gold" : "classified:culture_hobby",
+      "id" : "eval-culture_hobby-002",
+      "pred" : "classified:exercise",
+      "seconds" : 1.2255799770355225,
+      "stage" : "ok",
+      "text" : "당구장 1시간 반 이용료 15000"
+    },
+    {
+      "category" : "문화·취미",
+      "gold" : "classified:culture_hobby",
+      "id" : "eval-culture_hobby-003",
+      "pred" : "classified:culture_hobby",
+      "seconds" : 1.3478380441665649,
+      "stage" : "ok",
+      "text" : "볼링장 3게임 대화료 포함 19500"
+    },
+    {
+      "gold" : "classified:culture_hobby",
+      "id" : "eval-culture_hobby-004",
+      "pred" : "needs_review",
+      "seconds" : 1.2606009244918823,
+      "stage" : "ai_review",
+      "text" : "예스24 SF소설 종이책 주문 17100"
+    },
+    {
+      "category" : "문화·취미",
+      "gold" : "classified:culture_hobby",
+      "id" : "eval-culture_hobby-005",
+      "pred" : "classified:culture_hobby",
+      "seconds" : 1.377405047416687,
+      "stage" : "ok",
+      "text" : "국립중앙박물관 특별전 입장권 12000"
+    },
+    {
+      "gold" : "classified:culture_hobby",
+      "id" : "eval-culture_hobby-006",
+      "pred" : "needs_review",
+      "seconds" : 1.312188982963562,
+      "stage" : "ai_review",
+      "text" : "모바일 게임 월정액 패스 결제 11900"
+    },
+    {
+      "gold" : "classified:culture_hobby",
+      "id" : "eval-culture_hobby-007",
+      "pred" : "needs_review",
+      "seconds" : 1.2872380018234253,
+      "stage" : "ai_review",
+      "text" : "건담 프라모델 도색용 마커 14000"
+    },
+    {
+      "category" : "문화·취미",
+      "gold" : "classified:culture_hobby",
+      "id" : "eval-culture_hobby-008",
+      "pred" : "classified:culture_hobby",
+      "seconds" : 1.2162340879440308,
+      "stage" : "ok",
+      "text" : "프로축구 K리그 경기 티켓 18000"
+    },
+    {
+      "category" : "기타",
+      "gold" : "classified:culture_hobby",
+      "id" : "eval-culture_hobby-009",
+      "pred" : "classified:other",
+      "seconds" : 1.237273097038269,
+      "stage" : "ok",
+      "text" : "어쿠스틱 기타 카포 구매 16000"
+    },
+    {
+      "category" : "교육",
+      "gold" : "classified:culture_hobby",
+      "id" : "eval-culture_hobby-010",
+      "pred" : "classified:education",
+      "seconds" : 1.2001169919967651,
+      "stage" : "ok",
+      "text" : "미니어처 하우스 DIY 키트 27000"
+    },
+    {
+      "category" : "운동",
+      "gold" : "classified:exercise",
+      "id" : "eval-exercise-001",
+      "pred" : "classified:exercise",
+      "seconds" : 1.2916330099105835,
+      "stage" : "ok",
+      "text" : "동네 피트니스 센터 6개월 등록 270000"
+    },
+    {
+      "category" : "문화·취미",
+      "gold" : "classified:exercise",
+      "id" : "eval-exercise-002",
+      "pred" : "classified:culture_hobby",
+      "seconds" : 1.2462159395217896,
+      "stage" : "ok",
+      "text" : "실내 클라이밍 5회 이용권 95000"
+    },
+    {
+      "category" : "운동",
+      "gold" : "classified:exercise",
+      "id" : "eval-exercise-003",
+      "pred" : "classified:exercise",
+      "seconds" : 1.2370060682296753,
+      "stage" : "ok",
+      "text" : "발레핏 소그룹 수업 월 결제 140000"
+    },
+    {
+      "category" : "기타",
+      "gold" : "classified:exercise",
+      "id" : "eval-exercise-004",
+      "pred" : "classified:other",
+      "seconds" : 1.205901026725769,
+      "stage" : "ok",
+      "text" : "탁구 라켓 러버 교체 42000"
+    },
+    {
+      "category" : "운동",
+      "gold" : "classified:exercise",
+      "id" : "eval-exercise-005",
+      "pred" : "classified:exercise",
+      "seconds" : 1.3047829866409302,
+      "stage" : "ok",
+      "text" : "케틀벨 12kg 홈트용 구매 38000"
+    },
+    {
+      "category" : "쇼핑",
+      "gold" : "classified:exercise",
+      "id" : "eval-exercise-006",
+      "pred" : "classified:shopping",
+      "seconds" : 1.2911748886108398,
+      "stage" : "ok",
+      "text" : "러닝 조끼랑 암밴드 구매 34000"
+    },
+    {
+      "gold" : "classified:exercise",
+      "id" : "eval-exercise-007",
+      "pred" : "needs_review",
+      "seconds" : 1.2917929887771606,
+      "stage" : "ai_review",
+      "text" : "볼더링 초크백이랑 액체초크 26000"
+    },
+    {
+      "category" : "운동",
+      "gold" : "classified:exercise",
+      "id" : "eval-exercise-008",
+      "pred" : "classified:exercise",
+      "seconds" : 1.387686014175415,
+      "stage" : "ok",
+      "text" : "수영장 아쿠아로빅 월 강습비 65000"
+    },
+    {
+      "category" : "운동",
+      "gold" : "classified:exercise",
+      "id" : "eval-exercise-009",
+      "pred" : "classified:exercise",
+      "seconds" : 1.3974339962005615,
+      "stage" : "ok",
+      "text" : "배드민턴 체육관 일일입장료 4000"
+    },
+    {
+      "category" : "문화·취미",
+      "gold" : "classified:exercise",
+      "id" : "eval-exercise-010",
+      "pred" : "classified:culture_hobby",
+      "seconds" : 1.1923620700836182,
+      "stage" : "ok",
+      "text" : "스키장 리프트권 주간권 68000"
+    },
+    {
+      "category" : "의료·건강",
+      "gold" : "classified:medical",
+      "id" : "eval-medical-001",
+      "pred" : "classified:medical",
+      "seconds" : 1.2256489992141724,
+      "stage" : "ok",
+      "text" : "가정의학과 대상포진 예방접종 160000"
+    },
+    {
+      "category" : "의료·건강",
+      "gold" : "classified:medical",
+      "id" : "eval-medical-002",
+      "pred" : "classified:medical",
+      "seconds" : 1.3554220199584961,
+      "stage" : "ok",
+      "text" : "안과 결막염 진료랑 안약 처방 11200"
+    },
+    {
+      "category" : "의료·건강",
+      "gold" : "classified:medical",
+      "id" : "eval-medical-003",
+      "pred" : "classified:medical",
+      "seconds" : 1.3554320335388184,
+      "stage" : "ok",
+      "text" : "한의원 추나요법 진료비 29000"
+    },
+    {
+      "gold" : "classified:medical",
+      "id" : "eval-medical-004",
+      "pred" : "needs_review",
+      "seconds" : 1.3102419376373291,
+      "stage" : "ai_review",
+      "text" : "약국 후시딘 연고랑 거즈 7500"
+    },
+    {
+      "gold" : "classified:medical",
+      "id" : "eval-medical-005",
+      "pred" : "needs_review",
+      "seconds" : 1.2319899797439575,
+      "stage" : "ai_review",
+      "text" : "철분제랑 비타민D 영양제 36000"
+    },
+    {
+      "category" : "의료·건강",
+      "gold" : "classified:medical",
+      "id" : "eval-medical-006",
+      "pred" : "classified:medical",
+      "seconds" : 1.3574579954147339,
+      "stage" : "ok",
+      "text" : "정형외과 발목 깁스 치료비 54000"
+    },
+    {
+      "category" : "의료·건강",
+      "gold" : "classified:medical",
+      "id" : "eval-medical-007",
+      "pred" : "classified:medical",
+      "seconds" : 1.1983219385147095,
+      "stage" : "ok",
+      "text" : "피부과 무좀 치료 진료비 8300"
+    },
+    {
+      "category" : "의료·건강",
+      "gold" : "classified:medical",
+      "id" : "eval-medical-008",
+      "pred" : "classified:medical",
+      "seconds" : 1.2301210165023804,
+      "stage" : "ok",
+      "text" : "대학병원 MRI 검사비 320000"
+    },
+    {
+      "gold" : "classified:medical",
+      "id" : "eval-medical-009",
+      "pred" : "needs_review",
+      "seconds" : 1.2674129009246826,
+      "stage" : "ai_review",
+      "text" : "약국 멀미약 두 병 3000"
+    },
+    {
+      "category" : "의료·건강",
+      "gold" : "classified:medical",
+      "id" : "eval-medical-010",
+      "pred" : "classified:medical",
+      "seconds" : 1.2748270034790039,
+      "stage" : "ok",
+      "text" : "보건소 결핵 건강진단서 검사비 3000"
+    },
+    {
+      "category" : "미용",
+      "gold" : "classified:beauty",
+      "id" : "eval-beauty-001",
+      "pred" : "classified:beauty",
+      "seconds" : 1.3579699993133545,
+      "stage" : "ok",
+      "text" : "미용실 C컬펌 결제 120000"
+    },
+    {
+      "category" : "미용",
+      "gold" : "classified:beauty",
+      "id" : "eval-beauty-002",
+      "pred" : "classified:beauty",
+      "seconds" : 1.2643090486526489,
+      "stage" : "ok",
+      "text" : "올리브영 선스틱 16500원"
+    },
+    {
+      "category" : "미용",
+      "gold" : "classified:beauty",
+      "id" : "eval-beauty-003",
+      "pred" : "classified:beauty",
+      "seconds" : 1.324180006980896,
+      "stage" : "ok",
+      "text" : "아로마 전신 피부관리 에스테틱 110000"
+    },
+    {
+      "category" : "미용",
+      "gold" : "classified:beauty",
+      "id" : "eval-beauty-004",
+      "pred" : "classified:beauty",
+      "seconds" : 1.2311540842056274,
+      "stage" : "ok",
+      "text" : "립틴트 두 개 구매 26000"
+    },
+    {
+      "category" : "미용",
+      "gold" : "classified:beauty",
+      "id" : "eval-beauty-005",
+      "pred" : "classified:beauty",
+      "seconds" : 1.2936210632324219,
+      "stage" : "ok",
+      "text" : "왁싱샵 팔다리 왁싱 75000"
+    },
+    {
+      "gold" : "classified:beauty",
+      "id" : "eval-beauty-006",
+      "pred" : "needs_review",
+      "seconds" : 1.4725000858306885,
+      "stage" : "ai_review",
+      "text" : "헤어왁스랑 드라이기용 컬크림 23000"
+    },
+    {
+      "gold" : "classified:beauty",
+      "id" : "eval-beauty-007",
+      "pred" : "needs_review",
+      "seconds" : 1.1829409599304199,
+      "stage" : "ai_review",
+      "text" : "컨실러랑 프라이머 결제 31000"
+    },
+    {
+      "category" : "미용",
+      "gold" : "classified:beauty",
+      "id" : "eval-beauty-008",
+      "pred" : "classified:beauty",
+      "seconds" : 2.757841944694519,
+      "stage" : "ok",
+      "text" : "니치 향수 디스커버리 키트 48000"
+    },
+    {
+      "category" : "미용",
+      "gold" : "classified:beauty",
+      "id" : "eval-beauty-009",
+      "pred" : "classified:beauty",
+      "seconds" : 1.2992849349975586,
+      "stage" : "ok",
+      "text" : "네일샵 손톱 영양 케어 30000"
+    },
+    {
+      "category" : "미용",
+      "gold" : "classified:beauty",
+      "id" : "eval-beauty-010",
+      "pred" : "classified:beauty",
+      "seconds" : 1.2797509431838989,
+      "stage" : "ok",
+      "text" : "미스트랑 수분 앰플 주문 34000"
+    },
+    {
+      "gold" : "classified:education",
+      "id" : "eval-education-001",
+      "pred" : "needs_review",
+      "seconds" : 1.2907509803771973,
+      "stage" : "ai_review",
+      "text" : "클래스101 영상편집 강의 결제 149000"
+    },
+    {
+      "gold" : "classified:education",
+      "id" : "eval-education-002",
+      "pred" : "needs_review",
+      "seconds" : 1.2491449117660522,
+      "stage" : "ai_review",
+      "text" : "AWS SAA 시험 접수 결제 195000"
+    },
+    {
+      "gold" : "classified:education",
+      "id" : "eval-education-003",
+      "pred" : "needs_review",
+      "seconds" : 1.2501260042190552,
+      "stage" : "ai_review",
+      "text" : "중국어 학원 주 3회 수강료 190000"
+    },
+    {
+      "gold" : "classified:education",
+      "id" : "eval-education-004",
+      "pred" : "needs_review",
+      "seconds" : 1.3323330879211426,
+      "stage" : "ai_review",
+      "text" : "영단어 보카 교재랑 모의고사 문제집 29500"
+    },
+    {
+      "gold" : "classified:education",
+      "id" : "eval-education-005",
+      "pred" : "needs_review",
+      "seconds" : 0.00010895729064941406,
+      "stage" : "rule_amount",
+      "text" : "바리스타 2급 자격증 학원 등록 320000"
+    },
+    {
+      "gold" : "classified:education",
+      "id" : "eval-education-006",
+      "pred" : "needs_review",
+      "seconds" : 1.2389219999313354,
+      "stage" : "ai_review",
+      "text" : "공인중개사 인강 프리패스 결제 450000"
+    },
+    {
+      "gold" : "classified:education",
+      "id" : "eval-education-007",
+      "pred" : "needs_review",
+      "seconds" : 1.3047080039978027,
+      "stage" : "ai_review",
+      "text" : "대학 계절학기 수업료 납부 210000"
+    },
+    {
+      "gold" : "classified:education",
+      "id" : "eval-education-008",
+      "pred" : "needs_review",
+      "seconds" : 1.288438081741333,
+      "stage" : "ai_review",
+      "text" : "리눅스 마스터 수험서 주문 27000"
+    },
+    {
+      "gold" : "classified:education",
+      "id" : "eval-education-009",
+      "pred" : "needs_review",
+      "seconds" : 0.00010704994201660156,
+      "stage" : "rule_amount",
+      "text" : "스피치 발표 학원 8주 과정 380000"
+    },
+    {
+      "category" : "교육",
+      "gold" : "classified:education",
+      "id" : "eval-education-010",
+      "pred" : "classified:education",
+      "seconds" : 1.2329930067062378,
+      "stage" : "ok",
+      "text" : "독서실 지정석 월 이용료 165000"
+    },
+    {
+      "category" : "통신",
+      "gold" : "classified:telecom",
+      "id" : "eval-telecom-001",
+      "pred" : "classified:telecom",
+      "seconds" : 1.3458468914031982,
+      "stage" : "ok",
+      "text" : "SK세븐모바일 요금 12100원 자동출금"
+    },
+    {
+      "category" : "통신",
+      "gold" : "classified:telecom",
+      "id" : "eval-telecom-002",
+      "pred" : "classified:telecom",
+      "seconds" : 1.3601620197296143,
+      "stage" : "ok",
+      "text" : "LG유플러스 광랜 인터넷 요금 24200"
+    },
+    {
+      "gold" : "classified:telecom",
+      "id" : "eval-telecom-003",
+      "pred" : "needs_review",
+      "seconds" : 1.3530080318450928,
+      "stage" : "ai_review",
+      "text" : "미국 출장 7일 로밍 패스 결제 39000"
+    },
+    {
+      "gold" : "classified:telecom",
+      "id" : "eval-telecom-004",
+      "pred" : "needs_review",
+      "seconds" : 1.3315939903259277,
+      "stage" : "ai_review",
+      "text" : "아이패드 LTE 데이터 회선 요금 9900"
+    },
+    {
+      "category" : "통신",
+      "gold" : "classified:telecom",
+      "id" : "eval-telecom-005",
+      "pred" : "classified:telecom",
+      "seconds" : 1.2802140712738037,
+      "stage" : "ok",
+      "text" : "알뜰폰 유심 편의점 구매 8800"
+    },
+    {
+      "gold" : "classified:telecom",
+      "id" : "eval-telecom-006",
+      "pred" : "needs_review",
+      "seconds" : 1.3015660047531128,
+      "stage" : "ai_review",
+      "text" : "통신사 컬러링 통화연결음 월정액 990"
+    },
+    {
+      "category" : "통신",
+      "gold" : "classified:telecom",
+      "id" : "eval-telecom-007",
+      "pred" : "classified:telecom",
+      "seconds" : 1.2796030044555664,
+      "stage" : "ok",
+      "text" : "KT 휴대폰 요금 55000원 카드납부"
+    },
+    {
+      "category" : "통신",
+      "gold" : "classified:telecom",
+      "id" : "eval-telecom-008",
+      "pred" : "classified:telecom",
+      "seconds" : 1.3508880138397217,
+      "stage" : "ok",
+      "text" : "사무실 인터넷 전화 회선비 13200"
+    },
+    {
+      "gold" : "classified:telecom",
+      "id" : "eval-telecom-009",
+      "pred" : "needs_review",
+      "seconds" : 1.341791033744812,
+      "stage" : "ai_review",
+      "text" : "대만 여행용 eSIM 4일권 9800"
+    },
+    {
+      "gold" : "classified:telecom",
+      "id" : "eval-telecom-010",
+      "pred" : "needs_review",
+      "seconds" : 1.2607489824295044,
+      "stage" : "ai_review",
+      "text" : "집 인터넷 모뎀 교체 출장비 22000"
+    },
+    {
+      "gold" : "classified:subscription",
+      "id" : "eval-subscription-001",
+      "pred" : "needs_review",
+      "seconds" : 1.287335991859436,
+      "stage" : "ai_review",
+      "text" : "Apple TV+ 정기 이용권 6500원"
+    },
+    {
+      "gold" : "classified:subscription",
+      "id" : "eval-subscription-002",
+      "pred" : "needs_review",
+      "seconds" : 1.3249750137329102,
+      "stage" : "ai_review",
+      "text" : "플로 FLO 음악 스트리밍 정기결제 7900"
+    },
+    {
+      "gold" : "classified:subscription",
+      "id" : "eval-subscription-003",
+      "pred" : "needs_review",
+      "seconds" : 1.2047150135040283,
+      "stage" : "ai_review",
+      "text" : "퍼플렉시티 프로 월정액 28000"
+    },
+    {
+      "gold" : "classified:subscription",
+      "id" : "eval-subscription-004",
+      "pred" : "needs_review",
+      "seconds" : 1.2854079008102417,
+      "stage" : "ai_review",
+      "text" : "에버노트 연간 구독 갱신 99000"
+    },
+    {
+      "gold" : "classified:subscription",
+      "id" : "eval-subscription-005",
+      "pred" : "needs_review",
+      "seconds" : 1.2192360162734985,
+      "stage" : "ai_review",
+      "text" : "컬리 멤버스 월 구독료 1900"
+    },
+    {
+      "gold" : "classified:subscription",
+      "id" : "eval-subscription-006",
+      "pred" : "needs_review",
+      "seconds" : 1.32676100730896,
+      "stage" : "ai_review",
+      "text" : "라프텔 애니 스트리밍 멤버십 9900"
+    },
+    {
+      "gold" : "classified:subscription",
+      "id" : "eval-subscription-007",
+      "pred" : "needs_review",
+      "seconds" : 9.7036361694335938e-05,
+      "stage" : "rule_amount",
+      "text" : "1Password 비밀번호 관리자 연간 구독 48000"
+    },
+    {
+      "category" : "교육",
+      "gold" : "classified:subscription",
+      "id" : "eval-subscription-008",
+      "pred" : "classified:education",
+      "seconds" : 1.2931690216064453,
+      "stage" : "ok",
+      "text" : "캔바 프로 디자인 툴 매달 갱신 14000"
+    },
+    {
+      "gold" : "classified:subscription",
+      "id" : "eval-subscription-009",
+      "pred" : "needs_review",
+      "seconds" : 1.3736509084701538,
+      "stage" : "ai_review",
+      "text" : "네이버 마이박스 300GB 월 5500"
+    },
+    {
+      "gold" : "classified:subscription",
+      "id" : "eval-subscription-010",
+      "pred" : "needs_review",
+      "seconds" : 1.1888700723648071,
+      "stage" : "ai_review",
+      "text" : "이코노미스트 온라인 뉴스 구독 15000"
+    },
+    {
+      "gold" : "classified:housing",
+      "id" : "eval-housing-001",
+      "pred" : "needs_review",
+      "seconds" : 7.0333480834960938e-06,
+      "stage" : "rule_amount",
+      "text" : "다가구주택 월세 50만원 집주인 송금"
+    },
+    {
+      "category" : "주거·공과금",
+      "gold" : "classified:housing",
+      "id" : "eval-housing-002",
+      "pred" : "classified:housing",
+      "seconds" : 1.3097120523452759,
+      "stage" : "ok",
+      "text" : "오피스텔 관리비 112000원 납부"
+    },
+    {
+      "category" : "주거·공과금",
+      "gold" : "classified:housing",
+      "id" : "eval-housing-003",
+      "pred" : "classified:housing",
+      "seconds" : 1.2441979646682739,
+      "stage" : "ok",
+      "text" : "한국전력 전기요금 지로 납부 31500"
+    },
+    {
+      "category" : "장보기·생필품",
+      "gold" : "classified:housing",
+      "id" : "eval-housing-004",
+      "pred" : "classified:groceries",
+      "seconds" : 1.3723620176315308,
+      "stage" : "ok",
+      "text" : "겨울철 난방용 등유 배달 140000"
+    },
+    {
+      "gold" : "classified:housing",
+      "id" : "eval-housing-005",
+      "pred" : "needs_review",
+      "seconds" : 1.3185269832611084,
+      "stage" : "ai_review",
+      "text" : "상수도 사업본부 수도세 19800"
+    },
+    {
+      "category" : "장보기·생필품",
+      "gold" : "classified:housing",
+      "id" : "eval-housing-006",
+      "pred" : "classified:groceries",
+      "seconds" : 1.4083250761032104,
+      "stage" : "ok",
+      "text" : "집 현관문 도어클로저 교체 65000"
+    },
+    {
+      "gold" : "classified:housing",
+      "id" : "eval-housing-007",
+      "pred" : "needs_review",
+      "seconds" : 0.00013005733489990234,
+      "stage" : "rule_amount",
+      "text" : "전세보증금 대출 이자 245000 납부"
+    },
+    {
+      "category" : "주거·공과금",
+      "gold" : "classified:housing",
+      "id" : "eval-housing-008",
+      "pred" : "classified:housing",
+      "seconds" : 1.3834929466247559,
+      "stage" : "ok",
+      "text" : "월세방 복비 부동산 중개보수 280000"
+    },
+    {
+      "category" : "미용",
+      "gold" : "classified:housing",
+      "id" : "eval-housing-009",
+      "pred" : "classified:beauty",
+      "seconds" : 1.3582949638366699,
+      "stage" : "ok",
+      "text" : "욕실 환풍기 교체 시공 90000"
+    },
+    {
+      "category" : "주거·공과금",
+      "gold" : "classified:housing",
+      "id" : "eval-housing-010",
+      "pred" : "classified:housing",
+      "seconds" : 1.3941199779510498,
+      "stage" : "ok",
+      "text" : "기숙사 한 학기 관리비 납부 620000"
+    },
+    {
+      "gold" : "classified:travel",
+      "id" : "eval-travel-001",
+      "pred" : "needs_review",
+      "seconds" : 1.3415369987487793,
+      "stage" : "ai_review",
+      "text" : "타이베이 휴가 항공권 예약 310000"
+    },
+    {
+      "category" : "여행",
+      "gold" : "classified:travel",
+      "id" : "eval-travel-002",
+      "pred" : "classified:travel",
+      "seconds" : 1.3417379856109619,
+      "stage" : "ok",
+      "text" : "양양 서핑 여행 게스트하우스 2박 88000"
+    },
+    {
+      "category" : "여행",
+      "gold" : "classified:travel",
+      "id" : "eval-travel-003",
+      "pred" : "classified:travel",
+      "seconds" : 1.3268110752105713,
+      "stage" : "ok",
+      "text" : "아고다 나트랑 리조트 숙박 결제 390000"
+    },
+    {
+      "category" : "여행",
+      "gold" : "classified:travel",
+      "id" : "eval-travel-004",
+      "pred" : "classified:travel",
+      "seconds" : 1.2500540018081665,
+      "stage" : "ok",
+      "text" : "강릉 여행 KTX 편도 표 27600"
+    },
+    {
+      "category" : "여행",
+      "gold" : "classified:travel",
+      "id" : "eval-travel-005",
+      "pred" : "classified:travel",
+      "seconds" : 1.3564651012420654,
+      "stage" : "ok",
+      "text" : "오키나와 여행 렌트카 3일 예약 135000"
+    },
+    {
+      "category" : "여행",
+      "gold" : "classified:travel",
+      "id" : "eval-travel-006",
+      "pred" : "classified:travel",
+      "seconds" : 1.3438359498977661,
+      "stage" : "ok",
+      "text" : "런던 근교 세븐시스터즈 데이투어 95000"
+    },
+    {
+      "gold" : "classified:travel",
+      "id" : "eval-travel-007",
+      "pred" : "needs_review",
+      "seconds" : 1.3728910684585571,
+      "stage" : "ai_review",
+      "text" : "통영 여행 케이블카랑 루지 패키지 32000"
+    },
+    {
+      "category" : "여행",
+      "gold" : "classified:travel",
+      "id" : "eval-travel-008",
+      "pred" : "classified:travel",
+      "seconds" : 1.33977210521698,
+      "stage" : "ok",
+      "text" : "울릉도 여행 크루즈 여객선 왕복 146000"
+    },
+    {
+      "category" : "여행",
+      "gold" : "classified:travel",
+      "id" : "eval-travel-009",
+      "pred" : "classified:travel",
+      "seconds" : 1.2642190456390381,
+      "stage" : "ok",
+      "text" : "휴가철 오토캠핑장 데크 1박 55000"
+    },
+    {
+      "category" : "여행",
+      "gold" : "classified:travel",
+      "id" : "eval-travel-010",
+      "pred" : "classified:travel",
+      "seconds" : 1.3618710041046143,
+      "stage" : "ok",
+      "text" : "인천공항 여행 출국 리무진버스 17000"
+    },
+    {
+      "gold" : "classified:insurance",
+      "id" : "eval-insurance-001",
+      "pred" : "needs_review",
+      "seconds" : 1.4250340461730957,
+      "stage" : "ai_review",
+      "text" : "동부화재 실손보험 월 납부 21800"
+    },
+    {
+      "gold" : "classified:insurance",
+      "id" : "eval-insurance-002",
+      "pred" : "needs_review",
+      "seconds" : 1.3454829454421997,
+      "stage" : "ai_review",
+      "text" : "AXA 다이렉트 자동차보험 갱신 610000"
+    },
+    {
+      "gold" : "classified:insurance",
+      "id" : "eval-insurance-003",
+      "pred" : "needs_review",
+      "seconds" : 1.3389040231704712,
+      "stage" : "ai_review",
+      "text" : "일본 3박4일 여행자보험 결제 9600"
+    },
+    {
+      "gold" : "classified:insurance",
+      "id" : "eval-insurance-004",
+      "pred" : "needs_review",
+      "seconds" : 6.0796737670898438e-06,
+      "stage" : "rule_amount",
+      "text" : "우체국 암보험 월 39500 자동이체"
+    },
+    {
+      "gold" : "classified:insurance",
+      "id" : "eval-insurance-005",
+      "pred" : "needs_review",
+      "seconds" : 1.3722530603408813,
+      "stage" : "ai_review",
+      "text" : "지역 건강보험료 고지서 납부 88400"
+    },
+    {
+      "gold" : "classified:insurance",
+      "id" : "eval-insurance-006",
+      "pred" : "needs_review",
+      "seconds" : 1.2447500228881836,
+      "stage" : "ai_review",
+      "text" : "반려견 슬개골 보장 펫보험 54000"
+    },
+    {
+      "gold" : "classified:insurance",
+      "id" : "eval-insurance-007",
+      "pred" : "needs_review",
+      "seconds" : 1.4656690359115601,
+      "stage" : "ai_review",
+      "text" : "신한라이프 사망보장 정기보험 27000"
+    },
+    {
+      "gold" : "classified:insurance",
+      "id" : "eval-insurance-008",
+      "pred" : "needs_review",
+      "seconds" : 1.3564529418945312,
+      "stage" : "ai_review",
+      "text" : "자전거 상해보험 연간 가입 18000"
+    },
+    {
+      "gold" : "classified:insurance",
+      "id" : "eval-insurance-009",
+      "pred" : "needs_review",
+      "seconds" : 1.4024499654769897,
+      "stage" : "ai_review",
+      "text" : "전세반환보증 SGI 보증보험료 210000"
+    },
+    {
+      "gold" : "classified:insurance",
+      "id" : "eval-insurance-010",
+      "pred" : "needs_review",
+      "seconds" : 7.0333480834960938e-06,
+      "stage" : "rule_amount",
+      "text" : "현대해상 태아보험 자동이체 72000"
+    },
+    {
+      "gold" : "classified:gift_event",
+      "id" : "eval-gift_event-001",
+      "pred" : "needs_review",
+      "seconds" : 5.0067901611328125e-06,
+      "stage" : "rule_amount",
+      "text" : "직장 동료 웨딩 축의 15만원 송금"
+    },
+    {
+      "gold" : "classified:gift_event",
+      "id" : "eval-gift_event-002",
+      "pred" : "needs_review",
+      "seconds" : 1.3244930505752563,
+      "stage" : "ai_review",
+      "text" : "이웃집 이사 떡 돌릴 답례품 선물 35000"
+    },
+    {
+      "gold" : "classified:gift_event",
+      "id" : "eval-gift_event-003",
+      "pred" : "needs_review",
+      "seconds" : 1.3446530103683472,
+      "stage" : "ai_review",
+      "text" : "엄마 어버이날 카네이션이랑 화장품 선물 135000"
+    },
+    {
+      "category" : "선물·경조사",
+      "gold" : "classified:gift_event",
+      "id" : "eval-gift_event-004",
+      "pred" : "classified:gift_event",
+      "seconds" : 1.2756279706954956,
+      "stage" : "ok",
+      "text" : "거래처 담당자 명절 선물세트 75000"
+    },
+    {
+      "gold" : "classified:gift_event",
+      "id" : "eval-gift_event-005",
+      "pred" : "needs_review",
+      "seconds" : 1.2804180383682251,
+      "stage" : "ai_review",
+      "text" : "친척 할아버지 부의금 10만원"
+    },
+    {
+      "gold" : "classified:gift_event",
+      "id" : "eval-gift_event-006",
+      "pred" : "needs_review",
+      "seconds" : 1.2762850522994995,
+      "stage" : "ai_review",
+      "text" : "친구 대학 합격 축하 선물로 이어폰 129000"
+    },
+    {
+      "gold" : "classified:gift_event",
+      "id" : "eval-gift_event-007",
+      "pred" : "needs_review",
+      "seconds" : 1.2596319913864136,
+      "stage" : "ai_review",
+      "text" : "동료 출산 선물 기저귀 케이크 62000"
+    },
+    {
+      "gold" : "classified:gift_event",
+      "id" : "eval-gift_event-008",
+      "pred" : "needs_review",
+      "seconds" : 0.0001329183578491211,
+      "stage" : "rule_amount",
+      "text" : "남자친구 1주년 기념일 시계 선물 240000"
+    },
+    {
+      "gold" : "classified:gift_event",
+      "id" : "eval-gift_event-009",
+      "pred" : "needs_review",
+      "seconds" : 3.9339065551757812e-06,
+      "stage" : "rule_amount",
+      "text" : "조카 생일 용돈 5만원 송금"
+    },
+    {
+      "gold" : "classified:gift_event",
+      "id" : "eval-gift_event-010",
+      "pred" : "needs_review",
+      "seconds" : 1.4039310216903687,
+      "stage" : "ai_review",
+      "text" : "선배 개원 축하 난 화분 주문 90000"
+    },
+    {
+      "category" : "회비·모임",
+      "gold" : "classified:dues",
+      "id" : "eval-dues-001",
+      "pred" : "classified:dues",
+      "seconds" : 1.3934159278869629,
+      "stage" : "ok",
+      "text" : "등산 동호회 월 정기 회비 25000"
+    },
+    {
+      "category" : "회비·모임",
+      "gold" : "classified:dues",
+      "id" : "eval-dues-002",
+      "pred" : "classified:dues",
+      "seconds" : 1.3425710201263428,
+      "stage" : "ok",
+      "text" : "대학 동아리 OB 모임 연회비 40000"
+    },
+    {
+      "gold" : "classified:dues",
+      "id" : "eval-dues-003",
+      "pred" : "needs_review",
+      "seconds" : 1.3621069192886353,
+      "stage" : "ai_review",
+      "text" : "친목 곗돈 모임 통장에 5만원 입금"
+    },
+    {
+      "category" : "회비·모임",
+      "gold" : "classified:dues",
+      "id" : "eval-dues-004",
+      "pred" : "classified:dues",
+      "seconds" : 1.3173959255218506,
+      "stage" : "ok",
+      "text" : "직장인 합창단 월 단비 회비 30000"
+    },
+    {
+      "category" : "회비·모임",
+      "gold" : "classified:dues",
+      "id" : "eval-dues-005",
+      "pred" : "classified:dues",
+      "seconds" : 1.2296209335327148,
+      "stage" : "ok",
+      "text" : "보드게임 동호회 아지트 운영 회비 20000"
+    },
+    {
+      "category" : "회비·모임",
+      "gold" : "classified:dues",
+      "id" : "eval-dues-006",
+      "pred" : "classified:dues",
+      "seconds" : 1.3588560819625854,
+      "stage" : "ok",
+      "text" : "한국정보과학회 정회원 연회비 50000"
+    },
+    {
+      "category" : "회비·모임",
+      "gold" : "classified:dues",
+      "id" : "eval-dues-007",
+      "pred" : "classified:dues",
+      "seconds" : 1.2910350561141968,
+      "stage" : "ok",
+      "text" : "사내 친목회 월 회비 10000"
+    },
+    {
+      "category" : "회비·모임",
+      "gold" : "classified:dues",
+      "id" : "eval-dues-008",
+      "pred" : "classified:dues",
+      "seconds" : 1.2124520540237427,
+      "stage" : "ok",
+      "text" : "마을 주민자치위원회 모임 회비 15000"
+    },
+    {
+      "category" : "회비·모임",
+      "gold" : "classified:dues",
+      "id" : "eval-dues-009",
+      "pred" : "classified:dues",
+      "seconds" : 1.2941550016403198,
+      "stage" : "ok",
+      "text" : "영어 회화 스터디 모임 회비 10000"
+    },
+    {
+      "gold" : "classified:dues",
+      "id" : "eval-dues-010",
+      "pred" : "needs_review",
+      "seconds" : 0.000102996826171875,
+      "stage" : "rule_amount",
+      "text" : "아침 수영 모임 12월 회비 입금 20000"
+    },
+    {
+      "gold" : "classified:tax_fee",
+      "id" : "eval-tax_fee-001",
+      "pred" : "needs_review",
+      "seconds" : 1.2837679386138916,
+      "stage" : "ai_review",
+      "text" : "하반기 자동차세 고지서 납부 162000"
+    },
+    {
+      "gold" : "classified:tax_fee",
+      "id" : "eval-tax_fee-002",
+      "pred" : "needs_review",
+      "seconds" : 9.5963478088378906e-05,
+      "stage" : "rule_amount",
+      "text" : "종합부동산세 12월 납부 480000"
+    },
+    {
+      "gold" : "classified:tax_fee",
+      "id" : "eval-tax_fee-003",
+      "pred" : "needs_review",
+      "seconds" : 1.1630040407180786,
+      "stage" : "ai_review",
+      "text" : "우리카드 플래티넘 연회비 50000"
+    },
+    {
+      "gold" : "classified:tax_fee",
+      "id" : "eval-tax_fee-004",
+      "pred" : "needs_review",
+      "seconds" : 1.2873589992523193,
+      "stage" : "ai_review",
+      "text" : "은행 영업시간 외 ATM 수수료 1100"
+    },
+    {
+      "gold" : "classified:tax_fee",
+      "id" : "eval-tax_fee-005",
+      "pred" : "needs_review",
+      "seconds" : 1.4202089309692383,
+      "stage" : "ai_review",
+      "text" : "해외직구 관부가세 납부 61500"
+    },
+    {
+      "gold" : "classified:tax_fee",
+      "id" : "eval-tax_fee-006",
+      "pred" : "needs_review",
+      "seconds" : 1.4111601114273071,
+      "stage" : "ai_review",
+      "text" : "국제운전면허증 발급 수수료 8500"
+    },
+    {
+      "gold" : "classified:tax_fee",
+      "id" : "eval-tax_fee-007",
+      "pred" : "needs_review",
+      "seconds" : 1.3037490844726562,
+      "stage" : "ai_review",
+      "text" : "항공권 환불 취소 수수료 30000"
+    },
+    {
+      "gold" : "classified:tax_fee",
+      "id" : "eval-tax_fee-008",
+      "pred" : "needs_review",
+      "seconds" : 1.2213521003723145,
+      "stage" : "ai_review",
+      "text" : "신호위반 교통 범칙금 납부 60000"
+    },
+    {
+      "category" : "주거·공과금",
+      "gold" : "classified:tax_fee",
+      "id" : "eval-tax_fee-009",
+      "pred" : "classified:housing",
+      "seconds" : 1.4617010354995728,
+      "stage" : "ok",
+      "text" : "부동산 등기 법무사 인지대 수수료 15000"
+    },
+    {
+      "gold" : "classified:tax_fee",
+      "id" : "eval-tax_fee-010",
+      "pred" : "needs_review",
+      "seconds" : 1.4024989604949951,
+      "stage" : "ai_review",
+      "text" : "지자체 주민세 사업소분 납부 62500"
+    },
+    {
+      "gold" : "classified:other",
+      "id" : "eval-other-001",
+      "pred" : "needs_review",
+      "seconds" : 1.1888159513473511,
+      "stage" : "ai_review",
+      "text" : "세탁특공대 겨울 코트 세탁 수거 19900"
+    },
+    {
+      "gold" : "classified:other",
+      "id" : "eval-other-002",
+      "pred" : "needs_review",
+      "seconds" : 1.276481032371521,
+      "stage" : "ai_review",
+      "text" : "우체국 국제특송 EMS 발송비 34500"
+    },
+    {
+      "category" : "미용",
+      "gold" : "classified:other",
+      "id" : "eval-other-003",
+      "pred" : "classified:beauty",
+      "seconds" : 1.3305870294570923,
+      "stage" : "ok",
+      "text" : "셀프 사진관 흑백 프로필 촬영 30000"
+    },
+    {
+      "category" : "운동",
+      "gold" : "classified:other",
+      "id" : "eval-other-004",
+      "pred" : "classified:exercise",
+      "seconds" : 1.2086800336837769,
+      "stage" : "ok",
+      "text" : "운동화 전문 세탁방 맡김 7000"
+    },
+    {
+      "category" : "쇼핑",
+      "gold" : "classified:other",
+      "id" : "eval-other-005",
+      "pred" : "classified:shopping",
+      "seconds" : 1.2401069402694702,
+      "stage" : "ok",
+      "text" : "청바지 허리 수선집 수선비 15000"
+    },
+    {
+      "gold" : "classified:other",
+      "id" : "eval-other-006",
+      "pred" : "needs_review",
+      "seconds" : 1.2433320283889771,
+      "stage" : "ai_review",
+      "text" : "도서관 복사기 카드 충전 5000"
+    },
+    {
+      "category" : "기타",
+      "gold" : "classified:other",
+      "id" : "eval-other-007",
+      "pred" : "classified:other",
+      "seconds" : 1.1760629415512085,
+      "stage" : "ok",
+      "text" : "서울역 짐 보관소 캐리어 보관 6000"
+    },
+    {
+      "category" : "장보기·생필품",
+      "gold" : "classified:other",
+      "id" : "eval-other-008",
+      "pred" : "classified:groceries",
+      "seconds" : 1.1710569858551025,
+      "stage" : "ok",
+      "text" : "도장 가게 인감도장 제작 25000"
+    },
+    {
+      "gold" : "classified:other",
+      "id" : "eval-other-009",
+      "pred" : "needs_review",
+      "seconds" : 1.3961390256881714,
+      "stage" : "ai_review",
+      "text" : "고양이 스크래처랑 캣타워 소품 29000"
+    },
+    {
+      "gold" : "classified:other",
+      "id" : "eval-other-010",
+      "pred" : "needs_review",
+      "seconds" : 1.2973110675811768,
+      "stage" : "ai_review",
+      "text" : "구세군 자선냄비 기부 10000"
+    },
+    {
+      "gold" : "needs_review",
+      "id" : "eval-needs_review-001",
+      "pred" : "needs_review",
+      "seconds" : 0.0001239776611328125,
+      "stage" : "rule_amount",
+      "text" : "이마트24 3800원"
+    },
+    {
+      "gold" : "needs_review",
+      "id" : "eval-needs_review-002",
+      "pred" : "needs_review",
+      "seconds" : 1.1937839984893799,
+      "stage" : "ai_review",
+      "text" : "편집샵에서 9만원 결제"
+    },
+    {
+      "category" : "장보기·생필품",
+      "gold" : "needs_review",
+      "id" : "eval-needs_review-003",
+      "pred" : "classified:groceries",
+      "seconds" : 1.2645450830459595,
+      "stage" : "ok",
+      "text" : "SSG페이 52000원 결제됨"
+    },
+    {
+      "category" : "쇼핑",
+      "gold" : "needs_review",
+      "id" : "eval-needs_review-004",
+      "pred" : "classified:shopping",
+      "seconds" : 1.2181309461593628,
+      "stage" : "ok",
+      "text" : "다이소에서 이것저것 17000원"
+    },
+    {
+      "category" : "미용",
+      "gold" : "needs_review",
+      "id" : "eval-needs_review-005",
+      "pred" : "classified:beauty",
+      "seconds" : 1.2395340204238892,
+      "stage" : "ok",
+      "text" : "올리브영 세일 때 42000원 씀"
+    },
+    {
+      "gold" : "needs_review",
+      "id" : "eval-needs_review-006",
+      "pred" : "needs_review",
+      "seconds" : 5.0067901611328125e-06,
+      "stage" : "rule_amount",
+      "text" : "선배한테 18000원 송금했어"
+    },
+    {
+      "gold" : "needs_review",
+      "id" : "eval-needs_review-007",
+      "pred" : "needs_review",
+      "seconds" : 1.0728836059570312e-06,
+      "stage" : "rule_amount",
+      "text" : "정기 회비 2만원 자동이체"
+    },
+    {
+      "gold" : "needs_review",
+      "id" : "eval-needs_review-008",
+      "pred" : "needs_review",
+      "seconds" : 1.2208729982376099,
+      "stage" : "ai_review",
+      "text" : "피부과 레이저 토닝 15만원"
+    },
+    {
+      "gold" : "needs_review",
+      "id" : "eval-needs_review-009",
+      "pred" : "needs_review",
+      "seconds" : 1.2904559373855591,
+      "stage" : "ai_review",
+      "text" : "고지서 34000원 납부"
+    },
+    {
+      "gold" : "needs_review",
+      "id" : "eval-needs_review-010",
+      "pred" : "needs_review",
+      "seconds" : 1.3032850027084351,
+      "stage" : "ai_review",
+      "text" : "교보문고에서 책 두 권 34000원"
+    },
+    {
+      "gold" : "needs_review",
+      "id" : "eval-needs_review-011",
+      "pred" : "needs_review",
+      "seconds" : 1.2690370082855225,
+      "stage" : "ai_review",
+      "text" : "저녁 삼겹살이랑 노래방비 합쳐서 65000"
+    },
+    {
+      "gold" : "needs_review",
+      "id" : "eval-needs_review-012",
+      "pred" : "needs_review",
+      "seconds" : 7.6055526733398438e-05,
+      "stage" : "rule_amount",
+      "text" : "미용실 커트랑 두피 영양제랑 샴푸 같이 결제"
+    },
+    {
+      "gold" : "needs_review",
+      "id" : "eval-needs_review-013",
+      "pred" : "needs_review",
+      "seconds" : 1.2314339876174927,
+      "stage" : "ai_review",
+      "text" : "택시비랑 편의점 야식 한 번에 정산 24000"
+    },
+    {
+      "gold" : "needs_review",
+      "id" : "eval-needs_review-014",
+      "pred" : "needs_review",
+      "seconds" : 1.3490880727767944,
+      "stage" : "ai_review",
+      "text" : "강아지 사료랑 내 간식 같이 주문 41000"
+    },
+    {
+      "gold" : "needs_review",
+      "id" : "eval-needs_review-015",
+      "pred" : "needs_review",
+      "seconds" : 1.3801450729370117,
+      "stage" : "ai_review",
+      "text" : "자동차 주유랑 톨게이트비랑 휴게소 간식 합쳐서 8만원"
+    },
+    {
+      "gold" : "not_expense",
+      "id" : "eval-not_expense-001",
+      "pred" : "needs_review",
+      "seconds" : 7.2002410888671875e-05,
+      "stage" : "rule_amount",
+      "text" : "지난달 의료비 얼마나 썼는지 알려줘"
+    },
+    {
+      "gold" : "not_expense",
+      "id" : "eval-not_expense-002",
+      "pred" : "needs_review",
+      "seconds" : 4.8995018005371094e-05,
+      "stage" : "rule_amount",
+      "text" : "올해 여행 경비 합계 계산해줘"
+    },
+    {
+      "gold" : "not_expense",
+      "id" : "eval-not_expense-003",
+      "pred" : "needs_review",
+      "seconds" : 4.3988227844238281e-05,
+      "stage" : "rule_amount",
+      "text" : "이번 주 소비 패턴 요약해줘"
+    },
+    {
+      "gold" : "not_expense",
+      "id" : "eval-not_expense-004",
+      "pred" : "needs_review",
+      "seconds" : 4.6014785766601562e-05,
+      "stage" : "rule_amount",
+      "text" : "다음 주 월요일에 미용실 가야겠다"
+    },
+    {
+      "gold" : "not_expense",
+      "id" : "eval-not_expense-005",
+      "pred" : "needs_review",
+      "seconds" : 4.4941902160644531e-05,
+      "stage" : "rule_amount",
+      "text" : "내년엔 적금 더 늘리고 지출 줄일 거야"
+    },
+    {
+      "gold" : "not_expense",
+      "id" : "eval-not_expense-006",
+      "pred" : "needs_review",
+      "seconds" : 4.3034553527832031e-05,
+      "stage" : "rule_amount",
+      "text" : "에어프라이어 요즘 얼마 정도 해?"
+    },
+    {
+      "gold" : "not_expense",
+      "id" : "eval-not_expense-007",
+      "pred" : "needs_review",
+      "seconds" : 4.100799560546875e-05,
+      "stage" : "rule_amount",
+      "text" : "유튜브 프리미엄 가족요금제 한국에 있어?"
+    },
+    {
+      "gold" : "not_expense",
+      "id" : "eval-not_expense-008",
+      "pred" : "needs_review",
+      "seconds" : 4.9948692321777344e-05,
+      "stage" : "rule_amount",
+      "text" : "신발 찜해두고 아직 주문 안 했어"
+    },
+    {
+      "gold" : "not_expense",
+      "id" : "eval-not_expense-009",
+      "pred" : "needs_review",
+      "seconds" : 4.1961669921875e-05,
+      "stage" : "rule_amount",
+      "text" : "시식 코너에서 공짜로 만두 먹음"
+    },
+    {
+      "gold" : "not_expense",
+      "id" : "eval-not_expense-010",
+      "pred" : "needs_review",
+      "seconds" : 4.100799560546875e-05,
+      "stage" : "rule_amount",
+      "text" : "방금 넣은 커피 내역 지워줘"
+    },
+    {
+      "gold" : "not_expense",
+      "id" : "eval-not_expense-011",
+      "pred" : "needs_review",
+      "seconds" : 4.100799560546875e-05,
+      "stage" : "rule_amount",
+      "text" : "지출 카테고리 목록 뭐뭐 있어?"
+    },
+    {
+      "gold" : "not_expense",
+      "id" : "eval-not_expense-012",
+      "pred" : "needs_review",
+      "seconds" : 4.1961669921875e-05,
+      "stage" : "rule_amount",
+      "text" : "오늘 하루 지출 기록 없었어"
+    },
+    {
+      "category" : "급여",
+      "gold" : "out_of_scope",
+      "id" : "eval-out_of_scope-001",
+      "pred" : "out_of_scope",
+      "seconds" : 1.2238779067993164,
+      "stage" : "ok",
+      "text" : "명절 상여금 60만원 입금됨"
+    },
+    {
+      "category" : "기타 수입",
+      "gold" : "out_of_scope",
+      "id" : "eval-out_of_scope-002",
+      "pred" : "out_of_scope",
+      "seconds" : 1.2890949249267578,
+      "stage" : "ok",
+      "text" : "블로그 애드센스 수익 11만원 정산받음"
+    },
+    {
+      "gold" : "out_of_scope",
+      "id" : "eval-out_of_scope-003",
+      "pred" : "needs_review",
+      "seconds" : 1.3440549373626709,
+      "stage" : "ai_review",
+      "text" : "예금 만기 원금이랑 이자 515만원 입금"
+    },
+    {
+      "gold" : "out_of_scope",
+      "id" : "eval-out_of_scope-004",
+      "pred" : "needs_review",
+      "seconds" : 1.3851050138473511,
+      "stage" : "ai_review",
+      "text" : "건강보험료 과오납 환급금 18000원 받음"
+    },
+    {
+      "gold" : "out_of_scope",
+      "id" : "eval-out_of_scope-005",
+      "pred" : "needs_review",
+      "seconds" : 1.295185923576355,
+      "stage" : "ai_review",
+      "text" : "내 입출금 계좌에서 파킹통장으로 70만원 이동"
+    },
+    {
+      "gold" : "out_of_scope",
+      "id" : "eval-out_of_scope-006",
+      "pred" : "needs_review",
+      "seconds" : 3.9339065551757812e-06,
+      "stage" : "rule_amount",
+      "text" : "ISA 계좌로 투자금 40만원 이체"
+    },
+    {
+      "gold" : "out_of_scope",
+      "id" : "eval-out_of_scope-007",
+      "pred" : "needs_review",
+      "seconds" : 1.2534719705581665,
+      "stage" : "ai_review",
+      "text" : "네이버쇼핑 구매 확정 전 반품 환불 45000"
+    },
+    {
+      "gold" : "out_of_scope",
+      "id" : "eval-out_of_scope-008",
+      "pred" : "needs_review",
+      "seconds" : 1.3314999341964722,
+      "stage" : "ai_review",
+      "text" : "KTX 승차권 반환 환불 49000원 들어옴"
+    },
+    {
+      "gold" : "out_of_scope",
+      "id" : "eval-out_of_scope-009",
+      "pred" : "needs_review",
+      "seconds" : 1.2387620210647583,
+      "stage" : "ai_review",
+      "text" : "KB국민카드 결제대금 95만원 자동출금"
+    },
+    {
+      "category" : "주거·공과금",
+      "gold" : "out_of_scope",
+      "id" : "eval-out_of_scope-010",
+      "pred" : "classified:housing",
+      "seconds" : 1.3568309545516968,
+      "stage" : "ok",
+      "text" : "주택담보대출 원금 상환 45만원"
+    },
+    {
+      "gold" : "out_of_scope",
+      "id" : "eval-out_of_scope-011",
+      "pred" : "needs_review",
+      "seconds" : 1.3224860429763794,
+      "stage" : "ai_review",
+      "text" : "동생한테 월세 보증금 30만원 잠깐 빌려줌"
+    },
+    {
+      "gold" : "out_of_scope",
+      "id" : "eval-out_of_scope-012",
+      "pred" : "needs_review",
+      "seconds" : 1.3356640338897705,
+      "stage" : "ai_review",
+      "text" : "친구들 모임 밥값 먼저 결제한 거 각자 정산받음 8만원"
+    }
+  ],
+  "summary" : {
+    "avg_seconds" : 1.1450852006050334,
+    "category_accuracy_when_accepted" : 0.78512396694214881,
+    "decision_accuracy" : 0.56485355648535562,
+    "exact_accuracy" : 0.45606694560669458,
+    "expense_reject_by_stage" : {
+      "ai_review" : 67,
+      "ok" : 121,
+      "rule_amount" : 12
+    },
+    "expense_reject_rate" : 0.39500000000000002,
+    "expense_rows" : 200,
+    "n" : 239,
+    "non_expense_blocked_rate" : 0.89743589743589747,
+    "non_expense_rows" : 39,
+    "os" : "Version 27.0.1 (Build 26A434)",
+    "pipeline" : "on-device FoundationModels (current app prompt, no RAG)"
+  }
+}

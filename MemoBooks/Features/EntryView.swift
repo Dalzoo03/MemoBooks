@@ -314,7 +314,7 @@ struct EntryView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Label("카테고리를 직접 골라주세요", systemImage: "hand.point.down.fill")
                             .font(.subheadline.weight(.semibold)).foregroundStyle(AppStyle.apricot)
-                        Text("AI가 분류를 확신하지 못했어요. 아래에서 고르면 저장할 수 있어요.")
+                        Text("AI가 분류를 확신하지 못했어요. 아래에서 고르면 저장할 수 있어요. 이체·환불처럼 지출이 아니면 저장하지 마세요.")
                             .font(.caption).foregroundStyle(.secondary)
                         Button("기타로 둘게요") { mustPickCategory = false }.font(.caption)
                     }.padding(12).frame(maxWidth: .infinity, alignment: .leading)
@@ -384,7 +384,18 @@ struct EntryView: View {
                 wasAI = true; showPreview = true
             } catch {
                 guard requestID == id, !Task.isCancelled else { return }
-                errorMessage = "정리하지 못했어요. \(error.localizedDescription) 직접 입력도 가능해요."
+                // Amount is known but the model is unsure (unknown item, mixed purchase, possible transfer):
+                // show the draft and ask the user to choose instead of failing.
+                guard case ParsingError.needsReview = error, !serverEnabled, let hinted = InputHints.amount(in: original) else {
+                    errorMessage = "정리하지 못했어요. \(error.localizedDescription) 직접 입력도 가능해요."
+                    if requestID == id { isLoading = false; request = nil }
+                    return
+                }
+                amount = String(hinted)
+                memo = original.trimmingCharacters(in: .whitespacesAndNewlines)
+                date = ((try? InputHints.date(in: original, today: today)) ?? nil) ?? today
+                kind = .expense; category = .other
+                wasAI = true; showPreview = true; mustPickCategory = true
             }
             if requestID == id { isLoading = false; request = nil }
         }

@@ -8,14 +8,14 @@ if [[ "${1:-}" == "--ai" ]]; then
   xcrun swiftc -parse-as-library -target "$(uname -m)-apple-macos26.0" \
     -module-cache-path "$work_dir/modules" \
     MemoBooks/Services/DraftValidation.swift MemoBooks/Models/LedgerTypes.swift \
-    MemoBooks/Models/ExpenseDraft.swift MemoBooks/Services/ExpenseParsingService.swift \
+    MemoBooks/Models/ExpenseDraft.swift MemoBooks/Services/CategoryRetriever.swift MemoBooks/Services/ExpenseParsingService.swift \
     Tests/AIEvaluation/Runner.swift -o "$work_dir/ai-evaluation"
   "$work_dir/ai-evaluation" Tests/AIEvaluation/cases.json "$report"
   exit 0
 fi
 if [[ $# -ne 0 ]]; then echo "Usage: $0 [--ai [report.json]]" >&2; exit 64; fi
 xcrun swiftc -module-cache-path "$work_dir/modules" \
-  MemoBooks/Services/DraftValidation.swift MemoBooks/Models/LedgerTypes.swift \
+  MemoBooks/Services/DraftValidation.swift MemoBooks/Models/LedgerTypes.swift MemoBooks/Services/CategoryRetriever.swift \
   Tests/main.swift -o "$work_dir/validation"
 "$work_dir/validation"
 xcrun swiftc -parse-as-library -module-cache-path "$work_dir/modules" \
