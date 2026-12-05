@@ -77,3 +77,14 @@
    - 검색기: 문자 TF-IDF → **한국어 임베딩(bge-m3 등) 벡터 RAG**
    - 학습: RAFT에 짧은 핵심 가이드라인까지 함께 넣어 `other` 쏠림(18건) 제거
    - 서비스: 사용자 과거 확정 내역을 RAG 인덱스에 실시간 누적(개인화)
+
+## 4단계: Spring AI 백엔드 재현 검증 (2026-12-05)
+`backend/` (Spring Boot 4.2 + Spring AI 2.1, Ollama `qwen2.5:3b` + guidelines + Java 포팅 TF-IDF RAG k=8)에
+`eval_independent.jsonl` 239건을 `eval_backend.py`로 그대로 호출.
+
+| 구성 | 정확도 | decision 정확도 | Macro-F1 | 평균 지연 |
+|---|---|---|---|---|
+| 3-A Python (`eval_baseline.py`) | 84.9% | 92.9% | 0.847 | 0.59s |
+| Spring AI 백엔드 | 84.9% (203/239) | 92.9% | 0.847 | 0.61s |
+
+결과: `results/backend_spring_ai_k8.json`. Python 실험과 동일 수치로 재현됨.
