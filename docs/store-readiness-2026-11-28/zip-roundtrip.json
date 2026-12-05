@@ -1,0 +1,29 @@
+{
+  "zip": "build/MemoBooks-0.2.0-2-archive.zip",
+  "extracted_code_signature_verified": true,
+  "bundles": [
+    {
+      "bundle": "com.example.MemoBooks",
+      "version": [
+        "0.2.0",
+        "2"
+      ],
+      "platform": "iphoneos",
+      "privacy_manifest": true,
+      "app_icon": true,
+      "non_exempt_encryption": false
+    },
+    {
+      "bundle": "com.example.MemoBooks.watchkitapp",
+      "version": [
+        "0.2.0",
+        "2"
+      ],
+      "platform": "watchos",
+      "privacy_manifest": true,
+      "app_icon": true,
+      "non_exempt_encryption": false
+    }
+  ],
+  "store_submission_verified": false
+}

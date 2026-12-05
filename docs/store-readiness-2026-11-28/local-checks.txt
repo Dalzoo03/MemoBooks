@@ -1,0 +1,14 @@
+Passed 14 validation checks
+Passed 21 total validation and calendar checks
+Passed 48 total validation, calendar and backup checks
+Passed 49 total checks including backup size symmetry
+Passed 53 checks including calendar and Watch draft reference preservation
+Passed async backup file checks (JSON/CSV, sorting, invalid, oversized and missing files)
+Passed deterministic amount and date regression checks
+Passed bare-amount and Korean hundred-unit checks
+Passed Watch outbox regression checks (failure, retry, restart, interrupted transfer, invalid input, disk error)
+Passed outbox persistence-failure checks for completion, retry and reconciliation
+Passed Watch request validation and round-trip checks
+Legacy store created with one original-schema record
+Passed 17 real SwiftData migration and restore checks
+All local checks passed. AI inference and paired-device delivery are separate checks.

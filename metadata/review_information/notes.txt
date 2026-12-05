@@ -1,0 +1,9 @@
+MemoBooks is a personal, locally stored expense and income ledger. No account, login, subscription, purchases, banking connection or developer backend is required.
+
+Core path: Ledger tab → select a date → enter one transaction (for example 삼겹살 6000) → AI organize or Manual → verify amount/date/type/category → Save. Records can be edited by tapping them in History and deleted with a swipe. JSON backup/restore and CSV export are in Settings.
+
+AI uses Apple's on-device Foundation Models on the paired iPhone. Apple Intelligence eligibility, enablement, supported language/region and downloaded model are required. Manual entry remains usable when the model is unavailable. App microphone input requires on-device Korean Speech recognition and microphone/speech permission. Permission denial does not block manual entry.
+
+Apple Watch: install and launch both apps. Enter a note on Watch → request analysis on the paired iPhone → review/edit the result on Watch → Save. Keep the iPhone nearby, connected and unlocked when testing. Unanswered requests remain on Watch for retry. OS dictation may require network connectivity. This app does not send ledger entries to an external AI API.
+
+Settings provides accessible Privacy Policy and Support links. Please review the selected distribution territories and current age-rating declarations in App Store Connect before submission. Reviewer contact details and any requested physical-device recording must be supplied by the account holder; they are not fabricated in this file.

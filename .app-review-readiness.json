@@ -1,0 +1,23 @@
+{
+  "build": "0.2.0 (2)",
+  "checked_on": "2026-11-28",
+  "enforce": false,
+  "checks": {
+    "demo_account": "n/a",
+    "live_backend": "n/a",
+    "review_notes": "pass",
+    "screenshots_match_build": "todo",
+    "account_deletion_device_test": "n/a",
+    "privacy_labels_match_runtime": "todo",
+    "iap_reachable_by_reviewer": "n/a"
+  },
+  "notes": {
+    "demo_account": "No account or login feature. Manual entry remains available without AI.",
+    "live_backend": "No developer backend. Public privacy/support HTTPS pages checked with HTTP 200.",
+    "review_notes": "Local draft metadata/review_information/notes.txt reviewed; not yet entered into App Store Connect.",
+    "screenshots_match_build": "Settings light/dark increased-contrast simulator captures reviewed. Complete release device-family screenshots and physical-device flows remain unverified.",
+    "account_deletion_device_test": "No account creation. Local ledger deletion and separate exports/backups explained in privacy policy; this is not an attestation of a new physical-device test.",
+    "privacy_labels_match_runtime": "App Store Connect label and runtime network review not attested. Source-only local processing is not enough to mark this passed.",
+    "iap_reachable_by_reviewer": "No purchases or subscriptions."
+  }
+}
