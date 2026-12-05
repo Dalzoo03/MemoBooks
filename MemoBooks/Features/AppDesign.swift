@@ -26,9 +26,9 @@ enum AppStyle {
     static let outline = color(0xBEC9C3, 0x3F4945)
     static let radius: CGFloat = 24
     static func categoryColor(_ category: String) -> Color {
-        switch ExpenseCategory(rawValue: category) {
-        case .food, .cafe, .shopping: apricot
-        case .culture, .medical, .housing: lavender
+        switch ExpenseCategory(stored: category) {
+        case .food, .cafe, .groceries, .shopping, .beauty, .giftEvent: apricot
+        case .culture, .exercise, .medical, .education, .travel, .dues: lavender
         default: accent
         }
     }
@@ -67,7 +67,7 @@ struct CategoryBadge: View {
     let category: String
     @Environment(\.colorSchemeContrast) private var contrast
     var body: some View {
-        let item = ExpenseCategory(rawValue: category) ?? .other
+        let item = ExpenseCategory(stored: category) ?? .other
         Image(systemName: item.icon)
             .font(.body.weight(.semibold))
             .foregroundStyle(contrast == .increased ? Color.primary : AppStyle.categoryColor(category))

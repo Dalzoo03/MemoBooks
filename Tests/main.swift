@@ -46,7 +46,25 @@ func rejects(_ label: String, _ action: () throws -> Void) {
 check(DraftValidation.amount(from: "1000000000000") == DraftValidation.maximumAmount, "upper amount boundary")
 check(DraftValidation.amount(from: "1000000000001") == nil, "reject oversized amount")
 check(ExpenseCategory.categories(for: .income).allSatisfy { $0.kind == .income }, "income categories separated")
-check(ExpenseCategory.categories(for: .expense).count == 8, "original expense categories retained")
+check(ExpenseCategory.categories(for: .expense).count == 20, "20 expense categories")
+// Expense categories must match the classification dataset (IDs and names) exactly.
+let datasetCategories = try JSONDecoder().decode([[String: String]].self,
+    from: Data(contentsOf: URL(fileURLWithPath: "datasets/category-classification/v0.2/categories.json")))
+check(datasetCategories.map { $0["id"]! } == ExpenseCategory.categories(for: .expense).map { $0.serverID! }, "server IDs match categories.json order")
+check(datasetCategories.map { $0["name"]! } == ExpenseCategory.categories(for: .expense).map(\.rawValue), "names match categories.json")
+check(ExpenseCategory.categories(for: .income).allSatisfy { $0.serverID == nil }, "income has no server ID")
+for (legacy, current) in [("카페", "카페·간식"), ("문화", "문화·취미"), ("의료", "의료·건강"), ("주거", "주거·공과금"), ("식비", "식비"), ("미정", "미정")] {
+    check(ExpenseCategory.normalized(legacy) == current, "legacy name \(legacy) -> \(current)")
+}
+// Server /classify responses map to app decisions; anything malformed is needsReview.
+func server(_ json: String) -> ServerClassification { ServerClassification.decode(Data(json.utf8)) }
+check(server(#"{"decision":"classified","category_id":"cafe_snack","category":"카페·간식","latency_ms":700}"#) == .classified(.cafe), "server classified")
+check(server(#"{"decision":"needs_review","category_id":null}"#) == .needsReview, "server needs_review")
+check(server(#"{"decision":"not_expense","category_id":null}"#) == .notExpense, "server not_expense")
+check(server(#"{"decision":"out_of_scope","category_id":null}"#) == .outOfScope, "server out_of_scope")
+for bad in ["", "nope", #"{"decision":"classified","category_id":"pizza"}"#, #"{"decision":"classified"}"#, #"{"decision":"maybe"}"#] {
+    check(server(bad) == .needsReview, "server fallback: \(bad)")
+}
 let sample = BackupRecord(id: UUID(), amount: 6500, category: "카페", memo: "커피, \"아이스\"\n두 잔",
                           date: midnight, createdAt: midnight, isAiClassified: true, kind: .expense)
 let incomeRecord = BackupRecord(id: UUID(), amount: 100000, category: "용돈", memo: "용돈 받음",

@@ -24,6 +24,9 @@ struct EntryView: View {
     @AppStorage("entryDraft") private var input = ""
     @AppStorage("entryDraftReference") private var referenceTimestamp = Date.now.timeIntervalSince1970
     @AppStorage("entryWatchNoteID") private var loadedNoteID = ""
+    @AppStorage(ServerClassifier.enabledKey) private var serverEnabled = false
+    @AppStorage(ServerClassifier.urlKey) private var serverURL = ServerClassifier.defaultURL
+    @State private var mustPickCategory = false
     @State private var service = ExpenseParsingService()
     @State private var status = ModelStatus(isAvailable: false, message: "AI 상태 확인 중")
     @State private var isLoading = false
@@ -43,8 +46,9 @@ struct EntryView: View {
 
     private let examples = ["점심 김치찌개 9000원", "어제 커피 4500원", "용돈 10만원 받음"]
     private var busy: Bool { isLoading || voice.isRecording || voice.isStarting }
+    private var aiReady: Bool { status.isAvailable || serverEnabled }
     private var canSave: Bool {
-        DraftValidation.amount(from: amount) != nil && !memo.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && memo.count <= 500
+        !mustPickCategory && DraftValidation.amount(from: amount) != nil && !memo.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && memo.count <= 500
     }
 
     var body: some View {
@@ -117,9 +121,10 @@ struct EntryView: View {
                 Label("저장했어요. 달력과 내역에 반영했어요", systemImage: "checkmark.circle.fill")
                     .font(.subheadline.weight(.medium)).foregroundStyle(AppStyle.income)
             }
-            if !status.isAvailable { availabilityCard }
+            if !aiReady { availabilityCard }
             if !embedded {
-                Label("입력 내용은 서버로 전송하지 않아요", systemImage: "lock.shield")
+                Label(serverEnabled ? "분류를 위해 입력 내용을 설정한 로컬 서버로 보내요" : "입력 내용은 서버로 전송하지 않아요",
+                      systemImage: serverEnabled ? "server.rack" : "lock.shield")
                     .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity)
             }
         }
@@ -187,8 +192,8 @@ struct EntryView: View {
         Button(action: analyze) {
             if isLoading { ProgressView() } else { Label("AI 정리", systemImage: "sparkles") }
         }.buttonStyle(OwlPillStyle(foreground: .white, background: AppStyle.primaryFill))
-            .opacity(busy || !status.isAvailable || input.isEmpty ? 0.5 : 1)
-            .disabled(busy || !status.isAvailable || input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || input.count > 500)
+            .opacity(busy || !aiReady || input.isEmpty ? 0.5 : 1)
+            .disabled(busy || !aiReady || input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || input.count > 500)
         Button { openManual() } label: { Text("직접 입력") }
             .buttonStyle(OwlPillStyle(foreground: AppStyle.apricot, background: AppStyle.apricotSurface)).disabled(busy)
     }
@@ -207,7 +212,10 @@ struct EntryView: View {
                 HStack {
                     Label("한 줄 기록", systemImage: "square.and.pencil").font(.headline)
                     Spacer()
-                    if status.isAvailable {
+                    if serverEnabled {
+                        Label("로컬 서버 AI", systemImage: "server.rack")
+                            .font(.caption2.weight(.medium)).foregroundStyle(AppStyle.accent)
+                    } else if status.isAvailable {
                         Label("기기 내 AI", systemImage: "checkmark.shield.fill")
                             .font(.caption2.weight(.medium)).foregroundStyle(AppStyle.accent)
                     }
@@ -235,7 +243,7 @@ struct EntryView: View {
                             Label("AI로 정리하기", systemImage: "sparkles")
                                 .font(.headline).frame(maxWidth: .infinity).padding(.vertical, 12)
                         }.buttonStyle(.borderedProminent)
-                            .disabled(busy || !status.isAvailable || input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || input.count > 500)
+                            .disabled(busy || !aiReady || input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || input.count > 500)
                         Button("직접 입력할게요") { openManual() }
                             .font(.subheadline).frame(maxWidth: .infinity).disabled(busy)
                     }
@@ -302,9 +310,19 @@ struct EntryView: View {
                     Text("0원 초과, 1조 원 이하로 입력해 주세요").font(.caption).foregroundStyle(.red)
                 }
                 Divider()
+                if mustPickCategory {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label("카테고리를 직접 골라주세요", systemImage: "hand.point.down.fill")
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(AppStyle.apricot)
+                        Text("AI가 분류를 확신하지 못했어요. 아래에서 고르면 저장할 수 있어요.")
+                            .font(.caption).foregroundStyle(.secondary)
+                        Button("기타로 둘게요") { mustPickCategory = false }.font(.caption)
+                    }.padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(AppStyle.apricotSurface, in: RoundedRectangle(cornerRadius: 14))
+                }
                 Picker("분류", selection: $category) {
                     ForEach(ExpenseCategory.categories(for: kind)) { Label($0.rawValue, systemImage: $0.icon).tag($0) }
-                }
+                }.onChange(of: category) { _, _ in mustPickCategory = false }
                 TextField("메모", text: $memo).accessibilityLabel("거래 메모")
                 DatePicker("날짜", selection: $date, in: Date(timeIntervalSince1970: 0)...Date(timeIntervalSince1970: 32_503_680_000), displayedComponents: .date)
                 Button("확인하고 저장", action: save)
@@ -350,8 +368,14 @@ struct EntryView: View {
         let id = UUID(); requestID = id
         let original = input
         let today = DraftValidation.entryReferenceDate(watchNoteID: loadedNoteID, timestamp: referenceTimestamp, selectedDate: entryDate)
+        mustPickCategory = false
         request = Task { @MainActor in
             do {
+                if serverEnabled {
+                    try await applyServerClassification(original, today: today, id: id)
+                    if requestID == id { isLoading = false; request = nil }
+                    return
+                }
                 let result = try await service.parse(original, today: today)
                 guard requestID == id, !Task.isCancelled else { return }
                 amount = String(result.amount)
@@ -365,9 +389,31 @@ struct EntryView: View {
             if requestID == id { isLoading = false; request = nil }
         }
     }
+    // Server decides category/decision; amount, memo and date come from the on-device draft
+    // when available, otherwise from deterministic hints the user confirms in the preview.
+    private func applyServerClassification(_ text: String, today: Date, id: UUID) async throws {
+        let decision = try await ServerClassifier.classify(text, baseURL: serverURL)
+        guard requestID == id, !Task.isCancelled else { return }
+        switch decision {
+        case .notExpense:
+            errorMessage = "가계부에 기록할 거래가 아니에요(질문·요청 등). 저장하지 않았어요."
+        case .outOfScope:
+            errorMessage = "지출 기록이 아니에요(수입·이체·환불 등). 수입이라면 '직접 입력'에서 유형을 수입으로 골라 주세요."
+        case .classified, .needsReview:
+            let local = status.isAvailable ? try? await service.parse(text, today: today) : nil
+            guard requestID == id, !Task.isCancelled else { return }
+            amount = local.map { String($0.amount) } ?? InputHints.amount(in: text).map(String.init) ?? ""
+            memo = local?.draft.memo ?? text.trimmingCharacters(in: .whitespacesAndNewlines)
+            date = local?.date ?? ((try? InputHints.date(in: text, today: today)) ?? nil) ?? today
+            kind = .expense
+            if case .classified(let value) = decision { category = value } else { category = .other }
+            wasAI = true; showPreview = true
+            mustPickCategory = decision == .needsReview
+        }
+    }
     private func cancel() { requestID = nil; request?.cancel(); request = nil; isLoading = false }
     private func openManual() {
-        saved = false; errorMessage = nil; amount = ""; memo = input
+        saved = false; errorMessage = nil; amount = ""; memo = input; mustPickCategory = false
         kind = .expense; category = .other
         date = DraftValidation.entryReferenceDate(watchNoteID: loadedNoteID, timestamp: referenceTimestamp, selectedDate: entryDate)
         wasAI = false; showPreview = true
