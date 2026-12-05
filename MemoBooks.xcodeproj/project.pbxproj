@@ -346,6 +346,8 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_CFBundleDisplayName = OwlLog;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "설정에서 켠 경우 같은 네트워크의 분류 서버에 연결해요";
+				INFOPLIST_FILE = MemoBooks/Info.plist;
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "지출 내용을 음성으로 입력하기 위해 마이크를 사용해요";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "말한 지출 내용을 기기 안에서 텍스트로 변환해요";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -374,6 +376,8 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_CFBundleDisplayName = OwlLog;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "설정에서 켠 경우 같은 네트워크의 분류 서버에 연결해요";
+				INFOPLIST_FILE = MemoBooks/Info.plist;
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "지출 내용을 음성으로 입력하기 위해 마이크를 사용해요";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "말한 지출 내용을 기기 안에서 텍스트로 변환해요";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

@@ -24,7 +24,7 @@ enum BackupService {
         var inserted: [Expense] = []
         do {
             for record in additions {
-                let item = Expense(amount: record.amount, category: record.category, memo: record.memo,
+                let item = Expense(amount: record.amount, category: ExpenseCategory.normalized(record.category), memo: record.memo,
                                    date: record.date, isAiClassified: record.isAiClassified, kind: record.kind,
                                    recordID: record.id, createdAt: record.createdAt)
                 context.insert(item)
