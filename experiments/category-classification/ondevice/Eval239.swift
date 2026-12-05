@@ -19,7 +19,10 @@ private struct Result: Encodable {
         guard args.count == 3 else { print("Usage: eval239 eval_independent.jsonl report.json"); exit(64) }
         let rows = try String(contentsOfFile: args[1], encoding: .utf8).split(separator: "\n")
             .map { try JSONDecoder().decode(Row.self, from: Data($0.utf8)) }
-        let service = ExpenseParsingService()
+        // RAG on unless EVAL_RAG=0; corpus is the same file the app bundles.
+        let useRAG = ProcessInfo.processInfo.environment["EVAL_RAG"] != "0"
+        let retriever = useRAG ? try CategoryRetriever(contentsOf: URL(fileURLWithPath: "MemoBooks/Resources/category_examples.json")) : nil
+        let service = ExpenseParsingService(retriever: retriever)
         guard service.status.isAvailable else { print("Model unavailable: \(service.status.message)"); exit(1) }
         let today = DraftValidation.date(from: "2026-12-05")!
         var results: [Result] = []
@@ -51,7 +54,7 @@ private struct Result: Encodable {
         let accepted = gc.filter { $0.pred.hasPrefix("classified") }
         var stages: [String: Int] = [:]; for r in gc { stages[r.stage, default: 0] += 1 }
         let summary: [String: Any] = [
-            "pipeline": "on-device FoundationModels (current app prompt, no RAG)",
+            "pipeline": useRAG ? "on-device FoundationModels + TF-IDF RAG k=8" : "on-device FoundationModels (no RAG)",
             "os": ProcessInfo.processInfo.operatingSystemVersionString,
             "n": results.count,
             "exact_accuracy": Double(results.filter { $0.gold == $0.pred }.count) / n,

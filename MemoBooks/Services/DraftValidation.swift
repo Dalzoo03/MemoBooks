@@ -71,8 +71,9 @@ enum InputHints {
         let prefix = String(transaction[..<range.lowerBound]).trimmingCharacters(in: .whitespaces)
         guard !source.hasPrefix("-"), !prefix.hasSuffix("-"), !prefix.hasSuffix("+") else { return nil }
         let remainder = String(transaction[..<range.lowerBound]) + String(transaction[range.upperBound...])
-        // shortcut: other bare numbers (including quantities) require manual input until quantity parsing is supported.
-        guard remainder.rangeOfCharacter(from: .decimalDigits) == nil else { return nil }
+        // Quantities with a counter ("2인분", "27인치", "8개입") and digits inside names ("이마트24", "29CM")
+        // are not amounts. Any other bare number stays ambiguous and requires manual input.
+        guard Self.withoutQuantities(remainder).rangeOfCharacter(from: .decimalDigits) == nil else { return nil }
         let parts = matches(#"([0-9][0-9,]*(?:\.[0-9]+)?)\s*(억|만|천|백|십)?"#, in: source)
         var total = Decimal.zero
         var previousUnit = Int.max
@@ -89,6 +90,14 @@ enum InputHints {
         guard total > 0, total <= Decimal(DraftValidation.maximumAmount) else { return nil }
         let value = NSDecimalNumber(decimal: total).intValue
         return Decimal(value) == total ? value : nil
+    }
+
+    private static let counters = "인분|개입|개월|개|장|팩|병|잔|인치|시간|게임|년|호선|호|회|권|켤레|벌|마리|박|명|인|매|알|정|포|캔|봉|판|줄|그릇|접시|세트|대|층|번|kg|g|ml|L|cm|mm|GB|TB|M"
+
+    static func withoutQuantities(_ text: String) -> String {
+        text.replacingOccurrences(of: #"(?<=[A-Za-z가-힣])[0-9]+"#, with: "", options: .regularExpression)
+            .replacingOccurrences(of: #"[0-9]+(?:\.[0-9]+)?\s*(?:\#(counters))(?![0-9])"#, with: "", options: .regularExpression)
+            .replacingOccurrences(of: #"[0-9]+(?=[A-Z]{2,})"#, with: "", options: .regularExpression)
     }
 
     static func date(in text: String, today: Date, calendar: Calendar = .current) throws -> Date? {

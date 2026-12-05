@@ -5,7 +5,7 @@ import FoundationModels
 // https://developer.apple.com/documentation/foundationmodels/generating-swift-data-structures-with-guided-generation
 @Generable
 struct ExpenseDraft {
-    @Guide(description: "실제 거래가 불분명하거나 부정·예시·여러 거래·계좌 이체이면 true. 명확한 실제 단일 거래이면 false")
+    @Guide(description: "질문·계획·부정(안 샀음)·예시·여러 건·계좌 이체·환불처럼 실제 단일 거래가 아니면 true. 물건이나 서비스를 실제로 결제했다면 품목이 낯설어도 false")
     var needsReview: Bool
 
     @Guide(description: "돈을 쓴 경우 expense, 급여·용돈 등 받은 경우 income. 계좌 간 이동은 수입이 아님",
