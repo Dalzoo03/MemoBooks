@@ -15,6 +15,16 @@ enum BackupService {
         }
     }
 
+    /// CSV of the given rows (see `BackupCodec.csv`); rows without a portable ID get a throwaway one.
+    static func csvData(from entries: [Expense]) -> Data {
+        let records = entries.sorted { $0.date < $1.date }.map {
+            BackupRecord(id: $0.recordID ?? UUID(), amount: $0.amount, category: $0.category, memo: $0.memo,
+                         date: $0.date, createdAt: $0.createdAt, isAiClassified: $0.isAiClassified, kind: $0.kind,
+                         rawInput: $0.rawInput, isCategoryUserConfirmed: $0.isCategoryUserConfirmed)
+        }
+        return Data(BackupCodec.csv(records).utf8)
+    }
+
     static func restore(_ backup: LedgerBackup, context: ModelContext) throws -> Int {
         try BackupCodec.validate(backup.records)
         let existing = try context.fetch(FetchDescriptor<Expense>())

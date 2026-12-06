@@ -50,6 +50,8 @@ import SwiftData
     // Leave the store as later checks expect (the two original rows only).
     for e in try context.fetch(FetchDescriptor<Expense>()) where e.memo == "old" || (e.recordID.map(metaIDs.contains) ?? false) { context.delete(e) }
     try context.save()
+    let csvOut = String(decoding: BackupService.csvData(from: try context.fetch(FetchDescriptor<Expense>())), as: UTF8.self)
+    check(csvOut.hasPrefix("\u{FEFF}date,kind,category,amount,memo,raw_input") && csvOut.components(separatedBy: "\r\n").count == 3, "csvData exports BOM, header and every row")
     old.memo = "복원 후 기기에서 수정"; try context.save()
     _ = try BackupService.restore(backup, context: context)
     check(old.memo == "복원 후 기기에서 수정", "restore does not overwrite local edits")

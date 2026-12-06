@@ -193,18 +193,23 @@ enum BackupCodec {
         }
     }
 
-    // Quoting alone does not prevent spreadsheet formula execution.
+    static let csvHeader = "date,kind,category,amount,memo,raw_input"
+
+    /// UTF-8 BOM (Excel Korean) + RFC 4180: cells with comma, quote or line break are quoted, quotes doubled.
+    /// Text starting with = + - @ gets a leading ' because quoting alone does not stop formula execution.
     static func csv(_ records: [BackupRecord]) -> String {
         func cell(_ text: String) -> String {
             let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
             let safe = ["=", "+", "-", "@"].contains(String(trimmed.prefix(1))) ? "'" + text : text
+            // Guarded (formula-like) cells are always quoted too, so the ' prefix is kept as text.
+            guard safe != text || safe.contains(where: { $0 == "," || $0 == "\"" || $0.isNewline }) else { return safe }
             return "\"" + safe.replacingOccurrences(of: "\"", with: "\"\"") + "\""
         }
         let rows = records.map { r in
-            [DraftValidation.dateText(r.date), r.kind.title, String(r.amount), r.category, r.memo,
-             r.isAiClassified ? "AI" : "직접 입력"].map(cell).joined(separator: ",")
+            [DraftValidation.dateText(r.date), r.kind.rawValue, r.category, String(r.amount), r.memo, r.rawInput ?? ""]
+                .map(cell).joined(separator: ",")
         }
-        return "\u{FEFF}날짜,유형,금액(원),카테고리,메모,입력 방식\r\n" + rows.joined(separator: "\r\n")
+        return "\u{FEFF}" + ([csvHeader] + rows).joined(separator: "\r\n")
     }
 }
 

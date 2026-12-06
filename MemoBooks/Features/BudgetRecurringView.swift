@@ -88,7 +88,10 @@ struct BudgetRecurringView: View {
         let now = Date.now, items = pending
         let start = Calendar.current.dateInterval(of: .month, for: now)!.start
         let next = Calendar.current.date(byAdding: .month, value: 1, to: start)!
-        let existing = (try? context.fetch(FetchDescriptor<Expense>(predicate: #Predicate { $0.date >= start && $0.date < next }))) ?? []
+        // Fail closed: if this month's rows can't be read, don't insert or mark anything.
+        let existing: [Expense]
+        do { existing = try context.fetch(FetchDescriptor<Expense>(predicate: #Predicate { $0.date >= start && $0.date < next })) }
+        catch { message = "기존 기록을 확인하지 못해 등록하지 않았어요. 다시 시도해 주세요."; return }
         let toInsert = RecurringStore.notYetRecorded(items, existing: existing.map { ($0.date, $0.amount, $0.memo, $0.category) }, month: now)
         let rows = toInsert.map { item -> Expense in
             let row = Expense(amount: item.amount, category: item.category.rawValue, memo: item.memo,
