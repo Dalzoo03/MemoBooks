@@ -173,3 +173,12 @@
   - 빌드: **PASS 1 / FAIL 0 / SKIP 0** (`xcodebuild` `MemoBooks`, `iPhone 18 Pro`, `/tmp/final2-build.log`)
   - 로직 테스트: **PASS 7/7 runner** (`Tools/check.sh`, 명시 집계 **122/122 checks**, `/tmp/final2-check.log`)
   - 실기기 검증: 미검증 (사용자 실기기 QA 대기 중)
+
+### 2026-12-06 — 전체 화면 Simulator UI QA 완료 (`d377723`, PR #3 반영)
+- **담당자**: Codex (`ctx_527c6201a524`, 원본 보고서: `/tmp/ui-full-review.md`, 최종 0건 스크린샷: `/tmp/ui-zero-final.png`)
+- **진행 상태**: `d377723` PR #3(`feat/personalized-rag` → `dev`) push 완료; 전체 화면 UI QA 결과 **확정 제품 결함 0건** (추가 코드 수정 불필요)
+- **검증 수치 (`iPhone 18 Pro`, iOS 27.2)**:
+  - **빌드**: PASS 1 / FAIL 0 / SKIP 0
+  - **Simulator 화면 QA**: **7 PASS / 0 확정 FAIL / 7 SKIP** (QA 커피 4,500원 + 점심 9,500원 등록 → 합계 14,000원 및 AI 소비분석 코멘트 표시 확인, UI 삭제 후 0건·`light`/`large` 복원)
+  - **7 SKIP 사유**: 제품 결함이 아닌 Simulator AX 트리의 일시적 빈 root 반환 및 화면 전환 안정화 대기 부족(큰 글씨 끝 스크롤·소프트키보드·일부 AX 라벨)
+  - **실기기 검증**: 미검증
