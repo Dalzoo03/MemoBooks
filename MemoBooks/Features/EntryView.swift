@@ -142,9 +142,11 @@ struct EntryView: View {
                 .padding(12).background(AppStyle.canvas, in: RoundedRectangle(cornerRadius: 16))
                 .overlay(RoundedRectangle(cornerRadius: 16).stroke(AppStyle.outline.opacity(0.6)))
             if !showPreview {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) { compactActions }
-                    VStack(alignment: .leading, spacing: 10) { compactActions }
+                GlassEffectContainer(spacing: 8) {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) { compactActions }
+                        VStack(alignment: .leading, spacing: 10) { compactActions }
+                    }
                 }.font(.subheadline)
                 if !input.isEmpty || !loadedNoteID.isEmpty {
                     Button("비우고 새 기록") {
@@ -192,22 +194,29 @@ struct EntryView: View {
         } label: {
             Label(voice.isRecording || voice.isStarting ? "종료" : "말하기", systemImage: voice.isRecording ? "stop.fill" : "mic.fill")
                 .frame(minHeight: 44)
-        }.buttonStyle(OwlPillStyle()).disabled(isLoading)
+        }.buttonStyle(GlassPillStyle()).disabled(isLoading)
         Button(action: analyze) {
             if isLoading { ProgressView() } else { Label("AI 정리", systemImage: "sparkles") }
-        }.buttonStyle(OwlPillStyle(foreground: .white, background: AppStyle.primaryFill))
-            .opacity(busy || !aiReady || input.isEmpty ? 0.5 : 1)
+        }.buttonStyle(GlassPillStyle(foreground: .white, tint: AppStyle.primaryFill, fallback: AppStyle.primaryFill))
             .disabled(busy || !aiReady || input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || input.count > 500)
         Button { openManual() } label: { Text("직접 입력") }
             .buttonStyle(OwlPillStyle(foreground: AppStyle.apricot, background: AppStyle.apricotSurface)).disabled(busy)
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("한 줄이면 충분해요").font(.title2.bold())
-            Text("말하거나 한 줄 입력하면 정리해 드려요")
-                .font(.subheadline).foregroundStyle(.secondary)
-        }.padding(.vertical, 4)
+        HStack(alignment: .top, spacing: 14) {
+            OwlMark(size: 48)
+            VStack(alignment: .leading, spacing: 6) {
+                Text("OwlLog · 한 줄 가계부").font(.caption.weight(.semibold)).foregroundStyle(AppStyle.lavender)
+                Text("한 줄이면 충분해요").font(.title2.bold())
+                Text("말하거나 한 줄 입력하면 정리해 드려요")
+                    .font(.subheadline).foregroundStyle(.secondary)
+            }.fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+        .background(LinearGradient(colors: [AppStyle.mintSurface, AppStyle.lavenderSurface],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing),
+                    in: RoundedRectangle(cornerRadius: AppStyle.radius))
     }
 
     private var inputCard: some View {
@@ -244,9 +253,8 @@ struct EntryView: View {
                         }.padding(.vertical, 10)
                     } else {
                         Button(action: analyze) {
-                            Label("AI로 정리하기", systemImage: "sparkles")
-                                .font(.headline).frame(maxWidth: .infinity).padding(.vertical, 12)
-                        }.buttonStyle(.borderedProminent)
+                            Label("AI로 정리하기", systemImage: "sparkles").font(.headline).padding(.vertical, 4)
+                        }.buttonStyle(GlassPillStyle(foreground: .white, tint: AppStyle.primaryFill, fallback: AppStyle.primaryFill))
                             .disabled(busy || !aiReady || input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || input.count > 500)
                         Button("직접 입력할게요") { openManual() }
                             .font(.subheadline).frame(maxWidth: .infinity).disabled(busy)
@@ -278,7 +286,7 @@ struct EntryView: View {
                     }
                     Spacer(minLength: 0)
                 }.padding(14)
-                    .background(AppStyle.accent.opacity(0.06), in: RoundedRectangle(cornerRadius: 18))
+                    .modifier(GlassSurface(tint: AppStyle.accent, fallback: AppStyle.accent.opacity(0.06)))
             }.buttonStyle(.plain).disabled(isLoading)
             if let message = voice.message { Text(message).font(.caption).foregroundStyle(.secondary) }
             if input.isEmpty && !busy {

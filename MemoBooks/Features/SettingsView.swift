@@ -36,13 +36,14 @@ struct SettingsView: View {
         NavigationStack {
             List {
                 Section {
-                    HStack(spacing: 16) {
-                        OwlMark(size: 52)
-                        VStack(alignment: .leading, spacing: 5) {
-                            Text("OwlLog").font(.title3.bold())
-                            Text("나의 기록이 머무는 곳").font(.subheadline).foregroundStyle(.secondary)
-                        }
-                    }.padding(.vertical, 10)
+                    OwlHeroCard {
+                        Text("OwlLog").font(.title3.bold())
+                        Text("나의 기록이 머무는 곳").font(.subheadline).opacity(0.85)
+                        Text("저장한 기록 \(records.count)건").font(.caption.weight(.medium)).monospacedDigit()
+                            .padding(.horizontal, 10).padding(.vertical, 4)
+                            .background(.white.opacity(0.18), in: Capsule())
+                    }
+                    .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                 }
                 Section {
                     Button { showBudgets = true } label: { Label("예산 · 고정비 관리", systemImage: "chart.pie") }
@@ -59,7 +60,7 @@ struct SettingsView: View {
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 } header: {
-                    Text("데이터 관리")
+                    BrandSectionHeader(title: "데이터 관리", systemImage: "externaldrive.fill")
                 } footer: {
                     Text("JSON 백업으로 기록을 복원할 수 있어요. CSV는 다른 앱에서 확인하는 용도예요. 내보낸 파일에는 거래 내용이 포함되니 보관 위치를 확인해 주세요.")
                 }
@@ -70,18 +71,20 @@ struct SettingsView: View {
                             .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                     }
                 } header: {
-                    Text("AI 분류 (실험)")
+                    BrandSectionHeader(title: "AI 분류 (실험)", systemImage: "sparkles", tint: AppStyle.lavender)
                 } footer: {
                     Text(serverEnabled
                          ? "‘AI 정리’ 시 입력 문장을 이 주소의 MemoBooks 분류 서버(POST /classify)로 보내요. 시뮬레이터는 http://localhost:8080, 실기기는 같은 Wi-Fi의 Mac 주소(예: http://192.168.0.10:8080)를 넣어 주세요."
                          : "꺼져 있으면 기기 내 AI만 사용하고 입력 내용을 외부로 보내지 않아요.")
                 }
-                Section("도움말") {
+                Section {
                     Button { showWelcome = true } label: { Label("사용 방법", systemImage: "hand.wave") }
                     NavigationLink { privacy } label: { Label("개인정보와 온디바이스 AI", systemImage: "lock.shield") }
                     Link(destination: privacyPolicyURL) { Label("개인정보처리방침", systemImage: "hand.raised") }
                     Link(destination: supportURL) { Label("지원 및 문의", systemImage: "questionmark.bubble") }
                     NavigationLink { troubleshooting } label: { Label("AI·음성·워치가 안 될 때", systemImage: "questionmark.circle") }
+                } header: {
+                    BrandSectionHeader(title: "도움말", systemImage: "questionmark.circle.fill", tint: AppStyle.apricot)
                 }
                 Section {
                     LabeledContent("버전", value: "\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"))")

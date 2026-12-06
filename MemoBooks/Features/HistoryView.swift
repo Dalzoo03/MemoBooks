@@ -25,30 +25,47 @@ struct HistoryView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        let records = filtered
+        return NavigationStack {
             List {
                 BudgetAlertCard(expenses: expenses)
                 Section {
-                    HStack(spacing: 10) {
-                        Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                        TextField("메모 또는 분류 검색", text: $search).accessibilityLabel("거래 내역 검색")
-                    }.padding(12).background(AppStyle.canvas, in: Capsule())
-                    Picker("유형", selection: $kindFilter) {
-                        Text("전체").tag("전체")
-                        ForEach(TransactionKind.allCases) { Text($0.title).tag($0.rawValue) }
-                    }.pickerStyle(.segmented)
-                    Picker("카테고리", selection: $category) {
-                        Text("전체").tag("전체")
-                        ForEach(ExpenseCategory.allCases) { Text($0.rawValue).tag($0.rawValue) }
+                    LedgerCard {
+                        VStack(alignment: .leading, spacing: 14) {
+                            HStack(spacing: 10) {
+                                Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+                                TextField("메모 또는 분류 검색", text: $search).accessibilityLabel("거래 내역 검색")
+                            }.padding(12).background(AppStyle.canvas, in: Capsule())
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 8) {
+                                    CategoryFilterPill(title: "전체", systemImage: "line.3.horizontal.decrease",
+                                                       isSelected: kindFilter == "전체") { kindFilter = "전체" }
+                                    ForEach(TransactionKind.allCases) { kind in
+                                        CategoryFilterPill(title: kind.title,
+                                                           systemImage: kind == .income ? "arrow.down.circle" : "arrow.up.circle",
+                                                           isSelected: kindFilter == kind.rawValue,
+                                                           tint: kind == .income ? AppStyle.accent : AppStyle.apricot) {
+                                            kindFilter = kind.rawValue
+                                        }
+                                    }
+                                }
+                            }.accessibilityElement(children: .contain).accessibilityLabel("유형")
+                            Picker("카테고리", selection: $category) {
+                                Text("전체").tag("전체")
+                                ForEach(ExpenseCategory.allCases) { Text($0.rawValue).tag($0.rawValue) }
+                            }
+                            Divider()
+                            LabeledContent("검색 결과 지출", value: won(records.filter { $0.kind == .expense }.reduce(0) { $0 + $1.amount }))
+                            LabeledContent("검색 결과 수입", value: won(records.filter { $0.kind == .income }.reduce(0) { $0 + $1.amount }))
+                        }
                     }
-                    LabeledContent("검색 결과 지출", value: won(filtered.filter { $0.kind == .expense }.reduce(0) { $0 + $1.amount }))
-                    LabeledContent("검색 결과 수입", value: won(filtered.filter { $0.kind == .income }.reduce(0) { $0 + $1.amount }))
+                    .listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
                 }
-                if filtered.isEmpty {
+                if records.isEmpty {
                     ContentUnavailableView("내역이 없어요", systemImage: "text.book.closed",
                         description: Text("기록을 추가하거나 검색 조건을 바꿔 보세요"))
                 }
-                ForEach(filtered) { expense in
+                ForEach(records) { expense in
                     Button { editing = expense } label: { ExpenseRow(expense: expense) }
                         .buttonStyle(.plain)
                         .swipeActions {
@@ -210,12 +227,12 @@ struct CalendarView: View {
                             }.font(.subheadline.weight(.semibold)).padding(.horizontal, 16).frame(minHeight: 44)
                                 .background(AppStyle.mintSurface, in: Capsule())
                         }
-                        ViewThatFits(in: .horizontal) {
-                            HStack(spacing: 12) { monthlyTotals }
-                            VStack(alignment: .leading, spacing: 8) { monthlyTotals }
-                        }.padding(.vertical, 12).padding(.horizontal, 16)
-                            .background(AppStyle.surface, in: RoundedRectangle(cornerRadius: 20))
-                            .overlay(RoundedRectangle(cornerRadius: 20).stroke(AppStyle.outline.opacity(0.45), lineWidth: 0.75))
+                        OwlHeroCard(showsMark: false) {
+                            ViewThatFits(in: .horizontal) {
+                                HStack(spacing: 12) { monthlyTotals }
+                                VStack(alignment: .leading, spacing: 8) { monthlyTotals }
+                            }
+                        }
                         VStack(spacing: 8) {
                             HStack {
                                 Button { moveMonth(-1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 44) }
@@ -319,13 +336,13 @@ struct CalendarView: View {
     @ViewBuilder
     private var monthlyTotals: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("이번 달 지출").font(.caption).foregroundStyle(.secondary)
+            Text("이번 달 지출").font(.caption).opacity(0.85)
             Text(won(total)).font(.headline).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
         }.frame(maxWidth: .infinity, alignment: .leading)
-        Divider()
+        Divider().overlay(Color.white.opacity(0.4))
         VStack(alignment: .leading, spacing: 4) {
-            Text("이번 달 수입").font(.caption).foregroundStyle(.secondary)
-            Text(won(income)).font(.headline).monospacedDigit().foregroundStyle(AppStyle.income)
+            Text("이번 달 수입").font(.caption).opacity(0.85)
+            Text(won(income)).font(.headline).monospacedDigit().foregroundStyle(Color(red: 0.6, green: 0.9, blue: 0.8))
                 .lineLimit(1).minimumScaleFactor(0.6)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }

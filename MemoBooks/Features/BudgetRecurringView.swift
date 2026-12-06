@@ -38,7 +38,7 @@ struct BudgetRecurringView: View {
                         guard let value = DraftValidation.amount(from: budgetAmount) else { message = "금액을 숫자로 입력해 주세요."; return }
                         budgetStore.set(value, for: budgetCategory); budgetAmount = ""; reload()
                     }
-                } header: { Text("카테고리별 월 예산") } footer: { Text("80% 이상 쓰면 내역 화면에 알려 드려요. 밀어서 삭제할 수 있어요.") }
+                } header: { BrandSectionHeader(title: "카테고리별 월 예산", systemImage: "chart.pie.fill") } footer: { Text("80% 이상 쓰면 내역 화면에 알려 드려요. 밀어서 삭제할 수 있어요.") }
 
                 Section {
                     ForEach(recurring) { item in
@@ -71,8 +71,10 @@ struct BudgetRecurringView: View {
                     if !pending.isEmpty {
                         Button("이번 달 미등록 고정비 \(pending.count)건 등록") { applyPending() }.bold()
                     }
-                } header: { Text("매달 고정비") } footer: { Text("31일처럼 없는 날짜는 그 달 마지막 날로 등록해요. 같은 달에는 한 번만 등록돼요.") }
+                } header: { BrandSectionHeader(title: "매달 고정비", systemImage: "calendar.badge.clock", tint: AppStyle.lavender) } footer: { Text("31일처럼 없는 날짜는 그 달 마지막 날로 등록해요. 같은 달에는 한 번만 등록돼요.") }
             }
+            .scrollContentBackground(.hidden).background(AppStyle.canvas)
+            .listRowBackground(AppStyle.surface)
             .navigationTitle("예산 · 고정비").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("닫기") { dismiss() } } }
             .alert("확인", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
@@ -126,7 +128,11 @@ struct BudgetAlertCard: View {
                         Text("\(s.category.rawValue) \(Int((s.ratio * 100).rounded()))% \(s.level == .exceeded ? "초과" : "임박")")
                             .font(.subheadline.weight(.semibold))
                         Text("\(currencyText(s.spent)) / \(currencyText(s.budget))").font(.caption).foregroundStyle(.secondary).monospacedDigit()
-                        ProgressView(value: min(s.ratio, 1)).tint(s.level == .exceeded ? .red : .orange)
+                        // Actual spend ratio this month (capped at 100% for the bar; label shows the real %).
+                        ProgressView(value: min(max(s.ratio, 0), 1))
+                            .tint(s.level == .exceeded ? .red : AppStyle.apricot)
+                            .accessibilityLabel("\(s.category.rawValue) 예산 사용률")
+                            .accessibilityValue("\(Int((s.ratio * 100).rounded()))%")
                     }.fixedSize(horizontal: false, vertical: true)
                 }
             }.padding(.vertical, 4)

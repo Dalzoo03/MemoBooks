@@ -24,6 +24,12 @@ enum AppStyle {
     static let surface = color(0xFFFFFF, 0x1A211D)
     static let inset = color(0xF2F0ED, 0x252B28)
     static let outline = color(0xBEC9C3, 0x3F4945)
+    static let navy = color(0x1B2A4A, 0xC9D6F2)
+    static let navySurface = color(0x1B2A4A, 0x16213A)
+    /// Opaque brand gradient for hero cards; white text keeps ≥4.5:1 contrast in both modes.
+    static let heroGradient = LinearGradient(
+        colors: [color(0x1B2A4A, 0x16213A), color(0x0F4A3E, 0x123A33), color(0x3D3470, 0x2A2257)],
+        startPoint: .topLeading, endPoint: .bottomTrailing)
     static let radius: CGFloat = 24
     static func categoryColor(_ category: String) -> Color {
         switch ExpenseCategory(stored: category) {
@@ -35,11 +41,74 @@ enum AppStyle {
 }
 
 struct LedgerCard<Content: View>: View {
+    var surface: Color = AppStyle.surface
+    var tint: Color = AppStyle.outline
     @ViewBuilder var content: Content
     var body: some View {
         content.padding(16).frame(maxWidth: .infinity, alignment: .leading)
-            .background(AppStyle.surface, in: RoundedRectangle(cornerRadius: AppStyle.radius))
-            .overlay(RoundedRectangle(cornerRadius: AppStyle.radius).stroke(AppStyle.outline.opacity(0.45), lineWidth: 0.75))
+            .background(surface, in: RoundedRectangle(cornerRadius: AppStyle.radius))
+            .overlay(RoundedRectangle(cornerRadius: AppStyle.radius).stroke(tint.opacity(0.45), lineWidth: 0.75))
+    }
+}
+
+/// Opaque navy→mint→lavender brand card for headline numbers and brand headers.
+struct OwlHeroCard<Content: View>: View {
+    var showsMark = true
+    @ViewBuilder var content: Content
+    var body: some View {
+        HStack(alignment: .top, spacing: 14) {
+            if showsMark { OwlMark(size: 44) }
+            VStack(alignment: .leading, spacing: 6) { content }
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .foregroundStyle(.white)
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AppStyle.heroGradient, in: RoundedRectangle(cornerRadius: AppStyle.radius))
+        .overlay(alignment: .topTrailing) {
+            Circle().fill(AppStyle.lavender.opacity(0.12)).frame(width: 80, height: 80)
+                .offset(x: 40, y: -44).accessibilityHidden(true)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: AppStyle.radius))
+    }
+}
+
+struct BrandSectionHeader: View {
+    let title: String
+    let systemImage: String
+    var tint: Color = AppStyle.accent
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: systemImage).foregroundStyle(tint).accessibilityHidden(true)
+            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+        }
+        .textCase(nil)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Selectable filter chip: icon + text + checkmark; exposes `.isSelected` to VoiceOver.
+struct CategoryFilterPill: View {
+    let title: String
+    let systemImage: String
+    let isSelected: Bool
+    var tint: Color = AppStyle.accent
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: isSelected ? "checkmark" : systemImage).accessibilityHidden(true)
+                Text(title)
+            }
+            .font(.subheadline.weight(.semibold))
+            .padding(.horizontal, 14).frame(minHeight: 44)
+            .foregroundStyle(isSelected ? Color.white : tint)
+            .background(isSelected ? AppStyle.navySurface : AppStyle.inset, in: Capsule())
+            .overlay(Capsule().stroke(isSelected ? .clear : AppStyle.outline.opacity(0.6), lineWidth: 0.75))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
@@ -60,6 +129,33 @@ struct OwlPillStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: 44)
             .foregroundStyle(foreground).background(background, in: Capsule())
             .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
+/// iOS 26 Liquid Glass capsule for floating action buttons; opaque pill when Reduce Transparency is on.
+struct GlassPillStyle: ButtonStyle {
+    var foreground: Color = AppStyle.accent
+    var tint: Color = AppStyle.accent
+    var fallback: Color = AppStyle.mintSurface
+    func makeBody(configuration: Configuration) -> some View { GlassPill(configuration: configuration, style: self) }
+
+    private struct GlassPill: View {
+        let configuration: Configuration
+        let style: GlassPillStyle
+        @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+        @Environment(\.isEnabled) private var isEnabled
+        var body: some View {
+            let label = configuration.label.font(.subheadline.weight(.semibold))
+                .padding(.horizontal, 14)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .foregroundStyle(style.foreground)
+                .opacity(configuration.isPressed ? 0.7 : isEnabled ? 1 : 0.5)
+            if reduceTransparency {
+                label.background(style.fallback, in: Capsule())
+            } else {
+                label.glassEffect(.regular.tint(style.tint.opacity(0.35)).interactive(), in: .capsule)
+            }
+        }
     }
 }
 
@@ -118,4 +214,19 @@ struct LedgerRow: View {
             .foregroundStyle(expense.kind == .income ? AppStyle.income : AppStyle.expense)
     }
     private var kindText: some View { Text(expense.kind.title).font(.caption2).foregroundStyle(.secondary) }
+}
+
+/// Rounded-rect Liquid Glass background with an opaque fallback for Reduce Transparency.
+struct GlassSurface: ViewModifier {
+    var tint: Color
+    var fallback: Color
+    var cornerRadius: CGFloat = 18
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    func body(content: Content) -> some View {
+        if reduceTransparency {
+            content.background(fallback, in: RoundedRectangle(cornerRadius: cornerRadius))
+        } else {
+            content.glassEffect(.regular.tint(tint.opacity(0.2)).interactive(), in: .rect(cornerRadius: cornerRadius))
+        }
+    }
 }

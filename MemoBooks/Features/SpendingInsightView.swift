@@ -46,27 +46,35 @@ struct SpendingInsightView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    LedgerCard {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("이번 달 총 지출").font(.subheadline).foregroundStyle(.secondary)
-                            Text(currencyText(s.total)).font(.title.bold()).monospacedDigit()
-                            Text("\(s.count)건 · " + changeText(s)).font(.subheadline).foregroundStyle(.secondary)
-                        }
+                    OwlHeroCard {
+                        Text("이번 달 총 지출").font(.subheadline).opacity(0.85)
+                        Text(currencyText(s.total)).font(.title.bold()).monospacedDigit()
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("\(s.count)건 · " + changeText(s)).font(.subheadline).opacity(0.85)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     if !s.categories.isEmpty {
                         LedgerCard {
-                            VStack(alignment: .leading, spacing: 10) {
-                                Text("상위 카테고리").font(.headline)
+                            VStack(alignment: .leading, spacing: 14) {
+                                BrandSectionHeader(title: "상위 카테고리", systemImage: "chart.bar.fill")
                                 ForEach(s.categories.prefix(3), id: \.category) { c in
-                                    ViewThatFits(in: .horizontal) {
-                                        HStack { Text(c.category); Spacer(); amountLabel(c) }
-                                        VStack(alignment: .leading) { Text(c.category); amountLabel(c) }
+                                    HStack(alignment: .top, spacing: 12) {
+                                        CategoryBadge(category: c.category)
+                                        VStack(alignment: .leading, spacing: 6) {
+                                            ViewThatFits(in: .horizontal) {
+                                                HStack { Text(c.category).font(.body.weight(.medium)); Spacer(); amountLabel(c) }
+                                                VStack(alignment: .leading) { Text(c.category).font(.body.weight(.medium)); amountLabel(c) }
+                                            }
+                                            ProgressView(value: min(max(c.ratio, 0), 1))
+                                                .tint(AppStyle.categoryColor(c.category))
+                                                .accessibilityHidden(true)
+                                        }
                                     }
                                 }
                             }
                         }
                     }
-                    LedgerCard {
+                    LedgerCard(surface: AppStyle.lavenderSurface, tint: AppStyle.lavender) {
                         VStack(alignment: .leading, spacing: 8) {
                             Label("AI 분석", systemImage: "sparkles").font(.headline)
                             if loading {
@@ -90,7 +98,9 @@ struct SpendingInsightView: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("닫기") { dismiss() } } }
             .task(id: s) {  // re-run when records change while the sheet is open
                 loading = true
-                insight = await SpendingInsightService.generate(for: s)
+                let result = await SpendingInsightService.generate(for: s)
+                guard !Task.isCancelled else { return }  // a stale run must not overwrite the newer one
+                insight = result
                 loading = false
             }
         }
