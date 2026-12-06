@@ -40,4 +40,18 @@ check(store.pendingForMonth(feb, calendar: cal).map(\.memo) == ["넷플릭스"],
 check(store.pendingForMonth(d(2026, 3, 1), calendar: cal).count == 2, "both pending next month")
 store.remove(id: rent.id)
 check(store.items.map(\.memo) == ["넷플릭스"], "remove")
+// Month boundary: half-open [start, next) — next month's midnight is excluded.
+let decStart = cal.date(from: DateComponents(year: 2026, month: 12, day: 1))!
+let janStart = cal.date(from: DateComponents(year: 2027, month: 1, day: 1))!
+let spentRows: [(date: Date, amount: Int, category: String, isExpense: Bool)] = [
+    (decStart, 100, "식비", true), (janStart.addingTimeInterval(-1), 10, "식비", true),
+    (janStart, 999, "식비", true), (decStart.addingTimeInterval(-1), 888, "식비", true), (d(2026, 12, 5), 777, "식비", false)]
+check(BudgetStore.monthSpent(spentRows, month: d(2026, 12, 15), calendar: cal) == ["식비": 110], "next month midnight and prior month excluded, income excluded")
+
+// Duplicate guard: rows already saved (crash before markApplied) are skipped.
+let netflix = RecurringExpense(memo: "넷플릭스", amount: 17_000, category: .subscription, dayOfMonth: 5)
+let gym = RecurringExpense(memo: "헬스", amount: 60_000, category: .exercise, dayOfMonth: 31)
+let saved: [(date: Date, amount: Int, memo: String, category: String)] = [(netflix.date(in: feb, calendar: cal), 17_000, "넷플릭스", "구독")]
+check(RecurringStore.notYetRecorded([netflix, gym], existing: saved, month: feb, calendar: cal).map(\.memo) == ["헬스"], "already recorded item skipped")
+check(RecurringStore.notYetRecorded([netflix], existing: [(netflix.date(in: feb, calendar: cal), 18_000, "넷플릭스", "구독")], month: feb, calendar: cal).count == 1, "different amount is not a duplicate")
 print("Passed \(checks) budget and recurring checks")

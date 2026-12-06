@@ -33,6 +33,16 @@ struct BudgetStore {
     }
     func remove(_ category: ExpenseCategory) { set(0, for: category) }
 
+    /// This month's expense totals by category, using the half-open range [monthStart, nextMonthStart).
+    static func monthSpent(_ rows: [(date: Date, amount: Int, category: String, isExpense: Bool)],
+                           month: Date, calendar: Calendar = .current) -> [String: Int] {
+        let start = calendar.dateInterval(of: .month, for: month)!.start
+        let next = calendar.date(byAdding: .month, value: 1, to: start)!
+        return rows.reduce(into: [:]) { totals, r in
+            if r.isExpense, r.date >= start, r.date < next { totals[r.category, default: 0] += r.amount }
+        }
+    }
+
     /// Status per budgeted category, most used first. `spent` = this month's expense totals by category name.
     static func statuses(budgets: [ExpenseCategory: Int], spent: [String: Int]) -> [BudgetStatus] {
         budgets.filter { $0.value > 0 }
@@ -86,6 +96,19 @@ struct RecurringStore {
         let key = Self.monthKey(date, calendar: calendar)
         return items.filter { $0.lastAppliedMonth != key }
     }
+    /// Drops items already recorded this month with the same day, amount, memo and category, so a crash
+    /// between saving the rows and `markApplied` can't create duplicates on the next tap.
+    static func notYetRecorded(_ items: [RecurringExpense], existing: [(date: Date, amount: Int, memo: String, category: String)],
+                               month: Date, calendar: Calendar = .current) -> [RecurringExpense] {
+        items.filter { item in
+            let day = item.date(in: month, calendar: calendar)
+            return !existing.contains {
+                calendar.isDate($0.date, inSameDayAs: day) && $0.amount == item.amount
+                    && $0.memo == item.memo && $0.category == item.category.rawValue
+            }
+        }
+    }
+
     func markApplied(ids: Set<UUID>, monthKey: String) {
         save(items.map { var i = $0; if ids.contains(i.id) { i.lastAppliedMonth = monthKey }; return i })
     }

@@ -86,7 +86,11 @@ struct BudgetRecurringView: View {
 
     private func applyPending() {
         let now = Date.now, items = pending
-        let rows = items.map { item -> Expense in
+        let start = Calendar.current.dateInterval(of: .month, for: now)!.start
+        let next = Calendar.current.date(byAdding: .month, value: 1, to: start)!
+        let existing = (try? context.fetch(FetchDescriptor<Expense>(predicate: #Predicate { $0.date >= start && $0.date < next }))) ?? []
+        let toInsert = RecurringStore.notYetRecorded(items, existing: existing.map { ($0.date, $0.amount, $0.memo, $0.category) }, month: now)
+        let rows = toInsert.map { item -> Expense in
             let row = Expense(amount: item.amount, category: item.category.rawValue, memo: item.memo,
                               date: item.date(in: now), isAiClassified: false)
             row.isCategoryUserConfirmed = true
@@ -109,10 +113,7 @@ struct BudgetRecurringView: View {
 struct BudgetAlertCard: View {
     let expenses: [Expense]
     var body: some View {
-        let start = Calendar.current.dateInterval(of: .month, for: .now)!
-        let spent = expenses.reduce(into: [String: Int]()) { totals, e in
-            if e.kind == .expense, start.contains(e.date) { totals[e.category, default: 0] += e.amount }
-        }
+        let spent = BudgetStore.monthSpent(expenses.map { ($0.date, $0.amount, $0.category, $0.kind == .expense) }, month: .now)
         let alerts = BudgetStore.statuses(budgets: BudgetStore().budgets, spent: spent).filter { $0.level != .normal }
         if !alerts.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
