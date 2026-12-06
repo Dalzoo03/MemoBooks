@@ -160,3 +160,16 @@
   - **Watch Simulator E2E**: SKIP 2 (`iPhone 18 Pro`에 페어링된 Watch 없음; 기존 Watch의 `FoodLog Quality QA` 페어는 변경하지 않고 보존)
   - **실기기 검증**: 미검증 (실제 기기 간 WatchConnectivity 전달·받아쓰기·응답 유실·잠금/백그라운드 AI)
 - **다음 작업**: `docs/work-log.md` 커밋 후 `feat/personalized-rag` push 및 `dev` PR 생성 (병합은 사용자 승인 후 진행).
+
+### 2026-12-06 — 감사 결과 정리 최종 PASS (`d7ac9af` → `2a56bf6`)
+- **담당자**: Claude (`ctx_733d7979f440`, `ctx_b1433e9144b2`) → Codex (`ctx_7a5dc0a9e023`, `ctx_23894caf41b9`)
+- **진행 상태**: **최종 PASS** (`feat/personalized-rag` @ `2a56bf6`, 미푸시)
+- **정리 내용**:
+  - `README.md`: 기본 100% 온디바이스 + 선택형 로컬 Spring AI 서버(기본 OFF, `backend/README.md` 링크), 온디바이스 AI 소비분석, 20개 카테고리·835건 TF-IDF RAG·최근 200건 개인화 RAG, 239건 평가(`40.6% → 72.0%`, 금액 규칙+프롬프트+RAG 결합) 반영
+  - `ExpenseDraft.swift`: `@Guide` 카테고리명(`카페·간식, 주거·공과금, 의료·건강, 문화·취미`) 현행화
+  - `SpendingInsightView.swift`: `.task(id: s)` (`Equatable` 전체 summary 기준 재분석)
+  - Git/보안 위생: 중복 대용량 `docs/MemoBooks-Stitch-2026-11-28.zip` 제거, 추적 파일 내 `/Users/dalzoo` 잔존 **0건**, 루트 `.gitignore`에 `.env`/`*.p12`/`*.mobileprovision`/`__pycache__`/`.venv/` 추가
+- **검증 수치**:
+  - 빌드: **PASS 1 / FAIL 0 / SKIP 0** (`xcodebuild` `MemoBooks`, `iPhone 18 Pro`, `/tmp/final2-build.log`)
+  - 로직 테스트: **PASS 7/7 runner** (`Tools/check.sh`, 명시 집계 **122/122 checks**, `/tmp/final2-check.log`)
+  - 실기기 검증: 미검증 (사용자 실기기 QA 대기 중)
