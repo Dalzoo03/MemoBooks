@@ -182,3 +182,36 @@
   - **Simulator 화면 QA**: **7 PASS / 0 확정 FAIL / 7 SKIP** (QA 커피 4,500원 + 점심 9,500원 등록 → 합계 14,000원 및 AI 소비분석 코멘트 표시 확인, UI 삭제 후 0건·`light`/`large` 복원)
   - **7 SKIP 사유**: 제품 결함이 아닌 Simulator AX 트리의 일시적 빈 root 반환 및 화면 전환 안정화 대기 부족(큰 글씨 끝 스크롤·소프트키보드·일부 AX 라벨)
   - **실기기 검증**: 미검증
+
+---
+
+## 2026-12-06 — PR #3 병합 (`f3e9343`) 및 Task 4 (개인화 RAG 정교화) 착수
+- **담당자**: Antigravity → Claude (`claude-opus-5-5`, `--effort low`)
+- **진행 상태**: PR #3 `dev` 병합 완료(`f3e9343`), `feat/rag-refinement` 분기 후 Task 4 착수
+- **Task 4 목표**:
+  1. AI 자동 분류 후 사용자가 수정하지 않은 행이 `+0.1` 가산점으로 자기 강화되는 문제 방지: 직접 입력(`isAiClassified == false`) 또는 사용자가 카테고리를 직접 선택/수정한 행(`isCategoryUserConfirmed == true`)만 개인화 RAG에 반영.
+  2. 모델이 요약한 `memo` 대신 사용자가 입력한 원문(`rawInput: String?`, SwiftData 경량 마이그레이션 호환)을 함께 저장해 개인화 RAG 검색 적중률 향상 (`rawInput`이 없으면 기존 `memo`로 폴백).
+  3. 백업/복원(JSON/CSV) 및 SwiftData 마이그레이션 회귀 없음 확인 + 단위 테스트 추가 (`Tools/check.sh` 통과).
+
+### 2026-12-06 — Task 4 최종 PASS (`2d5276d`) 및 Task 5 착수
+- **담당자**: Claude (`ctx_75ed5c358f2f`, `ctx_33241010dda4`) → Codex (`ctx_c804377077e6`, `ctx_c3d4ad3407ee`)
+- **Task 4 검증 수치 (`feat/rag-refinement` @ `2d5276d`, 미푸시)**:
+  - 빌드: PASS 1 / FAIL 0 / SKIP 0 (`MemoBooks` + `MemoBooksWatch` 모두 통과)
+  - 로직 테스트: PASS 7/7 runner (`Tools/check.sh`, 명시 집계 **130/130 checks** = validation 95 + SpendingSummary 14 + SwiftData 21)
+- **Task 5 선정 (예산 & 고정비 관리)**:
+  - **선택한 방법**: 카테고리별 월 예산(`CategoryBudget`, 80% 임박/100% 초과 상태)과 매달 고정비(`RecurringExpense`, `lastAppliedMonth` 중복 방지 + 월말일 클램핑)를 경량 Codable/UserDefaults 저장소 + 순수 로직으로 구현하고, 설정/내역 화면에서 관리 및 1탭 이번 달 고정비 등록 제공.
+  - **판단 근거**: SwiftData 스키마 복잡도를 늘리지 않으면서 기존 데이터 마이그레이션 위험 0으로 깔끔하게 예산·고정비를 제공하고 단위 테스트 가능.
+
+### 2026-12-06 — Task 5 재검증(`5b72c86`) 및 Task 6 (CSV/JSON 백업·복원 UX 강화) 착수
+- **담당자**: Codex (`ctx_470de966eae7`) → Claude (`ctx_4d86f91cc866`)
+- **Task 5 검증 수치**: `Tools/check.sh` 8 runner / 149 checks PASS, `xcodebuild` PASS; `BudgetRecurringView.swift:91` `try? fetch ?? []` fail-open 1줄 수정은 Task 6과 함께 반영.
+- **Task 6 목표**: RFC 4180 + UTF-8 BOM CSV 내보내기(`BackupService.csvData`), 설정 화면 CSV 내보내기 버튼 및 JSON 복원 전 건수 확인 UX 보강, CSV 이스케이프/특수문자 단위 테스트 추가.
+
+### 2026-12-06 — Task 5+6 최종 PASS (`a8bde63`) 및 포트폴리오 문서 작성
+- **담당자**: Claude (`ctx_d05a784801ac`) → Codex (`ctx_3e9987dcdde3`) → Antigravity (포트폴리오 정리·기록)
+- **진행 상태**: **Task 4 + Task 5 + Task 6 모두 최종 PASS** (`feat/rag-refinement` @ `a8bde63`, 미푸시·미병합)
+- **검증 수치**:
+  - **빌드**: **PASS 2 / FAIL 0 / SKIP 0** (iOS `MemoBooks` + watchOS `MemoBooksWatch`)
+  - **로직 테스트**: **PASS 8/8 runner** (`Tools/check.sh`, 명시 집계 **155/155 checks** = validation 100 + SpendingSummary 14 + BudgetRecurring 19 + SwiftData 22)
+  - **포트폴리오 문서**: `docs/PORTFOLIO_CASE_STUDY.md` 작성 완료
+  - **미검증**: 실제 iPhone/Watch 실기기 검증, 실제 Excel 파일 열기 및 Task 5/6 신규 화면 Simulator 캡처
