@@ -62,6 +62,16 @@ struct CategoryRetriever: Sendable {
         return Example(t: text, d: "classified", c: id)
     }
 
+    /// A saved row as a personal case, only when the user stands behind its category: entered by hand
+    /// or category picked/changed by the user. Uncorrected AI rows are skipped so mistakes don't
+    /// reinforce themselves. Matches on the raw input when present, else the memo.
+    static func personalExample(memo: String, rawInput: String?, category: String,
+                                isAiClassified: Bool, isCategoryUserConfirmed: Bool) -> Example? {
+        guard !isAiClassified || isCategoryUserConfirmed else { return nil }
+        let raw = rawInput?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return userExample(memo: raw.isEmpty ? memo : raw, category: category)
+    }
+
     /// Weight for terms seen only in user cases (rarest possible in the bundled corpus).
     private var maxIDF: Double { log(Double(examples.count) + 1) + 1 }
 

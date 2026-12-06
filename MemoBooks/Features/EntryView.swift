@@ -40,6 +40,9 @@ struct EntryView: View {
     @State private var category = ExpenseCategory.other
     @State private var date = Date.now
     @State private var wasAI = false
+    /// Category the AI proposed (nil when the user had to pick) and the text it analysed.
+    @State private var aiCategory: ExpenseCategory?
+    @State private var aiInput: String?
     @State private var errorMessage: String?
     @State private var saved = false
     @State private var voicePrefix = ""
@@ -365,7 +368,10 @@ struct EntryView: View {
 
     /// Latest 200 saved rows (the @Query re-reads after save/edit) as on-device personal RAG cases.
     private var personalExamples: [CategoryRetriever.Example] {
-        recentRecords.prefix(200).compactMap { CategoryRetriever.userExample(memo: $0.memo, category: $0.category) }
+        recentRecords.prefix(200).compactMap {
+            CategoryRetriever.personalExample(memo: $0.memo, rawInput: $0.rawInput, category: $0.category,
+                                              isAiClassified: $0.isAiClassified, isCategoryUserConfirmed: $0.isCategoryUserConfirmed)
+        }
     }
 
     private func analyze() {
@@ -387,7 +393,7 @@ struct EntryView: View {
                 amount = String(result.amount)
                 memo = result.draft.memo
                 kind = result.kind; category = result.category; date = result.date
-                wasAI = true; showPreview = true
+                wasAI = true; aiCategory = result.category; aiInput = original; showPreview = true
             } catch {
                 guard requestID == id, !Task.isCancelled else { return }
                 // Amount is known but the model is unsure (unknown item, mixed purchase, possible transfer):
@@ -401,7 +407,7 @@ struct EntryView: View {
                 memo = original.trimmingCharacters(in: .whitespacesAndNewlines)
                 date = ((try? InputHints.date(in: original, today: today)) ?? nil) ?? today
                 kind = .expense; category = .other
-                wasAI = true; showPreview = true; mustPickCategory = true
+                wasAI = true; aiCategory = nil; aiInput = original; showPreview = true; mustPickCategory = true
             }
             if requestID == id { isLoading = false; request = nil }
         }
@@ -426,6 +432,7 @@ struct EntryView: View {
             if case .classified(let value) = decision { category = value } else { category = .other }
             wasAI = true; showPreview = true
             mustPickCategory = decision == .needsReview
+            aiCategory = mustPickCategory ? nil : category; aiInput = text
         }
     }
     private func cancel() { requestID = nil; request?.cancel(); request = nil; isLoading = false }
@@ -433,13 +440,15 @@ struct EntryView: View {
         saved = false; errorMessage = nil; amount = ""; memo = input; mustPickCategory = false
         kind = .expense; category = .other
         date = DraftValidation.entryReferenceDate(watchNoteID: loadedNoteID, timestamp: referenceTimestamp, selectedDate: entryDate)
-        wasAI = false; showPreview = true
+        wasAI = false; aiCategory = nil; aiInput = nil; showPreview = true
     }
     private func save() {
         guard canSave, let value = DraftValidation.amount(from: amount) else { return }
         let record = Expense(amount: value, category: category.rawValue,
                              memo: memo.trimmingCharacters(in: .whitespacesAndNewlines), date: date,
                              isAiClassified: wasAI, kind: kind)
+        record.rawInput = wasAI ? aiInput?.trimmingCharacters(in: .whitespacesAndNewlines) : nil
+        record.isCategoryUserConfirmed = !wasAI || aiCategory != category
         context.insert(record)
         do {
             try context.save()

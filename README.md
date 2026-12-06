@@ -20,6 +20,10 @@
 |:---:|:---:|
 | <img src="docs/images/calendar.png" width="280" alt="달력과 음성·한 줄 입력을 함께 보여주는 메인 가계부"> | <img src="docs/images/calendar-dark.png" width="280" alt="민트와 살구 색감을 유지한 다크 모드 가계부"> |
 
+| 온디바이스 AI 소비분석 | 예산 경고 & 내역 | 예산 · 고정비 관리 |
+|:---:|:---:|:---:|
+| <img src="docs/images/spending-insights.png" width="220" alt="집계 수치와 온디바이스 AI 소비 조언 시트"> | <img src="docs/images/history-budget-alert.png" width="220" alt="예산 임박 경고 카드와 거래 목록"> | <img src="docs/images/budget-recurring.png" width="220" alt="카테고리별 월 예산과 매달 고정비 관리 시트"> |
+
 [소비 요약](docs/stitch-design/previews/summary-light.png) · [전체 내역](docs/images/history.png) · [설정과 백업](docs/images/settings.png)
 
 실제 시뮬레이터 화면입니다. 화면 속 거래는 Debug 전용 메모리 저장소의 가상 데이터이며, AI 추론 결과를 연출한 화면은 아닙니다.
@@ -41,9 +45,10 @@ SwiftData 저장 → 홈 · 달력 · 내역 반영
 - **홈**: 월 달력과 음성·한 줄·직접 입력을 한 화면에 통합. 날짜별 수입·지출 표시, 최근 기록 다시 쓰기, 선택 날짜 기준 정리와 저장 전 확인 시트
 - **요약**: 월 수입·지출·기록 차액, 남은 예산, 카테고리별 비중을 앱에서 계산
 - **AI 소비분석**: 내역 화면의 ✨ 버튼. 총 지출·전월 대비·상위 카테고리·큰 지출 Top 3는 코드가 계산하고, 온디바이스 모델은 집계 수치만 받아 요약·주의점·절약 팁을 씁니다(메모는 전달하지 않음). 모델을 쓸 수 없으면 수치 요약으로 대체
-- **분류**: 지출 20개·수입 4개 카테고리. 번들된 정답 사례 835건에서 TF-IDF로 비슷한 사례 8개를 찾아 프롬프트에 넣고(온디바이스 RAG), 최근 저장한 거래 200건을 개인 사례로 함께 검색해 사용자가 고친 분류를 우선 반영
-- **내역**: 날짜별 거래, 분류별 집계, 검색·필터·수정·삭제
-- **데이터 관리**: JSON 백업·복원 미리보기, ID 중복 방지, 한국어 CSV 내보내기
+- **분류**: 지출 20개·수입 4개 카테고리. 번들된 정답 사례 835건에서 TF-IDF로 비슷한 사례 8개를 찾아 프롬프트에 넣고(온디바이스 RAG), 사용자가 직접 입력·수정한 최근 거래 200건의 원문 입력(`rawInput`)을 우선 검색해 개인화 반영
+- **예산·고정비**: 설정의 `예산 · 고정비 관리`에서 카테고리별 월 예산(80% 임박·100% 초과 경고 카드)과 매달 반복 고정비 1탭 등록(중복 방지·월말일 자동 보정) 지원
+- **내역**: 날짜별 거래, 분류별 집계, 예산 경고 카드, 검색·필터·수정·삭제
+- **데이터 관리**: JSON 백업·복원 미리보기(개인화 메타데이터 보존·ID 중복 방지), UTF-8 BOM + RFC 4180 + 수식 주입 방어 CSV 내보내기
 - **Apple Watch**: 시스템 받아쓰기·짧은 입력 → iPhone 온디바이스 AI → 워치에서 금액·분류·날짜 확인·수정 → 저장. 대기 메모·미리보기 보존, 같은 ID 재시도로 중복 방지
 
 새 Watch 기록은 워치에서 확인하고 저장할 수 있습니다. AI 분석과 최종 거래 저장은 연결된 iPhone이 담당합니다.
@@ -85,7 +90,7 @@ Watch는 분석 요청 전에 메모를 별도 파일에 원자적으로 저장�
 | 거래 해석 | Foundation Models · `SystemLanguageModel(.general)`, `@Generable`, `@Guide` |
 | 분류 보조 | 온디바이스 TF-IDF RAG(`CategoryRetriever`, 번들 835건 + 최근 거래 200건 개인화) |
 | 소비분석 | `SpendingSummary` 결정론적 집계 + Foundation Models 자연어 코멘트 |
-| 기준점 서버(선택) | Spring AI 분류 서버 `backend/`, 기본 꺼짐 · 실험 비교용 |
+| 기준점 서버(선택) | Spring AI 분류 서버 `backend/`, 기본 꺼짐 · 실험 비교용 ([케이스 스터디](docs/PORTFOLIO_CASE_STUDY.md)) |
 | 음성 | Speech · AVFoundation, 기기 내 한국어 인식만 허용 |
 | Watch 전송 | WatchConnectivity · `sendMessage` 요청·응답, 이전 메모는 `transferUserInfo` |
 | 검증 | Swift 실행 검사, 실제 SwiftData 저장소 이전·복원 검사, GitHub Actions |

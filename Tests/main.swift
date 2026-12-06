@@ -86,6 +86,28 @@ check(retriever.search(personalQuery, k: 1, userExamples: [same, correction]).fi
 let bundledTop = retriever.search(personalQuery, k: 1)[0]
 let dup = CategoryRetriever.Example(t: bundledTop.t, d: "classified", c: "gift_event")
 check(retriever.search(bundledTop.t, k: 1, userExamples: [dup]).first == dup, "user case beats identical bundled case")
+// Personal RAG eligibility: uncorrected AI rows are skipped; manual and user-confirmed rows count.
+func personal(_ ai: Bool, _ confirmed: Bool, raw: String? = nil) -> CategoryRetriever.Example? {
+    CategoryRetriever.personalExample(memo: "스타벅스", rawInput: raw, category: "선물·경조사", isAiClassified: ai, isCategoryUserConfirmed: confirmed)
+}
+check(personal(true, false) == nil, "uncorrected AI row is not a personal case")
+check(personal(false, false)?.c == "gift_event" && personal(true, true)?.c == "gift_event", "manual and user-confirmed rows are personal cases")
+check(personal(true, true, raw: "  ")?.t == "스타벅스" && personal(true, true, raw: "스벅 아아 4500")?.t == "스벅 아아 4500", "raw input preferred, blank falls back to memo")
+let rawCase = personal(false, false, raw: "뽀로로 키즈카페 입장")!, memoCase = personal(false, false)!
+check(retriever.search("뽀로로 키즈카페 12000", k: 1, userExamples: [memoCase, rawCase]).first == rawCase, "search matches on raw input, not the AI memo")
+// CSV export: BOM, header, RFC 4180 escaping, formula guard, empty list.
+func csvRecord(_ memo: String, raw: String? = nil, kind: TransactionKind = .expense) -> BackupRecord {
+    BackupRecord(id: UUID(), amount: 4500, category: "카페·간식", memo: memo, date: DraftValidation.date(from: "2026-12-06", timeZone: .current)!,
+                 createdAt: .now, isAiClassified: true, kind: kind, rawInput: raw)
+}
+let emptyCSV = BackupCodec.csv([])
+check(emptyCSV.hasPrefix("\u{FEFF}") && emptyCSV == "\u{FEFF}date,kind,category,amount,memo,raw_input", "empty list is BOM + header only")
+let csvText = BackupCodec.csv([csvRecord("커피", raw: "스벅 아아 4500"), csvRecord("a,b \"q\"\n줄", kind: .income), csvRecord("=SUM(A1)")])
+let csvLines = csvText.components(separatedBy: "\r\n")
+check(Data(csvText.utf8).prefix(3) == Data([0xEF, 0xBB, 0xBF]), "UTF-8 BOM bytes")
+check(csvLines[1] == "2026-12-06,expense,카페·간식,4500,커피,스벅 아아 4500", "plain row unquoted")
+check(csvText.contains("2026-12-06,income,카페·간식,4500,\"a,b \"\"q\"\"\n줄\","), "comma/quote/newline memo quoted and quotes doubled")
+check(csvText.hasSuffix(",\"'=SUM(A1)\","), "formula-like memo neutralised and quoted")
 let corpus = try JSONDecoder().decode([CategoryRetriever.Example].self,
     from: Data(contentsOf: URL(fileURLWithPath: "MemoBooks/Resources/category_examples.json")))
 check(corpus.allSatisfy { $0.d != "classified" || ExpenseCategory(serverID: $0.c ?? "") != nil }, "every classified example maps to an app category")

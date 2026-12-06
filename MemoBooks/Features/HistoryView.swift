@@ -27,6 +27,7 @@ struct HistoryView: View {
     var body: some View {
         NavigationStack {
             List {
+                BudgetAlertCard(expenses: expenses)
                 Section {
                     HStack(spacing: 10) {
                         Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
@@ -152,7 +153,10 @@ struct ExpenseEditor: View {
         expense.memo = memo.trimmingCharacters(in: .whitespacesAndNewlines)
         expense.category = category
         expense.date = date
+        let wasConfirmed = expense.isCategoryUserConfirmed
+        if category != old.2 { expense.isCategoryUserConfirmed = true }
         do { try context.save(); dismiss() } catch {
+            expense.isCategoryUserConfirmed = wasConfirmed
             expense.amount = old.0; expense.memo = old.1
             expense.category = old.2; expense.date = old.3; expense.kind = old.4
             self.error = "저장하지 못했어요. 다시 시도해 주세요."
