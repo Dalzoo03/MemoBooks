@@ -13,6 +13,10 @@ final class Expense {
     var isAiClassified: Bool
     var kindCode: String? = nil
     var recordID: UUID? = nil
+    /// What the user originally typed/said (AI flow only); personal RAG matches on it before `memo`.
+    var rawInput: String? = nil
+    /// The user picked or changed the category themselves (manual entry, preview change, edit).
+    var isCategoryUserConfirmed: Bool = false
 
     var kind: TransactionKind {
         get { TransactionKind(rawValue: kindCode ?? "expense") ?? .expense }
@@ -29,6 +33,7 @@ final class Expense {
         self.isAiClassified = isAiClassified
         self.kindCode = kind.rawValue
         self.recordID = recordID
+        self.isCategoryUserConfirmed = !isAiClassified
     }
 }
 

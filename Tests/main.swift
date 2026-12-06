@@ -86,6 +86,15 @@ check(retriever.search(personalQuery, k: 1, userExamples: [same, correction]).fi
 let bundledTop = retriever.search(personalQuery, k: 1)[0]
 let dup = CategoryRetriever.Example(t: bundledTop.t, d: "classified", c: "gift_event")
 check(retriever.search(bundledTop.t, k: 1, userExamples: [dup]).first == dup, "user case beats identical bundled case")
+// Personal RAG eligibility: uncorrected AI rows are skipped; manual and user-confirmed rows count.
+func personal(_ ai: Bool, _ confirmed: Bool, raw: String? = nil) -> CategoryRetriever.Example? {
+    CategoryRetriever.personalExample(memo: "스타벅스", rawInput: raw, category: "선물·경조사", isAiClassified: ai, isCategoryUserConfirmed: confirmed)
+}
+check(personal(true, false) == nil, "uncorrected AI row is not a personal case")
+check(personal(false, false)?.c == "gift_event" && personal(true, true)?.c == "gift_event", "manual and user-confirmed rows are personal cases")
+check(personal(true, true, raw: "  ")?.t == "스타벅스" && personal(true, true, raw: "스벅 아아 4500")?.t == "스벅 아아 4500", "raw input preferred, blank falls back to memo")
+let rawCase = personal(false, false, raw: "뽀로로 키즈카페 입장")!, memoCase = personal(false, false)!
+check(retriever.search("뽀로로 키즈카페 12000", k: 1, userExamples: [memoCase, rawCase]).first == rawCase, "search matches on raw input, not the AI memo")
 let corpus = try JSONDecoder().decode([CategoryRetriever.Example].self,
     from: Data(contentsOf: URL(fileURLWithPath: "MemoBooks/Resources/category_examples.json")))
 check(corpus.allSatisfy { $0.d != "classified" || ExpenseCategory(serverID: $0.c ?? "") != nil }, "every classified example maps to an app category")
