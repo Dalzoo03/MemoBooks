@@ -27,10 +27,25 @@ enum AppStyle {
     static let navy = color(0x1B2A4A, 0xC9D6F2)
     static let navySurface = color(0x1B2A4A, 0x16213A)
     /// Opaque brand gradient for hero cards; white text keeps ≥4.5:1 contrast in both modes.
-    static let heroGradient = LinearGradient(
-        colors: [color(0x1B2A4A, 0x16213A), color(0x0F4A3E, 0x123A33), color(0x3D3470, 0x2A2257)],
-        startPoint: .topLeading, endPoint: .bottomTrailing)
+    static let heroGradient = LinearGradient(colors: [deepNavy, indigo],
+                                             startPoint: .topLeading, endPoint: .bottomTrailing)
+    // Signature fills (used as fills/badges, not body text on white).
+    static let deepNavy = Color(red: 0x14/255, green: 0x21/255, blue: 0x3D/255)
+    static let indigo = Color(red: 0x2B/255, green: 0x2A/255, blue: 0x6E/255)
+    static let mint = Color(red: 0x2E/255, green: 0xC4/255, blue: 0xB6/255)
+    static let apricotFill = Color(red: 0xFF/255, green: 0x9F/255, blue: 0x68/255)
+    static let lavenderFill = Color(red: 0x9B/255, green: 0x8A/255, blue: 0xFB/255)
+    static let sky = Color(red: 0x5A/255, green: 0xA9/255, blue: 0xE6/255)
+    static let cardShadow = color(0x14213D, 0x000000).opacity(0.08)
     static let radius: CGFloat = 24
+    static func categoryFill(_ category: String) -> Color {
+        switch ExpenseCategory(stored: category) {
+        case .food, .cafe, .groceries, .shopping, .beauty, .giftEvent: apricotFill
+        case .culture, .exercise, .medical, .education, .travel, .dues: lavenderFill
+        case .transport, .vehicle, .housing, .telecom, .insurance, .subscription: sky
+        default: mint
+        }
+    }
     static func categoryColor(_ category: String) -> Color {
         switch ExpenseCategory(stored: category) {
         case .food, .cafe, .groceries, .shopping, .beauty, .giftEvent: apricot
@@ -51,25 +66,64 @@ struct LedgerCard<Content: View>: View {
     }
 }
 
-/// Opaque navy→mint→lavender brand card for headline numbers and brand headers.
+extension Font {
+    /// Signature amount type: bold rounded; pair with `.monospacedDigit()`. Scales with Dynamic Type.
+    static func owlAmount(_ style: Font.TextStyle = .title) -> Font { .system(style, design: .rounded, weight: .bold) }
+}
+
+/// Opaque deep-navy→indigo hero card with mint/apricot glow, owl watermark and soft highlight.
 struct OwlHeroCard<Content: View>: View {
     var showsMark = true
     @ViewBuilder var content: Content
     var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            if showsMark { OwlMark(size: 44) }
-            VStack(alignment: .leading, spacing: 6) { content }
-                .frame(maxWidth: .infinity, alignment: .leading)
+        let shape = RoundedRectangle(cornerRadius: AppStyle.radius)
+        VStack(alignment: .leading, spacing: 6) { content }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .foregroundStyle(.white)
+            .padding(20)
+            .background {
+                ZStack {
+                    AppStyle.heroGradient
+                    Circle().fill(AppStyle.mint.opacity(0.35)).frame(width: 160).blur(radius: 50)
+                        .offset(x: -90, y: -60)
+                    Circle().fill(AppStyle.apricotFill.opacity(0.25)).frame(width: 140).blur(radius: 50)
+                        .offset(x: 120, y: 50)
+                    if showsMark {
+                        OwlMark(size: 64).opacity(0.16)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                            .padding(10)
+                    }
+                }.accessibilityHidden(true)
+            }
+            .clipShape(shape)
+            .overlay(shape.stroke(.white.opacity(0.14), lineWidth: 1))
+            .shadow(color: AppStyle.deepNavy.opacity(0.25), radius: 14, y: 8)
+    }
+}
+
+/// Multi-colour capsule bar of category shares (mint · apricot · lavender · sky, cycling).
+struct CategoryStackBar: View {
+    let shares: [(name: String, ratio: Double)]
+    private let palette = [AppStyle.mint, AppStyle.apricotFill, AppStyle.lavenderFill, AppStyle.sky]
+    var body: some View {
+        GeometryReader { geo in
+            HStack(spacing: 2) {
+                ForEach(Array(shares.enumerated()), id: \.offset) { i, item in
+                    palette[i % palette.count]
+                        .frame(width: max(4, (geo.size.width - CGFloat(shares.count - 1) * 2) * max(item.ratio, 0)))
+                }
+                Spacer(minLength: 0)
+            }
         }
-        .foregroundStyle(.white)
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AppStyle.heroGradient, in: RoundedRectangle(cornerRadius: AppStyle.radius))
-        .overlay(alignment: .topTrailing) {
-            Circle().fill(AppStyle.lavender.opacity(0.12)).frame(width: 80, height: 80)
-                .offset(x: 40, y: -44).accessibilityHidden(true)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: AppStyle.radius))
+        .frame(height: 12)
+        .background(.white.opacity(0.15))
+        .clipShape(Capsule())
+        .accessibilityElement()
+        .accessibilityLabel("카테고리 비율")
+        .accessibilityValue(shares.map { "\($0.name) \(Int(($0.ratio * 100).rounded()))%" }.joined(separator: ", "))
+    }
+    static func color(at index: Int) -> Color {
+        [AppStyle.mint, AppStyle.apricotFill, AppStyle.lavenderFill, AppStyle.sky][index % 4]
     }
 }
 
@@ -170,11 +224,11 @@ struct CategoryBadge: View {
     var body: some View {
         let item = ExpenseCategory(stored: category) ?? .other
         Image(systemName: item.icon)
-            .font(.body.weight(.semibold))
+            .font(.subheadline.weight(.bold))
             .foregroundStyle(contrast == .increased ? Color.primary : AppStyle.categoryColor(category))
-            .frame(width: 42, height: 42)
-            .background((AppStyle.categoryColor(category)).opacity(0.10),
-                        in: RoundedRectangle(cornerRadius: 14))
+            .frame(width: 38, height: 38)
+            .background(AppStyle.categoryFill(category).opacity(0.22), in: Circle())
+            .overlay(Circle().stroke(AppStyle.categoryFill(category).opacity(0.5), lineWidth: 1))
             .accessibilityHidden(true)
     }
 }
@@ -195,7 +249,7 @@ struct LedgerRow: View {
                 detailText
                 amountText.fixedSize(horizontal: false, vertical: true)
                 kindText
-            }.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 9)
+            }.frame(maxWidth: .infinity, alignment: .leading).modifier(RowCard())
         } else {
             HStack(spacing: 12) {
                 CategoryBadge(category: expense.category)
@@ -205,7 +259,7 @@ struct LedgerRow: View {
                     amountText.lineLimit(1).minimumScaleFactor(0.7)
                     kindText
                 }
-            }.padding(.vertical, 9)
+            }.modifier(RowCard())
         }
     }
     private var memoText: Text { Text(expense.memo).font(.body.weight(.medium)) }
@@ -215,7 +269,7 @@ struct LedgerRow: View {
     }
     private var amountText: some View {
         Text((expense.kind == .income ? "+" : "−") + currencyText(expense.amount))
-            .font(.subheadline.weight(.semibold)).monospacedDigit()
+            .font(.owlAmount(.callout)).monospacedDigit()
             .foregroundStyle(expense.kind == .income ? AppStyle.income : AppStyle.expense)
     }
     private var kindText: some View { Text(expense.kind.title).font(.caption2).foregroundStyle(.secondary) }
@@ -234,5 +288,44 @@ struct GlassSurface: ViewModifier {
         } else {
             content.glassEffect(.regular.tint(tint.opacity(0.2)).interactive(), in: .rect(cornerRadius: cornerRadius))
         }
+    }
+}
+
+/// 18pt rounded transaction card with a soft border and shadow.
+private struct RowCard: ViewModifier {
+    func body(content: Content) -> some View {
+        content.padding(.horizontal, 14).padding(.vertical, 12)
+            .background(AppStyle.surface, in: RoundedRectangle(cornerRadius: 18))
+            .overlay(RoundedRectangle(cornerRadius: 18).stroke(AppStyle.outline.opacity(0.35), lineWidth: 0.75))
+            .shadow(color: AppStyle.cardShadow, radius: 6, y: 3)
+    }
+}
+
+/// Signature AI capsule: deep navy → dark teal gradient with white text (≥4.5:1 across the gradient).
+struct OwlGradientButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { GradientPill(configuration: configuration) }
+    private struct GradientPill: View {
+        let configuration: Configuration
+        @Environment(\.isEnabled) private var isEnabled
+        var body: some View {
+            configuration.label.font(.subheadline.weight(.bold))
+                .padding(.horizontal, 18).frame(maxWidth: .infinity, minHeight: 48)
+                .foregroundStyle(.white)
+                .background(LinearGradient(colors: [AppStyle.deepNavy, Color(red: 0.03, green: 0.37, blue: 0.34)],
+                                           startPoint: .leading, endPoint: .trailing), in: Capsule())
+                .overlay(Capsule().stroke(.white.opacity(0.14), lineWidth: 1))
+                .shadow(color: AppStyle.deepNavy.opacity(isEnabled ? 0.25 : 0), radius: 8, y: 4)
+                .opacity(configuration.isPressed ? 0.8 : isEnabled ? 1 : 0.45)
+        }
+    }
+}
+
+/// 22pt input dock with a soft mint highlight border.
+struct InputDock: ViewModifier {
+    func body(content: Content) -> some View {
+        content.padding(14)
+            .background(AppStyle.canvas, in: RoundedRectangle(cornerRadius: 22))
+            .overlay(RoundedRectangle(cornerRadius: 22).stroke(AppStyle.mint.opacity(0.55), lineWidth: 1.25))
+            .shadow(color: AppStyle.mint.opacity(0.12), radius: 8, y: 2)
     }
 }

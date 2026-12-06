@@ -48,16 +48,22 @@ struct SpendingInsightView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     OwlHeroCard {
                         Text("이번 달 총 지출").font(.subheadline).opacity(0.85)
-                        Text(currencyText(s.total)).font(.title.bold()).monospacedDigit()
+                        Text(currencyText(s.total)).font(.owlAmount(.largeTitle)).monospacedDigit()
                             .fixedSize(horizontal: false, vertical: true)
-                        Text("\(s.count)건 · " + changeText(s)).font(.subheadline).opacity(0.85)
+                        Text("\(s.count)건 · " + changeText(s)).font(.caption.weight(.semibold))
+                            .padding(.horizontal, 10).padding(.vertical, 5)
+                            .background((s.change > 0 ? AppStyle.apricotFill : AppStyle.mint).opacity(0.28), in: Capsule())
                             .fixedSize(horizontal: false, vertical: true)
+                        if !s.categories.isEmpty {
+                            CategoryStackBar(shares: s.categories.map { (name: $0.category, ratio: $0.ratio) })
+                                .padding(.top, 8)
+                        }
                     }
                     if !s.categories.isEmpty {
                         LedgerCard {
                             VStack(alignment: .leading, spacing: 14) {
                                 BrandSectionHeader(title: "상위 카테고리", systemImage: "chart.bar.fill")
-                                ForEach(s.categories.prefix(3), id: \.category) { c in
+                                ForEach(Array(s.categories.prefix(3).enumerated()), id: \.element.category) { i, c in
                                     HStack(alignment: .top, spacing: 12) {
                                         CategoryBadge(category: c.category)
                                         VStack(alignment: .leading, spacing: 6) {
@@ -66,7 +72,7 @@ struct SpendingInsightView: View {
                                                 VStack(alignment: .leading) { Text(c.category).font(.body.weight(.medium)); amountLabel(c) }
                                             }
                                             ProgressView(value: min(max(c.ratio, 0), 1))
-                                                .tint(AppStyle.categoryColor(c.category))
+                                                .tint(CategoryStackBar.color(at: i))
                                                 .accessibilityHidden(true)
                                         }
                                     }
@@ -74,9 +80,14 @@ struct SpendingInsightView: View {
                             }
                         }
                     }
-                    LedgerCard(surface: AppStyle.lavenderSurface, tint: AppStyle.lavender) {
+                    HStack(spacing: 0) {
+                        AppStyle.lavenderFill.frame(width: 5).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 8) {
-                            Label("AI 분석", systemImage: "sparkles").font(.headline)
+                            HStack(spacing: 10) {
+                                OwlMark(size: 30)
+                                Text("부엉이의 AI 분석").font(.headline)
+                                Image(systemName: "sparkles").foregroundStyle(AppStyle.lavender).accessibilityHidden(true)
+                            }.accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
                             if loading {
                                 ProgressView("기기에서 분석 중…")
                             } else if let insight {
@@ -90,7 +101,11 @@ struct SpendingInsightView: View {
                             }
                             Text("분석은 기기 안에서만 이뤄지고 서버로 보내지 않아요.").font(.caption2).foregroundStyle(.secondary)
                         }.fixedSize(horizontal: false, vertical: true)
+                            .padding(16).frame(maxWidth: .infinity, alignment: .leading)
                     }
+                    .background(AppStyle.lavenderSurface)
+                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(AppStyle.lavender.opacity(0.3), lineWidth: 0.75))
                 }.padding(16)
             }
             .background(AppStyle.canvas)

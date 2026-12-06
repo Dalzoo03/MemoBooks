@@ -24,11 +24,25 @@ struct HistoryView: View {
         }
     }
 
+    private func dayGroups(_ records: [Expense]) -> [(day: Date, items: [Expense])] {
+        let cal = Calendar.current
+        var order: [Date] = [], map: [Date: [Expense]] = [:]
+        for r in records {  // records are already date-descending
+            let d = cal.startOfDay(for: r.date)
+            if map[d] == nil { order.append(d) }
+            map[d, default: []].append(r)
+        }
+        return order.map { ($0, map[$0]!) }
+    }
+
     var body: some View {
         let records = filtered
         return NavigationStack {
             List {
                 BudgetAlertCard(expenses: expenses)
+                    .padding(16).background(AppStyle.surface, in: RoundedRectangle(cornerRadius: 20))
+                    .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
                 Section {
                     LedgerCard {
                         VStack(alignment: .leading, spacing: 14) {
@@ -59,27 +73,40 @@ struct HistoryView: View {
                             LabeledContent("검색 결과 수입", value: won(records.filter { $0.kind == .income }.reduce(0) { $0 + $1.amount }))
                         }
                     }
-                    .listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                    .listRowBackground(Color.clear).listRowSeparator(.hidden)
                 }
                 if records.isEmpty {
                     ContentUnavailableView("내역이 없어요", systemImage: "text.book.closed",
                         description: Text("기록을 추가하거나 검색 조건을 바꿔 보세요"))
+                        .listRowBackground(Color.clear).listRowSeparator(.hidden)
                 }
-                ForEach(records) { expense in
-                    Button { editing = expense } label: { ExpenseRow(expense: expense) }
-                        .buttonStyle(.plain)
-                        .swipeActions {
-                            Button("삭제", role: .destructive) { deleting = expense }
-                            Button("수정") { editing = expense }.tint(AppStyle.accent)
+                ForEach(dayGroups(records), id: \.day) { group in
+                    Section {
+                        ForEach(group.items) { expense in
+                            Button { editing = expense } label: { ExpenseRow(expense: expense) }
+                                .buttonStyle(.plain)
+                                .swipeActions {
+                                    Button("삭제", role: .destructive) { deleting = expense }
+                                    Button("수정") { editing = expense }.tint(AppStyle.accent)
+                                }
+                                .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 16))
+                                .listRowBackground(Color.clear).listRowSeparator(.hidden)
                         }
+                    } header: {
+                        Text(group.day, format: .dateTime.month().day().weekday(.abbreviated))
+                            .font(.caption.weight(.bold)).foregroundStyle(AppStyle.accent)
+                            .padding(.horizontal, 12).padding(.vertical, 5)
+                            .background(AppStyle.mintSurface, in: Capsule())
+                            .textCase(nil).accessibilityAddTraits(.isHeader)
+                    }
                 }
             }
+            .listStyle(.plain)
             .scrollContentBackground(.hidden).background(AppStyle.canvas)
             .contentMargins(.top, 8, for: .scrollContent)
             .contentMargins(.bottom, 24, for: .scrollContent)  // last row clears the floating tab bar at large type
-            .listSectionSpacing(16)
             .font(.subheadline)
-            .listRowBackground(AppStyle.surface)
             .navigationTitle("내역").navigationBarTitleDisplayMode(.inline)
             .sheet(item: $editing) { ExpenseEditor(expense: $0) }
             .sheet(isPresented: $showInsight) { SpendingInsightView() }
@@ -266,13 +293,12 @@ struct CalendarView: View {
                             Text("지출 \(won(dayTotals[calendar.startOfDay(for: selected), default: 0]))")
                                 .font(.caption).foregroundStyle(AppStyle.apricot)
                         }
-                        LedgerCard {
-                            VStack(spacing: 0) {
-                                if selectedExpenses.isEmpty { Text("아직 기록이 없어요. 위에서 첫 기록을 남겨 보세요").font(.subheadline).foregroundStyle(.secondary).padding(.vertical, 8) }
-                                ForEach(selectedExpenses) { expense in
-                                    Button { editing = expense } label: { ExpenseRow(expense: expense) }.buttonStyle(.plain)
-                                    if expense.id != selectedExpenses.last?.id { Divider() }
-                                }
+                        VStack(spacing: 10) {
+                            if selectedExpenses.isEmpty {
+                                LedgerCard { Text("아직 기록이 없어요. 위에서 첫 기록을 남겨 보세요").font(.subheadline).foregroundStyle(.secondary) }
+                            }
+                            ForEach(selectedExpenses) { expense in
+                                Button { editing = expense } label: { ExpenseRow(expense: expense) }.buttonStyle(.plain)
                             }
                         }
                         DisclosureGroup("예산과 카테고리별 지출") {
@@ -337,12 +363,12 @@ struct CalendarView: View {
     private var monthlyTotals: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("이번 달 지출").font(.caption).opacity(0.85)
-            Text(won(total)).font(.headline).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+            Text(won(total)).font(.owlAmount(.title)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
         }.frame(maxWidth: .infinity, alignment: .leading)
         Divider().overlay(Color.white.opacity(0.4))
         VStack(alignment: .leading, spacing: 4) {
             Text("이번 달 수입").font(.caption).opacity(0.85)
-            Text(won(income)).font(.headline).monospacedDigit().foregroundStyle(Color(red: 0.6, green: 0.9, blue: 0.8))
+            Text(won(income)).font(.owlAmount(.title3)).monospacedDigit().foregroundStyle(Color(red: 0.6, green: 0.9, blue: 0.8))
                 .lineLimit(1).minimumScaleFactor(0.6)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -364,16 +390,22 @@ struct CalendarView: View {
                     Button { selected = day } label: {
                         VStack(spacing: 2) {
                             Text("\(calendar.component(.day, from: day))")
-                                .font(.subheadline.weight(isSelected ? .bold : .medium))
-                                .foregroundStyle(isSelected ? Color.white : weekday == 1 ? AppStyle.apricot : weekday == 7 ? AppStyle.accent : Color.primary)
+                                .font(.system(.subheadline, design: .rounded, weight: isSelected ? .bold : .medium))
+                                .foregroundStyle(isSelected ? AppStyle.deepNavy : weekday == 1 ? AppStyle.apricot : weekday == 7 ? AppStyle.accent : Color.primary)
+                                .padding(6).frame(minWidth: 32)
+                                .background {
+                                    if isSelected {
+                                        Circle().fill(AppStyle.mint).shadow(color: AppStyle.mint.opacity(0.5), radius: 6, y: 3)
+                                    }
+                                }
                             Group {
-                                if value > 0 { Text("−" + compactAmount(value)).foregroundStyle(isSelected ? Color.white : AppStyle.apricot) }
-                                if hasIncome { Text("+" + compactAmount(dayIncome)).foregroundStyle(isSelected ? Color.white : AppStyle.income) }
+                                if value > 0 { Text("−" + compactAmount(value)).foregroundStyle(AppStyle.apricot) }
+                                if hasIncome { Text("+" + compactAmount(dayIncome)).foregroundStyle(AppStyle.income) }
                                 if value == 0 && !hasIncome { Text(" ").accessibilityHidden(true) }
                             }.font(.caption2).lineLimit(1).minimumScaleFactor(0.55)
                         }.frame(maxWidth: .infinity, minHeight: 44)
                             .padding(.vertical, 2)
-                            .background(isSelected ? AppStyle.primaryFill : .clear, in: RoundedRectangle(cornerRadius: 16))
+                            .background(isSelected ? AppStyle.mintSurface : .clear, in: RoundedRectangle(cornerRadius: 16))
                             .overlay(RoundedRectangle(cornerRadius: 16).stroke(calendar.isDateInToday(day) && !isSelected ? AppStyle.accent : .clear))
                     }.buttonStyle(.plain)
                         .accessibilityLabel("\(day.formatted(.dateTime.month().day())), 지출 \(won(value))\(hasIncome ? ", 수입 있음" : "")")

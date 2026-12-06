@@ -137,10 +137,9 @@ struct EntryView: View {
     private var compactInputCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             TextField("예: 어제 커피 4,500원", text: $input, axis: .vertical)
-                .font(.body).lineLimit(1...3).focused($inputFocused)
+                .font(.title3).lineLimit(1...3).focused($inputFocused)
                 .disabled(busy || showPreview).accessibilityLabel("선택한 날짜의 수입 또는 지출")
-                .padding(12).background(AppStyle.canvas, in: RoundedRectangle(cornerRadius: 16))
-                .overlay(RoundedRectangle(cornerRadius: 16).stroke(AppStyle.outline.opacity(0.6)))
+                .modifier(InputDock())
             if !showPreview {
                 GlassEffectContainer(spacing: 8) {
                     ViewThatFits(in: .horizontal) {
@@ -192,12 +191,16 @@ struct EntryView: View {
                 Task { await voice.start() }
             }
         } label: {
-            Label(voice.isRecording || voice.isStarting ? "종료" : "말하기", systemImage: voice.isRecording ? "stop.fill" : "mic.fill")
-                .frame(minHeight: 44)
-        }.buttonStyle(GlassPillStyle()).disabled(isLoading)
+            Image(systemName: voice.isRecording ? "stop.fill" : "mic.fill")
+                .font(.title3.weight(.bold)).foregroundStyle(AppStyle.deepNavy)
+                .frame(width: 52, height: 52)
+                .background(voice.isRecording ? AppStyle.apricotFill : AppStyle.mint, in: Circle())
+                .shadow(color: AppStyle.mint.opacity(0.4), radius: 6, y: 3)
+        }.buttonStyle(.plain).disabled(isLoading)
+            .accessibilityLabel(voice.isRecording || voice.isStarting ? "음성 입력 종료" : "말하기")
         Button(action: analyze) {
-            if isLoading { ProgressView() } else { Label("AI 정리", systemImage: "sparkles") }
-        }.buttonStyle(GlassPillStyle.primary)
+            if isLoading { ProgressView().tint(.white) } else { Label("AI 정리", systemImage: "sparkles") }
+        }.buttonStyle(OwlGradientButtonStyle())
             .disabled(busy || !aiReady || input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || input.count > 500)
         Button { openManual() } label: { Text("직접 입력") }
             .buttonStyle(OwlPillStyle(foreground: AppStyle.apricot, background: AppStyle.apricotSurface)).disabled(busy)
@@ -234,8 +237,9 @@ struct EntryView: View {
                     }
                 }
                 TextField("예: 어제 점심 김치찌개 9000원", text: $input, axis: .vertical)
-                    .font(.body).lineLimit(2...4).focused($inputFocused)
+                    .font(.title3).lineLimit(2...4).focused($inputFocused)
                     .disabled(busy || showPreview).accessibilityLabel("수입 또는 지출 내용")
+                    .modifier(InputDock())
                 if !showPreview {
                     HStack {
                         Text("\(input.count)/500자").font(.caption2).foregroundStyle(input.count > 500 ? Color.red : Color.secondary)
@@ -254,7 +258,7 @@ struct EntryView: View {
                     } else {
                         Button(action: analyze) {
                             Label("AI로 정리하기", systemImage: "sparkles").font(.headline).padding(.vertical, 4)
-                        }.buttonStyle(GlassPillStyle.primary)
+                        }.buttonStyle(OwlGradientButtonStyle())
                             .disabled(busy || !aiReady || input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || input.count > 500)
                         Button("직접 입력할게요") { openManual() }
                             .font(.subheadline).frame(maxWidth: .infinity).disabled(busy)
@@ -276,8 +280,10 @@ struct EntryView: View {
             } label: {
                 HStack(spacing: 14) {
                     Image(systemName: voice.isRecording ? "stop.fill" : "mic.fill")
-                        .font(.title2).frame(width: 56, height: 56)
-                        .background(AppStyle.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 16))
+                        .font(.title2.weight(.bold)).foregroundStyle(AppStyle.deepNavy)
+                        .frame(width: 56, height: 56)
+                        .background(voice.isRecording ? AppStyle.apricotFill : AppStyle.mint, in: Circle())
+                        .shadow(color: AppStyle.mint.opacity(0.4), radius: 6, y: 3)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(voice.isRecording ? "다 말했어요" : (voice.isStarting ? "음성 입력 취소" : "말로 남기기"))
                             .font(.subheadline.weight(.semibold))
