@@ -27,6 +27,29 @@ import SwiftData
     let restored = try context.fetch(FetchDescriptor<Expense>())
     check(restored.count == 2, "restore keeps existing record")
     check(restored.filter { $0.kind == .income }.first?.amount == 100000, "income survives restore")
+    // Personal-RAG metadata survives a JSON round trip; old backups fall back to !isAiClassified.
+    let aiFixed = Expense(amount: 4500, category: "선물·경조사", memo: "스타벅스", date: .now, isAiClassified: true)
+    aiFixed.rawInput = "스벅 아아 4500"; aiFixed.isCategoryUserConfirmed = true
+    let aiPlain = Expense(amount: 3000, category: "식비", memo: "김밥", date: .now, isAiClassified: true)
+    aiPlain.rawInput = "김밥 3000"
+    context.insert(aiFixed); context.insert(aiPlain); try context.save()
+    let meta = try BackupCodec.decode(BackupCodec.encode(BackupService.snapshot([aiFixed, aiPlain], context: context)))
+    let metaIDs = Set(meta.records.map(\.id))
+    context.delete(aiFixed); context.delete(aiPlain); try context.save()
+    check(try BackupService.restore(meta, context: context) == 2, "restore adds metadata rows")
+    let back = try context.fetch(FetchDescriptor<Expense>()).filter { $0.recordID.map(metaIDs.contains) ?? false }
+    let fixedBack = back.first { $0.memo == "스타벅스" }, plainBack = back.first { $0.memo == "김밥" }
+    check(fixedBack?.rawInput == "스벅 아아 4500" && fixedBack?.isCategoryUserConfirmed == true
+          && plainBack?.rawInput == "김밥 3000" && plainBack?.isCategoryUserConfirmed == false, "rawInput and confirmation survive restore")
+    let legacyJSON = #"{"version":1,"exportedAt":"2026-01-01T00:00:00Z","records":[{"id":"\#(UUID().uuidString)","amount":1000,"category":"기타","memo":"old","date":"2026-01-01T00:00:00Z","createdAt":"2026-01-01T00:00:00Z","isAiClassified":false,"kind":"expense"}]}"#
+    if let legacy = try? BackupCodec.decode(Data(legacyJSON.utf8)) {
+        check(legacy.records[0].rawInput == nil && legacy.records[0].isCategoryUserConfirmed == nil, "old backup without new keys decodes")
+        _ = try BackupService.restore(legacy, context: context)
+        check(try context.fetch(FetchDescriptor<Expense>()).first { $0.memo == "old" }?.isCategoryUserConfirmed == true, "missing flag falls back to !isAiClassified")
+    } else { check(false, "old backup without new keys decodes") }
+    // Leave the store as later checks expect (the two original rows only).
+    for e in try context.fetch(FetchDescriptor<Expense>()) where e.memo == "old" || (e.recordID.map(metaIDs.contains) ?? false) { context.delete(e) }
+    try context.save()
     old.memo = "복원 후 기기에서 수정"; try context.save()
     _ = try BackupService.restore(backup, context: context)
     check(old.memo == "복원 후 기기에서 수정", "restore does not overwrite local edits")

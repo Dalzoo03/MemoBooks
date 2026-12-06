@@ -132,6 +132,9 @@ struct BackupRecord: Codable, Identifiable, Equatable, Sendable {
     let createdAt: Date
     let isAiClassified: Bool
     let kind: TransactionKind
+    // Personal-RAG metadata; optional so older backups (without the keys) still decode.
+    var rawInput: String? = nil
+    var isCategoryUserConfirmed: Bool? = nil
 }
 
 struct LedgerBackup: Codable, Sendable {
@@ -180,7 +183,7 @@ enum BackupCodec {
             guard ids.insert(record.id).inserted else { throw BackupFailure.invalid("백업 안에 중복된 기록 ID가 있어요") }
             guard record.amount > 0, record.amount <= DraftValidation.maximumAmount,
                   !record.memo.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                  record.memo.count <= 500,
+                  record.memo.count <= 500, (record.rawInput?.count ?? 0) <= 500,
                   let category = ExpenseCategory(stored: record.category), category.kind == record.kind,
                   record.date.timeIntervalSince1970.isFinite,
                   (0...32_503_680_000).contains(record.date.timeIntervalSince1970),
