@@ -27,6 +27,7 @@ struct HistoryView: View {
     var body: some View {
         NavigationStack {
             List {
+                BudgetAlertCard(expenses: expenses)
                 Section {
                     HStack(spacing: 10) {
                         Image(systemName: "magnifyingglass").foregroundStyle(.secondary)

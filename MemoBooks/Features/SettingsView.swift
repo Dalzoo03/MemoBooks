@@ -30,6 +30,7 @@ struct SettingsView: View {
     @State private var message: String?
     @State private var showWelcome = false
     @State private var isWorking = false
+    @State private var showBudgets = false
 
     var body: some View {
         NavigationStack {
@@ -43,6 +44,10 @@ struct SettingsView: View {
                         }
                     }.padding(.vertical, 10)
                 }
+                Section {
+                    Button { showBudgets = true } label: { Label("예산 · 고정비 관리", systemImage: "chart.pie") }
+                        .sheet(isPresented: $showBudgets) { BudgetRecurringView() }
+                } footer: { Text("카테고리별 월 예산과 매달 나가는 고정비를 등록해요.") }
                 Section {
                     if isWorking { ProgressView("백업을 처리하고 있어요") }
                     LabeledContent("저장한 기록", value: "\(records.count)건")
