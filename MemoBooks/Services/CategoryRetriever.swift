@@ -4,11 +4,14 @@ import Foundation
 /// Corpus = train split of datasets/category-classification/v0.2 (export_examples.py).
 /// Port of SimpleTfidfRetriever in experiments/category-classification/eval_baseline.py.
 struct CategoryRetriever: Sendable {
-    struct Example: Decodable, Sendable {
+    struct Example: Decodable, Sendable, Equatable {
         let t: String   // text
         let d: String   // decision
         let c: String?  // category_id
     }
+
+    /// Score bonus for the user's own saved/corrected cases so they beat equally similar bundled ones.
+    static let userBoost = 0.1
 
     private let examples: [Example]
     private let idf: [String: Double]
@@ -34,16 +37,36 @@ struct CategoryRetriever: Sendable {
 
     var count: Int { examples.count }
 
-    func search(_ query: String, k: Int) -> [Example] {
-        let q = Self.normalized(Self.termFrequency(query), idf: idf)
+    /// Searches the bundled corpus plus `userExamples` (the user's own ledger, vectorized per call
+    /// with the bundled IDF so the 835-row index is never rebuilt). User cases win ties.
+    func search(_ query: String, k: Int, userExamples: [Example] = []) -> [Example] {
+        let q = Self.normalized(Self.termFrequency(query), idf: idf, unknown: userExamples.isEmpty ? nil : maxIDF)
         guard !q.isEmpty else { return [] }
-        let scored = vectors.enumerated().map { i, d in (q.reduce(0) { $0 + $1.value * (d[$1.key] ?? 0) }, i) }
-        return scored.sorted { $0.0 != $1.0 ? $0.0 > $1.0 : $0.1 < $1.1 }.prefix(k).map { examples[$0.1] }
+        func score(_ d: [String: Double]) -> Double { q.reduce(0) { $0 + $1.value * (d[$1.key] ?? 0) } }
+        // (score, isUser, index): user rows get a bonus only when they actually match.
+        var scored = vectors.enumerated().map { (score($1), false, $0) }
+        for (i, ex) in userExamples.enumerated() {
+            let s = score(Self.normalized(Self.termFrequency(ex.t), idf: idf, unknown: maxIDF))
+            if s > 0 { scored.append((s + Self.userBoost, true, i)) }
+        }
+        return scored.sorted { a, b in
+            a.0 != b.0 ? a.0 > b.0 : a.1 != b.1 ? a.1 : a.2 < b.2
+        }.prefix(k).map { $0.1 ? userExamples[$0.2] : examples[$0.2] }
     }
 
+    /// A saved ledger row as a personal RAG case; nil for income or unknown categories and empty memos.
+    static func userExample(memo: String, category: String) -> Example? {
+        let text = memo.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, let id = ExpenseCategory(stored: category)?.serverID else { return nil }
+        return Example(t: text, d: "classified", c: id)
+    }
+
+    /// Weight for terms seen only in user cases (rarest possible in the bundled corpus).
+    private var maxIDF: Double { log(Double(examples.count) + 1) + 1 }
+
     /// Prompt section listing similar labeled cases in the app's own vocabulary.
-    func promptSection(for query: String, k: Int = 8) -> String {
-        let lines = search(query, k: k).map { ex -> String in
+    func promptSection(for query: String, k: Int = 8, userExamples: [Example] = []) -> String {
+        let lines = search(query, k: k, userExamples: userExamples).map { ex -> String in
             let answer: String
             switch ex.d {
             case "classified":
@@ -57,9 +80,9 @@ struct CategoryRetriever: Sendable {
         return lines.isEmpty ? "" : "비슷한 입력의 정답 사례:\n" + lines.joined(separator: "\n")
     }
 
-    private static func normalized(_ tf: [String: Int], idf: [String: Double]) -> [String: Double] {
+    private static func normalized(_ tf: [String: Int], idf: [String: Double], unknown: Double? = nil) -> [String: Double] {
         var v: [String: Double] = [:]
-        for (t, c) in tf { if let w = idf[t] { v[t] = Double(c) * w } }
+        for (t, c) in tf { if let w = idf[t] ?? unknown { v[t] = Double(c) * w } }
         let norm = sqrt(v.values.reduce(0) { $0 + $1 * $1 })
         return norm == 0 ? v : v.mapValues { $0 / norm }
     }

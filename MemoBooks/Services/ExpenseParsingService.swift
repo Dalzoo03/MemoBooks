@@ -85,7 +85,7 @@ final class ExpenseParsingService {
         return ModelStatus(isAvailable: true, message: "온디바이스 AI 준비 완료")
     }
 
-    func parse(_ text: String, today: Date = .now) async throws -> ParsedExpense {
+    func parse(_ text: String, today: Date = .now, userExamples: [CategoryRetriever.Example] = []) async throws -> ParsedExpense {
         guard text.count <= 500, let verifiedAmount = InputHints.amount(in: text) else { throw ParsingError.needsReview }
         let hintedDate: Date?
         do { hintedDate = try InputHints.date(in: text, today: today) }
@@ -111,7 +111,7 @@ final class ExpenseParsingService {
             품목이 낯설어도 무엇을 샀는지 알 수 있는 한 건의 결제면 needsReview는 false로 두고 가장 가까운 카테고리를 고른다.
             정말 맞는 카테고리가 없으면 기타를 고른다. 없는 거래를 만들지 않는다.
             """)
-        let examples = retriever?.promptSection(for: text) ?? ""
+        let examples = retriever?.promptSection(for: text, userExamples: userExamples) ?? ""
         let response = try await session.respond(
             to: (examples.isEmpty ? "" : examples + "\n\n") + "기준 날짜: \(DraftValidation.dateText(today))\n시간대: \(TimeZone.current.identifier)\n앱에서 확인한 금액: \(verifiedAmount)원\n거래 입력 데이터:\n\(text)",
             generating: ExpenseDraft.self,
