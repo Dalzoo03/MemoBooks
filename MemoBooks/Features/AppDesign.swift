@@ -10,47 +10,49 @@ enum AppStyle {
                            blue: CGFloat(hex & 255) / 255, alpha: 1)
         })
     }
-    static let accent = color(0x005644, 0x8AD5BD)
-    static let primaryFill = Color(red: 0, green: 0.337, blue: 0.267)
+    // Palette A — modern fintech: navy + single deep-teal accent, slate tints, muted coral for warnings.
+    static let accent = color(0x0D9488, 0x2DD4BF)
+    static let primaryFill = color(0x0F766E, 0x0F766E)   // white text ≥4.5:1
     static let hero = primaryFill
     static let income = accent
     static let expense = Color.primary
-    static let apricot = color(0x934A29, 0xFFB598)
-    static let lavender = color(0x4E4185, 0xCBBEFF)
-    static let mintSurface = color(0xE1F5EE, 0x00382C)
-    static let apricotSurface = color(0xFFEDE6, 0x581D01)
-    static let lavenderSurface = color(0xF2EFFF, 0x322568)
-    static let canvas = color(0xFEFCF8, 0x0E1511)
-    static let surface = color(0xFFFFFF, 0x1A211D)
-    static let inset = color(0xF2F0ED, 0x252B28)
-    static let outline = color(0xBEC9C3, 0x3F4945)
-    static let navy = color(0x1B2A4A, 0xC9D6F2)
-    static let navySurface = color(0x1B2A4A, 0x16213A)
-    /// Opaque brand gradient for hero cards; white text keeps ≥4.5:1 contrast in both modes.
-    static let heroGradient = LinearGradient(colors: [deepNavy, indigo],
+    static let apricot = color(0xE05A47, 0xF87171)        // warning / over-budget
+    static let lavender = color(0x475569, 0x94A3B8)       // slate (secondary tint)
+    static let mintSurface = color(0xECFDF5, 0x123532)
+    static let apricotSurface = color(0xFDEDEA, 0x2B1B1E)
+    static let lavenderSurface = color(0xF1F5F9, 0x1E2532)
+    static let canvas = color(0xF6F7F9, 0x0F141C)
+    static let surface = color(0xFFFFFF, 0x171E29)
+    static let inset = color(0xF1F3F6, 0x1E2532)
+    static let outline = color(0xD5DAE1, 0x2A3444)
+    static let navy = color(0x182230, 0xCBD5E1)
+    static let navySurface = color(0x182230, 0x1E293B)
+    /// Opaque navy hero gradient; white text keeps ≥4.5:1 contrast in both modes.
+    static let heroGradient = LinearGradient(colors: [color(0x182230, 0x1E293B), color(0x233146, 0x26344A)],
                                              startPoint: .topLeading, endPoint: .bottomTrailing)
-    // Signature fills (used as fills/badges, not body text on white).
-    static let deepNavy = Color(red: 0x14/255, green: 0x21/255, blue: 0x3D/255)
-    static let indigo = Color(red: 0x2B/255, green: 0x2A/255, blue: 0x6E/255)
-    static let mint = Color(red: 0x2E/255, green: 0xC4/255, blue: 0xB6/255)
-    static let apricotFill = Color(red: 0xFF/255, green: 0x9F/255, blue: 0x68/255)
-    static let lavenderFill = Color(red: 0x9B/255, green: 0x8A/255, blue: 0xFB/255)
-    static let sky = Color(red: 0x5A/255, green: 0xA9/255, blue: 0xE6/255)
-    static let cardShadow = color(0x14213D, 0x000000).opacity(0.08)
+    // Fills (badges/bars/icon squares) — tone-on-tone teal & slate; navy text/icons sit on them.
+    static let deepNavy = Color(red: 0x18/255, green: 0x22/255, blue: 0x30/255)
+    static let indigo = Color(red: 0x23/255, green: 0x31/255, blue: 0x46/255)
+    static let mint = color(0x5EEAD4, 0x2DD4BF)            // light teal fill
+    static let apricotFill = color(0xF4A79C, 0xF87171)     // muted coral (recording/warning)
+    static let lavenderFill = color(0xB4C0D0, 0x94A3B8)    // slate blue
+    static let sky = color(0x99D5CF, 0x5EA8A1)             // muted teal
+    static let softGray = color(0xD5DAE1, 0x64748B)
+    static let cardShadow = color(0x182230, 0x000000).opacity(0.07)
     static let radius: CGFloat = 24
     static func categoryFill(_ category: String) -> Color {
         switch ExpenseCategory(stored: category) {
-        case .food, .cafe, .groceries, .shopping, .beauty, .giftEvent: apricotFill
+        case .food, .cafe, .groceries, .shopping, .beauty, .giftEvent: mint
         case .culture, .exercise, .medical, .education, .travel, .dues: lavenderFill
         case .transport, .vehicle, .housing, .telecom, .insurance, .subscription: sky
-        default: mint
+        default: softGray
         }
     }
     static func categoryColor(_ category: String) -> Color {
         switch ExpenseCategory(stored: category) {
-        case .food, .cafe, .groceries, .shopping, .beauty, .giftEvent: apricot
-        case .culture, .exercise, .medical, .education, .travel, .dues: lavender
-        default: accent
+        case .food, .cafe, .groceries, .shopping, .beauty, .giftEvent,
+             .transport, .vehicle, .housing, .telecom, .insurance, .subscription: accent
+        default: lavender
         }
     }
 }
@@ -84,10 +86,6 @@ struct OwlHeroCard<Content: View>: View {
             .background {
                 ZStack {
                     AppStyle.heroGradient
-                    Circle().fill(AppStyle.mint.opacity(0.35)).frame(width: 160).blur(radius: 50)
-                        .offset(x: -90, y: -60)
-                    Circle().fill(AppStyle.apricotFill.opacity(0.25)).frame(width: 140).blur(radius: 50)
-                        .offset(x: 120, y: 50)
                     if showsMark {
                         OwlMark(size: 64).opacity(0.16)
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
@@ -104,7 +102,7 @@ struct OwlHeroCard<Content: View>: View {
 /// Multi-colour capsule bar of category shares (mint · apricot · lavender · sky, cycling).
 struct CategoryStackBar: View {
     let shares: [(name: String, ratio: Double)]
-    private let palette = [AppStyle.mint, AppStyle.apricotFill, AppStyle.lavenderFill, AppStyle.sky]
+    private let palette = [AppStyle.accent, AppStyle.lavender, AppStyle.sky, AppStyle.softGray]
     var body: some View {
         GeometryReader { geo in
             HStack(spacing: 2) {
@@ -123,7 +121,7 @@ struct CategoryStackBar: View {
         .accessibilityValue(shares.map { "\($0.name) \(Int(($0.ratio * 100).rounded()))%" }.joined(separator: ", "))
     }
     static func color(at index: Int) -> Color {
-        [AppStyle.mint, AppStyle.apricotFill, AppStyle.lavenderFill, AppStyle.sky][index % 4]
+        [AppStyle.accent, AppStyle.lavender, AppStyle.sky, AppStyle.softGray][index % 4]
     }
 }
 
@@ -311,7 +309,7 @@ struct OwlGradientButtonStyle: ButtonStyle {
             configuration.label.font(.subheadline.weight(.bold))
                 .padding(.horizontal, 18).frame(maxWidth: .infinity, minHeight: 48)
                 .foregroundStyle(.white)
-                .background(LinearGradient(colors: [AppStyle.deepNavy, Color(red: 0.03, green: 0.37, blue: 0.34)],
+                .background(LinearGradient(colors: [AppStyle.deepNavy, AppStyle.indigo],
                                            startPoint: .leading, endPoint: .trailing), in: Capsule())
                 .overlay(Capsule().stroke(.white.opacity(0.14), lineWidth: 1))
                 .shadow(color: AppStyle.deepNavy.opacity(isEnabled ? 0.25 : 0), radius: 8, y: 4)

@@ -368,7 +368,7 @@ struct CalendarView: View {
         Divider().overlay(Color.white.opacity(0.4))
         VStack(alignment: .leading, spacing: 4) {
             Text("이번 달 수입").font(.caption).opacity(0.85)
-            Text(won(income)).font(.owlAmount(.title3)).monospacedDigit().foregroundStyle(Color(red: 0.6, green: 0.9, blue: 0.8))
+            Text(won(income)).font(.owlAmount(.title3)).monospacedDigit().foregroundStyle(Color(red: 0x5E/255, green: 0xEA/255, blue: 0xD4/255))
                 .lineLimit(1).minimumScaleFactor(0.6)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
