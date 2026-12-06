@@ -33,4 +33,12 @@ check(noPrev.previousTotal == 0 && noPrev.changeRatio == nil && noPrev.change ==
 let drop = SpendingSummary(entries: [e(5000, "식비", d(12, 1)), e(10000, "식비", d(11, 1))], month: month, calendar: cal)
 check(drop.changeRatio == -0.5 && drop.fallbackComment.contains("50% 줄었어요"), "decrease ratio")
 check(s.promptFacts.contains("20000원 (4건)") && !s.promptFacts.contains("회식"), "prompt facts carry numbers, not memos")
+let tie = SpendingSummary(entries: [e(5000, "식비", d(12, 3), memo: "다"), e(5000, "식비", d(12, 3), memo: "가"),
+                                   e(5000, "교통", d(12, 3), memo: "가"), e(5000, "식비", d(12, 3), memo: "나")], month: month, calendar: cal)
+let tieRev = SpendingSummary(entries: [e(5000, "식비", d(12, 3), memo: "나"), e(5000, "교통", d(12, 3), memo: "가"),
+                                      e(5000, "식비", d(12, 3), memo: "가"), e(5000, "식비", d(12, 3), memo: "다")], month: month, calendar: cal)
+check(tie.topItems.map(\.memo) == ["가", "가", "나"] && tie.topItems[0].category == "교통" && tie.topItems == tieRev.topItems, "equal amount/date top 3 is input-order independent")
+check(noPrev.previousMonthCount == 0 && noPrev.promptFacts.contains("지난달 지출 기록 없음") && !noPrev.promptFacts.contains("지난달 총 지출")
+      && noPrev.fallbackComment.contains("지난달 지출 기록이 없어"), "no records last month is not reported as 0원 spent")
+check(s.previousMonthCount == 1 && s.promptFacts.contains("지난달 총 지출: 20000원 (1건)"), "previous month count carried")
 print("Passed \(checks) spending summary checks")

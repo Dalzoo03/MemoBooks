@@ -100,7 +100,7 @@ struct SpendingInsightView: View {
     }
 
     private func changeText(_ s: SpendingSummary) -> String {
-        guard let r = s.changeRatio else { return "지난달 기록 없음" }
+        guard let r = s.changeRatio else { return s.previousMonthCount == 0 ? "지난달 지출 기록 없음" : "지난달 지출 0원" }
         let pct = Int((abs(r) * 100).rounded())
         return s.change >= 0 ? "지난달보다 \(currencyText(s.change)) (\(pct)%) 증가" : "지난달보다 \(currencyText(-s.change)) (\(pct)%) 감소"
     }

@@ -25,11 +25,12 @@ struct SpendingSummary: Equatable, Sendable {
     let count: Int
     let categories: [CategoryShare]   // total descending, then name
     let previousTotal: Int
+    let previousMonthCount: Int       // 0 = no records last month (not "spent 0원")
     let topItems: [Item]              // up to 3, amount descending
 
     var change: Int { total - previousTotal }
     /// nil when last month had no spending (no meaningful percentage).
-    var changeRatio: Double? { previousTotal == 0 ? nil : Double(change) / Double(previousTotal) }
+    var changeRatio: Double? { previousMonthCount == 0 || previousTotal == 0 ? nil : Double(change) / Double(previousTotal) }
     var isEmpty: Bool { count == 0 }
 
     init(entries: [Entry], month: Date, calendar: Calendar = .current) {
@@ -40,18 +41,26 @@ struct SpendingSummary: Equatable, Sendable {
         let current = expenses.filter { $0.date >= start && $0.date < nextStart }
         total = current.reduce(0) { $0 + $1.amount }
         count = current.count
-        previousTotal = expenses.filter { $0.date >= previousStart && $0.date < start }.reduce(0) { $0 + $1.amount }
+        let previous = expenses.filter { $0.date >= previousStart && $0.date < start }
+        previousTotal = previous.reduce(0) { $0 + $1.amount }
+        previousMonthCount = previous.count
         let sums = Dictionary(grouping: current, by: \.category).mapValues { $0.reduce(0) { $0 + $1.amount } }
         let total = total
         categories = sums.map { CategoryShare(category: $0.key, total: $0.value, ratio: total == 0 ? 0 : Double($0.value) / Double(total)) }
             .sorted { $0.total != $1.total ? $0.total > $1.total : $0.category < $1.category }
-        topItems = current.sorted { $0.amount != $1.amount ? $0.amount > $1.amount : $0.date > $1.date }
+        topItems = current.sorted { a, b in
+            // amount desc, date desc, then memo/category asc so ties never reorder.
+            if a.amount != b.amount { return a.amount > b.amount }
+            if a.date != b.date { return a.date > b.date }
+            return a.memo != b.memo ? a.memo < b.memo : a.category < b.category
+        }
             .prefix(3).map { Item(memo: $0.memo, category: $0.category, amount: $0.amount) }
     }
 
     /// Compact numeric facts for the model prompt (well under the context limit).
     var promptFacts: String {
-        var lines = ["이번 달 총 지출: \(total)원 (\(count)건)", "지난달 총 지출: \(previousTotal)원"]
+        var lines = ["이번 달 총 지출: \(total)원 (\(count)건)",
+                     previousMonthCount == 0 ? "지난달 지출 기록 없음 (전월 비교하지 말 것)" : "지난달 총 지출: \(previousTotal)원 (\(previousMonthCount)건)"]
         if let r = changeRatio { lines.append("전월 대비: \(change >= 0 ? "+" : "")\(change)원 (\(Int((r * 100).rounded()))%)") }
         lines.append("카테고리: " + categories.prefix(5).map { "\($0.category) \($0.total)원(\(Int(($0.ratio * 100).rounded()))%)" }.joined(separator: ", "))
         lines.append("큰 지출: " + topItems.map { "\($0.category) \($0.amount)원" }.joined(separator: ", "))
