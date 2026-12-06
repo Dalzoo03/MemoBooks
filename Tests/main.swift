@@ -78,6 +78,14 @@ check(retriever.search("뽀로로파크 15000", k: 1, userExamples: [unseen]).fi
 check(CategoryRetriever.userExample(memo: "월급", category: ExpenseCategory.salary.rawValue) == nil
       && CategoryRetriever.userExample(memo: " ", category: "식비") == nil
       && CategoryRetriever.userExample(memo: "커피", category: "카페")?.c == "cafe_snack", "income/empty skipped, legacy names map")
+check(retriever.search(personalQuery, k: 0).isEmpty && retriever.search(personalQuery, k: -1, userExamples: [correction]).isEmpty, "k <= 0 returns nothing")
+let many = (1...5).map { CategoryRetriever.Example(t: "뽀로로파크 \($0)호점", d: "classified", c: "education") }
+check(retriever.search("뽀로로파크", k: 8, userExamples: many).filter { $0.c == "education" }.count == 5, "all 5 user cases reach search")
+let same = CategoryRetriever.Example(t: "스벅 아아", d: "classified", c: "cafe_snack")
+check(retriever.search(personalQuery, k: 1, userExamples: [same, correction]).first == same, "equal-score user cases keep input order")
+let bundledTop = retriever.search(personalQuery, k: 1)[0]
+let dup = CategoryRetriever.Example(t: bundledTop.t, d: "classified", c: "gift_event")
+check(retriever.search(bundledTop.t, k: 1, userExamples: [dup]).first == dup, "user case beats identical bundled case")
 let corpus = try JSONDecoder().decode([CategoryRetriever.Example].self,
     from: Data(contentsOf: URL(fileURLWithPath: "MemoBooks/Resources/category_examples.json")))
 check(corpus.allSatisfy { $0.d != "classified" || ExpenseCategory(serverID: $0.c ?? "") != nil }, "every classified example maps to an app category")

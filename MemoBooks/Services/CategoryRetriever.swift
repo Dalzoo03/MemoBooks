@@ -40,6 +40,7 @@ struct CategoryRetriever: Sendable {
     /// Searches the bundled corpus plus `userExamples` (the user's own ledger, vectorized per call
     /// with the bundled IDF so the 835-row index is never rebuilt). User cases win ties.
     func search(_ query: String, k: Int, userExamples: [Example] = []) -> [Example] {
+        guard k > 0 else { return [] }
         let q = Self.normalized(Self.termFrequency(query), idf: idf, unknown: userExamples.isEmpty ? nil : maxIDF)
         guard !q.isEmpty else { return [] }
         func score(_ d: [String: Double]) -> Double { q.reduce(0) { $0 + $1.value * (d[$1.key] ?? 0) } }

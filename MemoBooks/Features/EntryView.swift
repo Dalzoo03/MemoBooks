@@ -10,8 +10,9 @@ struct EntryView: View {
         self.embedded = embedded
         self.entryDate = entryDate
         self.onPreview = onPreview
-        var descriptor = FetchDescriptor<Expense>(sortBy: [SortDescriptor(\Expense.date, order: .reverse)])
-        descriptor.fetchLimit = 3
+        var descriptor = FetchDescriptor<Expense>(sortBy: [SortDescriptor(\Expense.date, order: .reverse),
+                                                                  SortDescriptor(\Expense.createdAt, order: .reverse)])
+        descriptor.fetchLimit = 200  // UI shows prefix(3); personal RAG uses all 200
         _recentRecords = Query(descriptor)
     }
 
