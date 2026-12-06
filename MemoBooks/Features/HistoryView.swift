@@ -57,6 +57,7 @@ struct HistoryView: View {
             }
             .scrollContentBackground(.hidden).background(AppStyle.canvas)
             .contentMargins(.top, 8, for: .scrollContent)
+            .contentMargins(.bottom, 24, for: .scrollContent)  // last row clears the floating tab bar at large type
             .listSectionSpacing(16)
             .font(.subheadline)
             .listRowBackground(AppStyle.surface)
