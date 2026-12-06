@@ -137,6 +137,10 @@ struct GlassPillStyle: ButtonStyle {
     var foreground: Color = AppStyle.accent
     var tint: Color = AppStyle.accent
     var fallback: Color = AppStyle.mintSurface
+    var tintOpacity: Double = 0.35
+    /// Primary action: white text on a near-opaque navy glass (navySurface stays dark in both modes).
+    static let primary = GlassPillStyle(foreground: .white, tint: AppStyle.navySurface,
+                                        fallback: AppStyle.navySurface, tintOpacity: 0.85)
     func makeBody(configuration: Configuration) -> some View { GlassPill(configuration: configuration, style: self) }
 
     private struct GlassPill: View {
@@ -144,16 +148,17 @@ struct GlassPillStyle: ButtonStyle {
         let style: GlassPillStyle
         @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
         @Environment(\.isEnabled) private var isEnabled
+        @Environment(\.colorSchemeContrast) private var contrast
         var body: some View {
             let label = configuration.label.font(.subheadline.weight(.semibold))
                 .padding(.horizontal, 14)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .foregroundStyle(style.foreground)
                 .opacity(configuration.isPressed ? 0.7 : isEnabled ? 1 : 0.5)
-            if reduceTransparency {
+            if reduceTransparency || contrast == .increased {
                 label.background(style.fallback, in: Capsule())
             } else {
-                label.glassEffect(.regular.tint(style.tint.opacity(0.35)).interactive(), in: .capsule)
+                label.glassEffect(.regular.tint(style.tint.opacity(style.tintOpacity)).interactive(), in: .capsule)
             }
         }
     }
@@ -222,8 +227,9 @@ struct GlassSurface: ViewModifier {
     var fallback: Color
     var cornerRadius: CGFloat = 18
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
     func body(content: Content) -> some View {
-        if reduceTransparency {
+        if reduceTransparency || contrast == .increased {
             content.background(fallback, in: RoundedRectangle(cornerRadius: cornerRadius))
         } else {
             content.glassEffect(.regular.tint(tint.opacity(0.2)).interactive(), in: .rect(cornerRadius: cornerRadius))

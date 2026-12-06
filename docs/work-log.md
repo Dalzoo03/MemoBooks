@@ -215,3 +215,19 @@
   - **로직 테스트**: **PASS 8/8 runner** (`Tools/check.sh`, 명시 집계 **155/155 checks** = validation 100 + SpendingSummary 14 + BudgetRecurring 19 + SwiftData 22)
   - **포트폴리오 문서**: `docs/PORTFOLIO_CASE_STUDY.md` 작성 완료
   - **미검증**: 실제 iPhone/Watch 실기기 검증, 실제 Excel 파일 열기 및 Task 5/6 신규 화면 Simulator 캡처
+
+---
+
+## 2026-12-06 — 커스텀 UI + iOS 26 Liquid Glass 리프레시 (`feat/custom-ui-refresh` @ `c27a615`)
+- **담당자**: Codex (`ctx_ff4064aa0125`, `ctx_d59147bda404`, `swiftui-pro` + `swiftui-liquid-glass` + `swiftlint`) ↔ Claude (`ctx_35f9e55bc5ba`, `claude-opus-5-5`, `--effort low`)
+- **변경 내용 (`c27a615`, 6개 파일, 미푸시)**:
+  - 버그·성능 수정: `SpendingInsightView` `Task.isCancelled` 가드 추가, `HistoryView` `filtered` 1회 계산 정리
+  - `AppDesign.swift`: `navy`/`navySurface`/`heroGradient`, `OwlHeroCard`, `BrandSectionHeader`, `LedgerCard` surface/tint 확장
+  - `EntryView.swift`: 브랜드 히어로 헤더 + 음성/AI 액션 버튼 `GlassEffectContainer` & `.glassEffect(.regular.tint(...).interactive(), in: .capsule)` (Reduce Transparency 불투명 폴백)
+  - `HistoryView.swift`/`CalendarView`: 커스텀 `CategoryFilterPill`(아이콘+체크마크+`.isSelected`), `LedgerCard` 필터 박스, `OwlHeroCard` 월 합계 통일
+  - `SpendingInsightView.swift`/`BudgetRecurringView.swift`/`SettingsView.swift`: `OwlHeroCard` + 컬러 `ProgressView` 막대 + `lavenderSurface` AI 카드 + `scrollContentBackground(.hidden)`/`canvas` 커스텀 서피스
+- **검증 수치**:
+  - **코드 리뷰**: `c27a615` 통과 (원본 보고서 `/tmp/owl-c27-qa.md`)
+  - **빌드**: iOS `MemoBooks` + Watch `MemoBooksWatch` 모두 **PASS**
+  - **로직 테스트**: `Tools/check.sh` 전체 **PASS** (22 SwiftData checks 포함)
+  - **Simulator UI QA**: 홈 화면 라이트·다크/AX-XL 캡처 완료; 첫 UI 탭 시 Device Hub 입력 점유 충돌로 안전 중단(`light`/`large` 복원). 나머지 화면 탭 QA 및 실기기 검증은 미완료.

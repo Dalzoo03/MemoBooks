@@ -197,7 +197,7 @@ struct EntryView: View {
         }.buttonStyle(GlassPillStyle()).disabled(isLoading)
         Button(action: analyze) {
             if isLoading { ProgressView() } else { Label("AI 정리", systemImage: "sparkles") }
-        }.buttonStyle(GlassPillStyle(foreground: .white, tint: AppStyle.primaryFill, fallback: AppStyle.primaryFill))
+        }.buttonStyle(GlassPillStyle.primary)
             .disabled(busy || !aiReady || input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || input.count > 500)
         Button { openManual() } label: { Text("직접 입력") }
             .buttonStyle(OwlPillStyle(foreground: AppStyle.apricot, background: AppStyle.apricotSurface)).disabled(busy)
@@ -254,7 +254,7 @@ struct EntryView: View {
                     } else {
                         Button(action: analyze) {
                             Label("AI로 정리하기", systemImage: "sparkles").font(.headline).padding(.vertical, 4)
-                        }.buttonStyle(GlassPillStyle(foreground: .white, tint: AppStyle.primaryFill, fallback: AppStyle.primaryFill))
+                        }.buttonStyle(GlassPillStyle.primary)
                             .disabled(busy || !aiReady || input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || input.count > 500)
                         Button("직접 입력할게요") { openManual() }
                             .font(.subheadline).frame(maxWidth: .infinity).disabled(busy)
@@ -286,7 +286,7 @@ struct EntryView: View {
                     }
                     Spacer(minLength: 0)
                 }.padding(14)
-                    .modifier(GlassSurface(tint: AppStyle.accent, fallback: AppStyle.accent.opacity(0.06)))
+                    .modifier(GlassSurface(tint: AppStyle.accent, fallback: AppStyle.mintSurface))
             }.buttonStyle(.plain).disabled(isLoading)
             if let message = voice.message { Text(message).font(.caption).foregroundStyle(.secondary) }
             if input.isEmpty && !busy {
