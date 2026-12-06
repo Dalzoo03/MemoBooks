@@ -88,7 +88,7 @@ struct SpendingInsightView: View {
             .background(AppStyle.canvas)
             .navigationTitle("AI 소비분석").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("닫기") { dismiss() } } }
-            .task(id: s.total) {  // re-run when records change while the sheet is open
+            .task(id: s) {  // re-run when records change while the sheet is open
                 loading = true
                 insight = await SpendingInsightService.generate(for: s)
                 loading = false

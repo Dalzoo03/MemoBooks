@@ -146,7 +146,7 @@ xcodebuild -project MemoBooks.xcodeproj -scheme MemoBooks \
 
 GitHub Actions는 로컬 검사와 시뮬레이터 빌드를 수행합니다. AI 추론은 모델이 준비된 환경에서 별도로 실행합니다.
 2026-11-26 Mac의 실제 온디바이스 모델 평가에서는 금액 단위 생략·한글 단위·다중 금액·예시 문장 등 25개 사례를 통과했습니다. [평가 결과](docs/ai-evaluation-2026-11-26.json). iPhone·Watch의 정확도와 지연 시간은 실기기에서 별도로 확인해야 합니다.
-2026-12 카테고리 분류 독립 평가 239건(학습 데이터와 겹치지 않음)에서 온디바이스 RAG 적용 후 정확도 **40.6% → 72.0%**, 실제 지출을 거부하던 비율 **47.5% → 8.0%**로 개선했습니다. [실험 기록](experiments/category-classification/EXPERIMENT_LOG.md)
+2026-12 카테고리 분류 독립 평가 239건(학습 데이터와 겹치지 않음)에서 금액 규칙·프롬프트 개선·온디바이스 RAG를 함께 적용한 결과 정확도 **40.6% → 72.0%**, 실제 지출을 거부하던 비율 **47.5% → 8.0%**로 개선했습니다. [실험 기록](experiments/category-classification/EXPERIMENT_LOG.md)
 평가 도구의 종료 코드는 전체 통과 `0`, 불일치 `1`, 모델 미준비 `2`이며 결과 JSON에 실제 출력과 처리 시간을 남깁니다.
 
 ## 현재 범위와 다음 확인
