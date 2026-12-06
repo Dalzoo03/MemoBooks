@@ -18,7 +18,7 @@ struct ExpenseDraft {
     @Guide(description: "지출 날짜를 yyyy-MM-dd 형식으로 반환. 상대 날짜는 제공된 오늘 날짜 기준으로 변환. 날짜 언급이 없으면 오늘")
     var dateText: String
 
-    @Guide(description: "거래 유형에 맞는 카테고리. 삼겹살·식사=식비, 커피=카페, 월세=주거, 옷=쇼핑, 병원=의료, 영화=문화",
+    @Guide(description: "거래 유형에 맞는 카테고리. 삼겹살·식사=식비, 커피=카페·간식, 월세=주거·공과금, 옷=쇼핑, 병원=의료·건강, 영화=문화·취미",
            .anyOf(ExpenseCategory.allCases.map(\.rawValue)))
     var category: String
 

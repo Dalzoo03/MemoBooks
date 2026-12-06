@@ -32,6 +32,9 @@ xcrun swiftc -module-cache-path "$work_dir/modules" \
   MemoBooks/Models/LedgerTypes.swift MemoBooks/Services/DraftValidation.swift \
   Shared/WatchLedgerMessages.swift Tests/WatchLedger/main.swift -o "$work_dir/watch-ledger"
 "$work_dir/watch-ledger"
+xcrun swiftc -module-cache-path "$work_dir/modules" \
+  MemoBooks/Services/SpendingSummary.swift Tests/SpendingSummary/main.swift -o "$work_dir/spending"
+"$work_dir/spending"
 if ! xcodebuild -quiet -project Tests/StoreChecks/StoreChecks.xcodeproj -scheme StoreChecks \
   -configuration Debug -derivedDataPath "$work_dir/store-build" CODE_SIGNING_ALLOWED=NO build \
   > "$work_dir/build.log" 2>&1; then cat "$work_dir/build.log"; exit 1; fi

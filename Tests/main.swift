@@ -64,6 +64,28 @@ check(retriever.search("", k: 8).isEmpty && retriever.promptSection(for: "1234")
 let section = retriever.promptSection(for: "월급 입금 이체 환불 편의점 결제", k: 40)
 check(section.hasPrefix("비슷한 입력의 정답 사례:") && section.split(separator: "\n").count == 41, "prompt section lists k examples")
 check(section.contains("→ 지출, 카테고리 ") && section.contains("needsReview=true") && section.contains("지출 아님"), "all decision kinds are formatted")
+check(retriever.search("스벅 아아 4500", k: 8).contains { $0.c == "cafe_snack" }, "slang cafe query retrieves cafe_snack")
+check(retriever.search("   ", k: 8).isEmpty, "whitespace-only query adds no examples")
+// Personal RAG: the user's own correction outranks the bundled neighbours for the same input.
+let personalQuery = "스벅 아아 4500"
+check(retriever.search(personalQuery, k: 1).first?.c != "gift_event", "bundled top hit is not the user's category")
+let correction = CategoryRetriever.userExample(memo: "스벅 아아", category: ExpenseCategory.giftEvent.rawValue)!
+check(retriever.search(personalQuery, k: 1, userExamples: [correction]).first == correction, "user correction ranks first")
+check(retriever.promptSection(for: personalQuery, userExamples: [correction]).contains("스벅 아아 → 지출, 카테고리 선물·경조사"), "user case reaches the prompt")
+check(retriever.search("월세 이체", k: 8, userExamples: [correction]).allSatisfy { $0 != correction }, "unrelated user case is not injected")
+let unseen = CategoryRetriever.userExample(memo: "뽀로로파크", category: "교육")!
+check(retriever.search("뽀로로파크 15000", k: 1, userExamples: [unseen]).first == unseen, "user-only words still match")
+check(CategoryRetriever.userExample(memo: "월급", category: ExpenseCategory.salary.rawValue) == nil
+      && CategoryRetriever.userExample(memo: " ", category: "식비") == nil
+      && CategoryRetriever.userExample(memo: "커피", category: "카페")?.c == "cafe_snack", "income/empty skipped, legacy names map")
+check(retriever.search(personalQuery, k: 0).isEmpty && retriever.search(personalQuery, k: -1, userExamples: [correction]).isEmpty, "k <= 0 returns nothing")
+let many = (1...5).map { CategoryRetriever.Example(t: "뽀로로파크 \($0)호점", d: "classified", c: "education") }
+check(retriever.search("뽀로로파크", k: 8, userExamples: many).filter { $0.c == "education" }.count == 5, "all 5 user cases reach search")
+let same = CategoryRetriever.Example(t: "스벅 아아", d: "classified", c: "cafe_snack")
+check(retriever.search(personalQuery, k: 1, userExamples: [same, correction]).first == same, "equal-score user cases keep input order")
+let bundledTop = retriever.search(personalQuery, k: 1)[0]
+let dup = CategoryRetriever.Example(t: bundledTop.t, d: "classified", c: "gift_event")
+check(retriever.search(bundledTop.t, k: 1, userExamples: [dup]).first == dup, "user case beats identical bundled case")
 let corpus = try JSONDecoder().decode([CategoryRetriever.Example].self,
     from: Data(contentsOf: URL(fileURLWithPath: "MemoBooks/Resources/category_examples.json")))
 check(corpus.allSatisfy { $0.d != "classified" || ExpenseCategory(serverID: $0.c ?? "") != nil }, "every classified example maps to an app category")

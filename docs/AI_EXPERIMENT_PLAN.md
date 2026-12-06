@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- 백엔드는 `/Users/dalzoo/Desktop/IOS/MemoBooks-AI-Lab/`에 분리한다. 저장소 생성·원격 공개는 실행 시 별도 범위를 정한다.
+- 백엔드는 `<ai-lab>/`에 분리한다. 저장소 생성·원격 공개는 실행 시 별도 범위를 정한다.
 - 초기에는 가상 데이터만 사용하고 실제 iPhone 거래를 업로드하지 않는다.
 - 모델 호출 없이도 통계 API가 작동해야 한다. 금액은 정수 KRW, 합산은 Java long, 비율 계산은 BigDecimal로 처리한다.
 - 시간대 Asia/Seoul. 기간은 시작 포함·종료 제외. 월간 비교는 완료된 두 달, 진행 중 월은 양쪽의 동일한 경과 일수로 비교한다.

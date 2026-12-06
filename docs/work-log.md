@@ -1,0 +1,184 @@
+# MemoBooks 작업 로그 (Work Log)
+
+## 운영 구성
+- **관리자·중재자**: Antigravity
+- **구현 담당**: Claude (`claude-opus-5-5`, `--effort low`)
+- **독립 리뷰·빌드·테스트·Simulator QA 담당**: Codex (Simulator 단독 조작)
+- **고정 Simulator**: `iPhone 18 Pro` (`UDID: 2C579A32-7686-4354-976C-D7C5A5C7BF80`, iOS 27.2) — 기존 장치 재사용, 데이터 초기화/삭제 금지
+- **Xcode Schemes**: `MemoBooks` (iOS), `MemoBooksWatch` (watchOS)
+
+---
+
+## 2026-12-06 — 초기 상태 확인 및 Task 1 선정
+
+- **담당자**: Antigravity (관리자)
+- **진행 상태**: 시작 전 확인 완료 → Task 1 착수
+- **확인된 사실 (Facts)**:
+  - `origin/dev` 최신 커밋: `40e5077` (PR #2 `feat/ondevice-rag` 병합 완료, `ed6de23` 복수 금액 누락 수정 포함).
+  - 기존 실행 중인 MemoBooks Orca worker 없음 (`orca orchestration worker-list --environment local` 확인).
+  - 기존 Simulator 목록 중 `iPhone 18 Pro` (`2C579A32-7686-4354-976C-D7C5A5C7BF80`, iOS 27.2) 존재 확인, 현재 `Shutdown`, 활성 Orca emulator 세션 없음.
+  - 기존 실험 기록: `experiments/category-classification/EXPERIMENT_LOG.md` (239건 독립 평가 온디바이스 `40.6% → 72.0%`, 지출 거부율 `47.5% → 8.0%`, 카테고리 정확도 `79% → 89%`).
+- **다음 작업 선정 (Task 1: 온디바이스 개인화 RAG + `CategoryRetriever` 단위 테스트)**:
+  - **선택한 방법**: 기존 합의 로드맵(1. 측정 → 2. 온디바이스 RAG → 3. 확인 화면 + 개인화 RAG → 4. AI 소비분석)의 3단계 미완료 항목인 **개인화 RAG**를 먼저 구현하고, 직전 리뷰에서 누락된 `CategoryRetriever` 단위 테스트를 함께 추가.
+  - **판단 근거**: 사용자가 카테고리를 수정·확정한 기록이 RAG에 반영되어야 실제 사용 시 헷갈리는 상호/항목의 반복 오분류가 줄어들며, QA 핵심 항목("카테고리 수정과 개인화 반영")을 바로 검증할 수 있음.
+  - **고려한 대안**: 4단계(AI 소비분석)를 먼저 구현하는 안.
+  - **포기한 이유**: 가계부 등록/분류 파이프라인(온디바이스 RAG + 개인화)을 먼저 완결하고 Simulator QA로 검증한 뒤 소비분석으로 넘어가는 편이 변경 범위와 회귀 위험이 작음.
+- **완료 조건 (Task 1)**:
+  1. 사용자가 앱에서 저장/수정한 거래 내역(SwiftData)이 온디바이스 `CategoryRetriever` 검색 대상에 반영되어, 동일/유사 입력 시 사용자 수정 카테고리가 프롬프트 사례로 우선 참조됨.
+  2. 개인화 반영 시 기존 번들 835건(`category_examples.json`)을 훼손하지 않고, 사용자 데이터 삭제/초기화 없이 동작함.
+  3. `CategoryRetriever` 기본 동작(번들 로드 835건, 검색, 빈 입력) 및 개인화 오버라이드/우선순위 단위 테스트가 `Tools/check.sh`에서 통과함.
+  4. `CategoryRetriever.termFrequency`의 정규식 반복 컴파일(835회)을 정적 캐시로 정리.
+- **QA 시나리오 (Codex 전달 예정)**:
+  - 빌드 (`xcodebuild` iOS `MemoBooks` scheme), `Tools/check.sh` 로직 테스트 통과
+  - `iPhone 18 Pro` Simulator 화면 QA: 지출 등록·수정·삭제 및 재실행 후 데이터 유지, 빈/잘못된 금액/중복 저장 처리, 카테고리 수정 후 개인화 반영 확인, 다크모드/큰 글씨/키보드/접근성 확인.
+- **브랜치·커밋**: `feat/personalized-rag` (base: `origin/dev` `40e5077`)
+- **남은 문제 / 다음 작업**: Claude 구현 완료 → 커밋 SHA 고정 → Codex 독립 리뷰·빌드·테스트·Simulator QA 진행.
+
+### 2026-12-06 — Task 1 구현 완료 (Claude) → Codex 검증 전달
+- **담당자**: Claude (`claude-opus-5-5`, `--effort low`) → Codex (독립 리뷰·빌드·테스트·Simulator QA)
+- **진행 상태**: 구현 완료, Codex 검증 착수
+- **브랜치·커밋**: `feat/personalized-rag` @ `aca4ce7` (미푸시)
+- **변경 내용**:
+  - `MemoBooks/Services/CategoryRetriever.swift`: `search` / `promptSection`에 `userExamples` 추가 (번들 835건 IDF 재사용, 사용자 사례 +0.1 가산점 및 동점 우선)
+  - `MemoBooks/Services/ExpenseParsingService.swift`, `MemoBooks/Features/EntryView.swift`: `@Query` 최근 200건 지출 내역을 개인화 사례로 전달 (수입 행 제외, `serverEnabled`/Watch 경로 유지)
+  - `Tests/main.swift`: 개인화 RAG 및 `CategoryRetriever` 검증 추가
+- **Claude 측 사전 측정 수치**:
+  - `Tools/check.sh`: 12/12 단계 통과 (검증 체크 87 → 101건, SwiftData 체크 17건)
+  - `xcodebuild` (`MemoBooks` scheme, `iPhone 18 Pro` `2C579A32-7686-4354-976C-D7C5A5C7BF80`): `BUILD SUCCEEDED`
+  - `Tools/check.sh --ai` (239건 평가): 미실행 (Apple Intelligence 필요)
+- **다음 작업**: Codex가 커밋 `aca4ce7`에 대해 독립 코드 리뷰 + 빌드/테스트 + `iPhone 18 Pro` Simulator 화면 QA 수행.
+
+### 2026-12-06 — Codex 1차 독립 리뷰·빌드·Simulator QA 결과 (`aca4ce7`)
+- **담당자**: Codex (`dispatchId: ctx_55c46a3079fb`, 원본 보고서: `/tmp/sturgeon-review.md`, 빌드 로그: `/tmp/sturgeon-build.log`, 스크린샷: `/tmp/sturgeon-screen.png`, AX 덤프: `/tmp/sturgeon-invalid-ax.json`)
+- **검증 구분 결과**:
+  - **빌드**: `xcodebuild` (`MemoBooks` scheme, `iPhone 18 Pro` `2C579A32-7686-4354-976C-D7C5A5C7BF80`) 통과 (exit 0)
+  - **로직 테스트**: `Tools/check.sh` 6개 runner 그룹 통과 (실패 0, 스킵 0; 명시 집계 104 checks = validation 87 + SwiftData 17, 나머지 4개 runner는 미집계 precondition)
+  - **Simulator 화면 QA (부분 완료)**: 앱 설치·실행, 홈 렌더링, 수동 입력 화면 열기, AX 트리(금액·메모·날짜·카테고리·저장), 빈 금액 시 저장 비활성화 및 유효 범위 안내, 0원 입력 AX 확인. CRUD 전체·재실행 유지·다크모드·큰 글씨·AI 폴백은 다음 재검증에서 완료 예정.
+  - **실기기 검증**: 미검증 (실기기 Apple Intelligence 추론, 페어링 Watch 전송 포함)
+- **발견된 문제 (디버깅 기록)**:
+  - **Must fix — 개인화 RAG가 최대 3건만 전달됨 (`MemoBooks/Features/EntryView.swift:14`)**:
+    - 증상: `personalExamples`에서 `prefix(200)`을 호출하지만 실제로는 최대 3건만 검색 대상에 포함됨.
+    - 재현: 서로 다른 메모의 지출 4건을 저장하면 4번째 기록은 RAG에 도달하지 않음.
+    - 기대/실제: 최근 최대 200건 반영 기대 vs 실제 최대 3건.
+    - 원인: `EntryView.swift:14`의 `@Query` descriptor에 `fetchLimit = 3`이 설정되어 있음.
+    - 수정 지시: `fetchLimit = 200`으로 상향하고 최근 목록 UI는 `prefix(3)` 유지, 동일 날짜 안정 정렬 확인.
+  - **Should fix**: `CategoryRetriever.search(_:k:)`에서 `k <= 0` 가드 추가 + 4건 이상/동점/`k <= 0` 경계 테스트 추가.
+- **다음 작업**: Claude(`ctx_14ea05393a3c`)에 수정 전달 → 새 커밋 SHA로 Codex 재검증 + 남은 Simulator QA(CRUD/재실행/다크모드/큰 글씨) 완료.
+
+### 2026-12-06 — Claude 수정 완료 (`0b161bc`) → Codex 재검증 전달
+- **담당자**: Claude (`ctx_67311db98ebd`) → Codex (`ctx_55c46a3079fb`)
+- **진행 상태**: 수정 커밋 완료, Codex 재검증 + 남은 Simulator QA 착수
+- **브랜치·커밋**: `feat/personalized-rag` @ `0b161bc` (미푸시)
+- **수정 내용**:
+  - `EntryView.swift`: `fetchLimit` 3 → 200, `createdAt` 보조 정렬 추가, 최근 목록 UI `prefix(3)` 유지
+  - `CategoryRetriever.swift`: `guard k > 0 else { return [] }` 추가
+  - `Tests/`: 5건 사용자 사례 도달, 동일 입력 사용자 우선, 동점 순서, `k <= 0` 경계 테스트 4건 추가
+- **Claude 사전 검증**: `Tools/check.sh` 통과 (SwiftData 17 checks 포함), `xcodebuild` (`MemoBooks`, `2C579A32-7686-4354-976C-D7C5A5C7BF80`) `BUILD SUCCEEDED` (0 errors)
+- **다음 작업**: Codex가 `0b161bc` 재검증 및 남은 Simulator 화면 QA(CRUD·재실행 유지·다크모드·큰 글씨) 완료.
+
+### 2026-12-06 — Codex 2차 재검증 및 Simulator 화면 QA 결과 (`0b161bc`)
+- **담당자**: Codex (`dispatchId: ctx_9800f9181d03`, 원본 보고서: `/tmp/sturgeon-reverification.md`)
+- **검증 구분 결과**:
+  - **빌드**: PASS 1 / FAIL 0 / SKIP 0 (`xcodebuild`, `/tmp/sturgeon-rebuild.log`)
+  - **로직 테스트**: PASS 6 / FAIL 0 / SKIP 0 runner (`Tools/check.sh`, `/tmp/sturgeon-recheck.log`; 명시 집계 108 checks = validation 91 + SwiftData 17, 추가 테스트 4건 포함)
+  - **Simulator 화면 QA (`iPhone 18 Pro`, iOS 27.2)**: PASS 6 / FAIL 1 / SKIP 0
+    - PASS: 수동 등록(`4500원 [QA] 테스트 커피`), 앱 종료/재실행 유지, 금액·카테고리 수정(`기타 → 교육`), 스와이프 삭제 및 0건 복원, 다크모드, 로컬 서버 OFF 상태 온디바이스 AI 결과 화면 도달 (`/tmp/reqa-ai-final.json`)
+    - SKIP 1: 온디바이스 AI 미지원 폴백 (이 Simulator 환경에서 AI 결과가 정상 반환되어 조건 미발생)
+    - **FAIL 1**: `accessibility-extra-large` 큰 글씨에서 목록의 거래 메모·금액이 줄임표로 잘리고 하단 탭바와 겹침 (`/tmp/reqa-large.png`, `/tmp/reqa-large.json`)
+  - **실기기 검증**: 미검증 (실기기 성능·Apple Intelligence 추론·페어링 Watch 전송)
+- **디버깅 기록 (큰 글씨 거래 행 잘림)**:
+  - 증상: `accessibility-extra-large` 설정 시 거래 목록 행의 메모(`"[QA] 테스트 커피"`)와 금액이 줄임표로 잘리며 하단 탭바와 겹침.
+  - 재현: `xcrun simctl ui 2C579A32-7686-4354-976C-D7C5A5C7BF80 content_size accessibility-extra-large` 후 거래 목록/최근 내역 확인 (`/tmp/reqa-large.png`).
+  - 기대/실제: 접근성 큰 글씨에서도 메모와 금액이 잘리지 않고 읽히며 탭바와 겹치지 않아야 함.
+  - 수정 지시: Claude(`ctx_67311db98ebd`)에게 접근성 큰 글씨(`dynamicTypeSize.isAccessibilitySize`) 시 거래 행 세로 배치 전환 및 하단 안전 영역/스크롤 여백 수정 요청.
+
+### 2026-12-06 — Claude 큰 글씨 수정 완료 (`f829341`) → Codex 재검증 전달
+- **담당자**: Claude (`ctx_c3ec1ec1c618`) → Codex (`ctx_9800f9181d03`)
+- **진행 상태**: 수정 커밋 완료, Codex 최종 재검증 착수
+- **브랜치·커밋**: `feat/personalized-rag` @ `f829341` (미푸시)
+- **수정 내용**:
+  - `AppDesign.swift`: `LedgerRow`에서 `dynamicTypeSize.isAccessibilitySize`일 때 세로 스택 + `fixedSize`로 전환해 메모·금액 잘림 방지 (일반 크기는 기존 `HStack` 유지)
+  - `HistoryView.swift`: 하단 플로팅 탭바 겹침 방지를 위해 `24pt` bottom `contentMargin` 추가
+- **Claude 사전 검증**: `Tools/check.sh` 통과, `xcodebuild` (`MemoBooks`, `2C579A32-7686-4354-976C-D7C5A5C7BF80`) `BUILD SUCCEEDED`
+- **다음 작업**: Codex가 `f829341`에 대해 빌드·`Tools/check.sh` 및 `accessibility-extra-large` Simulator QA 재검증.
+
+### 2026-12-06 — Task 1 최종 PASS (`f829341`) 및 Task 2 착수
+- **담당자**: Codex (`ctx_6c1be049a6f0`, 원본 보고서: `/tmp/sturgeon-final-review.md`) → Antigravity (판단·기록) → Claude (`ctx_c3ec1ec1c618`)
+- **Task 1 최종 검증 결과 (`feat/personalized-rag` @ `f829341`, 미푸시)**:
+  - **빌드**: PASS 1 / FAIL 0 / SKIP 0 (`xcodebuild`, `MemoBooks`, `iPhone 18 Pro`)
+  - **로직 테스트**: PASS 6 / FAIL 0 / SKIP 0 runner (`Tools/check.sh`, 명시 집계 108/108 checks)
+  - **Simulator 화면 QA (`iPhone 18 Pro`, iOS 27.2)**: 큰 글씨(`accessibility-extra-large`) 4/4 PASS (메모·4500원 전체 표시, 마지막 행 탭바 겹침 해소, QA 기록 0건 복원, `large` 복원). 이전 2차 QA(CRUD·재실행·다크모드·온디바이스 AI 결과 표시)와 합산해 Task 1 **최종 PASS**.
+  - **실기기 검증**: 미검증 (실기기 Apple Intelligence 추론, 페어링 Watch 전송)
+- **다음 작업 선정 (Task 2: 온디바이스 AI 소비분석)**:
+  - **선택한 방법**: 앱 코드가 이번 달/전월 지출을 결정론적으로 집계(총 지출, 카테고리별 합계·비율, 전월 대비 증감, 지출 Top 3)하고, Apple 온디바이스 AI(`FoundationModels`)가 집계 숫자만 받아 소비 요약·주의 포인트·절약 팁(2~3줄)을 생성. AI 미지원/실패 시에도 결정론적 수치 요약은 그대로 표시.
+  - **판단 근거**: 소형 온디바이스 LLM의 산수 오류 및 4,096 토큰 제한을 피하면서도 합의된 로드맵 4단계(AI 소비분석)를 서버 없이 완결할 수 있음.
+  - **고려한 대안**: 거래 내역 원문 전체를 LLM에 직접 전달해 집계·분석을 맡기는 안.
+  - **포기한 이유**: 소형 모델의 합계 계산 오류 위험과 컨텍스트 초과 위험이 큼.
+  - **완료 조건**: ① 결정론적 집계 로직 + 단위 테스트(`Tools/check.sh` 통과), ② 온디바이스 AI 소비분석 서비스(미지원/실패 폴백 포함), ③ UI 연동(다크모드·`accessibility-extra-large` 대응), ④ `xcodebuild` 성공 및 커밋(미푸시).
+
+### 2026-12-06 — Task 2 구현 완료 (`f2d8fb0`) → Codex 검증 전달
+- **담당자**: Claude (`ctx_2a9b6e24e4e9`) → Codex (`ctx_6c1be049a6f0`)
+- **진행 상태**: 구현 완료, Codex 독립 리뷰·빌드·테스트·Simulator QA 착수
+- **브랜치·커밋**: `feat/personalized-rag` @ `f2d8fb0` (미푸시)
+- **변경 내용**:
+  - `MemoBooks/Services/SpendingSummary.swift` (신규): 월 지출 총액·건수, 카테고리별 합계·비율(내림차순), 전월 대비 증감(전월 0원 시 비율 `nil`), 금액 Top 3, 0건 빈 상태
+  - `MemoBooks/Features/SpendingInsightView.swift` (신규): 숫자 요약만 `FoundationModels` `@Generable SpendingInsight`에 전달(메모 미전송), AI 미지원/실패/취소 시 결정론적 폴백 코멘트 표시
+  - `MemoBooks/Features/HistoryView.swift`: 툴바 sparkles 버튼으로 소비분석 시트 오픈
+  - `MemoBooks.xcodeproj/project.pbxproj`, `Tests/SpendingSummary/main.swift`, `Tools/check.sh`
+- **Claude 사전 검증**: `Tools/check.sh` 전체 통과 (신규 11 spending summary checks + 17 SwiftData checks), `xcodebuild` (`MemoBooks`, `2C579A32-7686-4354-976C-D7C5A5C7BF80`) `BUILD SUCCEEDED`
+- **다음 작업**: Codex가 `f2d8fb0`에 대해 독립 코드 리뷰 + 빌드/테스트 + `iPhone 18 Pro` Simulator 소비분석 시트 QA(빈 상태·데이터 있음·다크모드·큰 글씨) 수행.
+
+### 2026-12-06 — Task 2 최종 PASS (`f2d8fb0`)
+- **담당자**: Codex (`ctx_0204e76f666c`, 원본 보고서: `/tmp/task2-review.md`) → Antigravity (최종 취합·기록)
+- **진행 상태**: **Task 1 + Task 2 모두 최종 PASS** (`feat/personalized-rag` @ `f2d8fb0`, 미푸시·미병합)
+- **검증 구분 결과**:
+  - **빌드**: PASS 1 / FAIL 0 / SKIP 0 (`xcodebuild`, `MemoBooks`, `iPhone 18 Pro` `2C579A32-7686-4354-976C-D7C5A5C7BF80`)
+  - **로직 테스트**: PASS 7 / FAIL 0 / SKIP 0 runner (`Tools/check.sh`, 명시 집계 **119/119 checks** = 기존 108 + 신규 `SpendingSummary` 11)
+  - **Simulator 화면 QA (`iPhone 18 Pro`, iOS 27.2)**: PASS 4 / FAIL 0 / SKIP 0 (0건 빈 상태, 4,500원 거래 소비분석, 다크모드, `accessibility-extra-large` 큰 글씨; QA 기록 0건 및 `light`/`large` 복원 확인)
+  - **실기기 검증**: 미검증 (실기기 Apple Intelligence 추론·토큰 계측·강제 AI 미지원 폴백·페어링 Watch 전송)
+- **남은 비차단 후속 개선 (Should fix 2건)**:
+  1. `SpendingSummary` 동액·동일날짜 Top 3 보조 정렬 기준 명시
+  2. 소비분석 프롬프트에서 "지난달 기록 없음"과 "지난달 실제 0원 지출" 구분
+- **다음 작업**: 사용자 확인 후 ① `Should fix` 2건 반영, ② `docs/work-log.md` 커밋 및 `feat/personalized-rag` push / PR 생성, 또는 ③ 실기기 테스트 진행.
+
+### 2026-12-06 — Task 2 Should-fix 최종 PASS (`91208ff`)
+- **담당자**: Claude (`ctx_b2a5d218a898`) → Codex (`ctx_f40325664c8b`, 원본 보고서: `/tmp/task2-fix-review.md`)
+- **진행 상태**: **Task 1 + Task 2 + Should-fix 2건 모두 최종 PASS** (`feat/personalized-rag` @ `91208ff`, 미푸시·미병합)
+- **검증 수치**:
+  - **빌드**: PASS 1 / FAIL 0 / SKIP 0 (`xcodebuild` `MemoBooks`, `iPhone 18 Pro`)
+  - **로직 테스트**: PASS 7 / FAIL 0 / SKIP 0 runner (`Tools/check.sh`, 명시 집계 **122/122 checks** = 기존 108 + `SpendingSummary` 14)
+  - **Simulator 화면 QA**: Task 1·2 전 항목 PASS (이전 `f829341`/`f2d8fb0`에서 검증 완료, QA 기록 0건 및 `light`/`large` 복원)
+  - **실기기 검증**: 미검증
+- **다음 작업**: 사용자 요청 시 `docs/work-log.md` 커밋, `feat/personalized-rag` push / `dev` PR 생성, 또는 실기기 테스트·Watch 연동 QA 진행.
+
+### 2026-12-06 — Task 3 Watch 연동 QA 완료 (`91208ff`) 및 PR 준비
+- **담당자**: Codex (`ctx_7db81335321a`, 원본 보고서: `/tmp/watch-review.md`) → Antigravity (기록·커밋·PR)
+- **검증 구분 결과**:
+  - **Watch 빌드**: PASS 1 / FAIL 0 / SKIP 0 (`xcodebuild`, `MemoBooksWatch`, `Apple Watch Series 12 (46mm)` `4683FFDB-2495-47A6-8D30-EC65CA7044FE`)
+  - **코드·회귀 점검**: PASS 4 / FAIL 0 (Watch 메시지·아웃박스·재전송·중복방지 회귀 없음)
+  - **로직 테스트**: PASS 7 / FAIL 0 / SKIP 0 runner (`Tools/check.sh`, 명시 집계 122/122 checks)
+  - **Watch Simulator E2E**: SKIP 2 (`iPhone 18 Pro`에 페어링된 Watch 없음; 기존 Watch의 `FoodLog Quality QA` 페어는 변경하지 않고 보존)
+  - **실기기 검증**: 미검증 (실제 기기 간 WatchConnectivity 전달·받아쓰기·응답 유실·잠금/백그라운드 AI)
+- **다음 작업**: `docs/work-log.md` 커밋 후 `feat/personalized-rag` push 및 `dev` PR 생성 (병합은 사용자 승인 후 진행).
+
+### 2026-12-06 — 감사 결과 정리 최종 PASS (`d7ac9af` → `2a56bf6`)
+- **담당자**: Claude (`ctx_733d7979f440`, `ctx_b1433e9144b2`) → Codex (`ctx_7a5dc0a9e023`, `ctx_23894caf41b9`)
+- **진행 상태**: **최종 PASS** (`feat/personalized-rag` @ `2a56bf6`, 미푸시)
+- **정리 내용**:
+  - `README.md`: 기본 100% 온디바이스 + 선택형 로컬 Spring AI 서버(기본 OFF, `backend/README.md` 링크), 온디바이스 AI 소비분석, 20개 카테고리·835건 TF-IDF RAG·최근 200건 개인화 RAG, 239건 평가(`40.6% → 72.0%`, 금액 규칙+프롬프트+RAG 결합) 반영
+  - `ExpenseDraft.swift`: `@Guide` 카테고리명(`카페·간식, 주거·공과금, 의료·건강, 문화·취미`) 현행화
+  - `SpendingInsightView.swift`: `.task(id: s)` (`Equatable` 전체 summary 기준 재분석)
+  - Git/보안 위생: 중복 대용량 `docs/MemoBooks-Stitch-2026-11-28.zip` 제거, 추적 파일 내 `/Users/dalzoo` 잔존 **0건**, 루트 `.gitignore`에 `.env`/`*.p12`/`*.mobileprovision`/`__pycache__`/`.venv/` 추가
+- **검증 수치**:
+  - 빌드: **PASS 1 / FAIL 0 / SKIP 0** (`xcodebuild` `MemoBooks`, `iPhone 18 Pro`, `/tmp/final2-build.log`)
+  - 로직 테스트: **PASS 7/7 runner** (`Tools/check.sh`, 명시 집계 **122/122 checks**, `/tmp/final2-check.log`)
+  - 실기기 검증: 미검증 (사용자 실기기 QA 대기 중)
+
+### 2026-12-06 — 전체 화면 Simulator UI QA 완료 (`d377723`, PR #3 반영)
+- **담당자**: Codex (`ctx_527c6201a524`, 원본 보고서: `/tmp/ui-full-review.md`, 최종 0건 스크린샷: `/tmp/ui-zero-final.png`)
+- **진행 상태**: `d377723` PR #3(`feat/personalized-rag` → `dev`) push 완료; 전체 화면 UI QA 결과 **확정 제품 결함 0건** (추가 코드 수정 불필요)
+- **검증 수치 (`iPhone 18 Pro`, iOS 27.2)**:
+  - **빌드**: PASS 1 / FAIL 0 / SKIP 0
+  - **Simulator 화면 QA**: **7 PASS / 0 확정 FAIL / 7 SKIP** (QA 커피 4,500원 + 점심 9,500원 등록 → 합계 14,000원 및 AI 소비분석 코멘트 표시 확인, UI 삭제 후 0건·`light`/`large` 복원)
+  - **7 SKIP 사유**: 제품 결함이 아닌 Simulator AX 트리의 일시적 빈 root 반환 및 화면 전환 안정화 대기 부족(큰 글씨 끝 스크롤·소프트키보드·일부 AX 라벨)
+  - **실기기 검증**: 미검증

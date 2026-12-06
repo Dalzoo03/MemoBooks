@@ -84,22 +84,38 @@ func currencyText(_ amount: Int) -> String {
 
 struct LedgerRow: View {
     let expense: Expense
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
-        HStack(spacing: 12) {
-            CategoryBadge(category: expense.category)
-            VStack(alignment: .leading, spacing: 5) {
-                Text(expense.memo).font(.body.weight(.medium)).lineLimit(2)
-                Text("\(expense.category) · \(expense.date.formatted(.dateTime.month().day()))")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 5) {
-                Text((expense.kind == .income ? "+" : "−") + currencyText(expense.amount))
-                    .font(.subheadline.weight(.semibold)).monospacedDigit()
-                    .foregroundStyle(expense.kind == .income ? AppStyle.income : AppStyle.expense)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                Text(expense.kind.title).font(.caption2).foregroundStyle(.secondary)
-            }
-        }.padding(.vertical, 9)
+        // Accessibility sizes stack vertically so memo and amount wrap instead of truncating.
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 6) {
+                CategoryBadge(category: expense.category)
+                memoText.fixedSize(horizontal: false, vertical: true)
+                detailText
+                amountText.fixedSize(horizontal: false, vertical: true)
+                kindText
+            }.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 9)
+        } else {
+            HStack(spacing: 12) {
+                CategoryBadge(category: expense.category)
+                VStack(alignment: .leading, spacing: 5) { memoText.lineLimit(2); detailText }
+                Spacer(minLength: 8)
+                VStack(alignment: .trailing, spacing: 5) {
+                    amountText.lineLimit(1).minimumScaleFactor(0.7)
+                    kindText
+                }
+            }.padding(.vertical, 9)
+        }
     }
+    private var memoText: Text { Text(expense.memo).font(.body.weight(.medium)) }
+    private var detailText: some View {
+        Text("\(expense.category) · \(expense.date.formatted(.dateTime.month().day()))")
+            .font(.caption).foregroundStyle(.secondary)
+    }
+    private var amountText: some View {
+        Text((expense.kind == .income ? "+" : "−") + currencyText(expense.amount))
+            .font(.subheadline.weight(.semibold)).monospacedDigit()
+            .foregroundStyle(expense.kind == .income ? AppStyle.income : AppStyle.expense)
+    }
+    private var kindText: some View { Text(expense.kind.title).font(.caption2).foregroundStyle(.secondary) }
 }

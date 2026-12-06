@@ -12,6 +12,7 @@ struct HistoryView: View {
     @State private var category = "전체"
     @State private var kindFilter = "전체"
     @State private var editing: Expense?
+    @State private var showInsight = false
     @State private var deleting: Expense?
     @State private var error: String?
 
@@ -57,11 +58,18 @@ struct HistoryView: View {
             }
             .scrollContentBackground(.hidden).background(AppStyle.canvas)
             .contentMargins(.top, 8, for: .scrollContent)
+            .contentMargins(.bottom, 24, for: .scrollContent)  // last row clears the floating tab bar at large type
             .listSectionSpacing(16)
             .font(.subheadline)
             .listRowBackground(AppStyle.surface)
             .navigationTitle("내역").navigationBarTitleDisplayMode(.inline)
             .sheet(item: $editing) { ExpenseEditor(expense: $0) }
+            .sheet(isPresented: $showInsight) { SpendingInsightView() }
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button { showInsight = true } label: { Label("AI 소비분석", systemImage: "sparkles") }
+                }
+            }
             .confirmationDialog("이 지출을 삭제할까요?", isPresented: Binding(
                 get: { deleting != nil }, set: { if !$0 { deleting = nil } }
             ), titleVisibility: .visible) {

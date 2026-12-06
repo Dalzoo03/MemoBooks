@@ -1,6 +1,6 @@
 == Starting Release Readiness Compliance Audit ==
-Target Directory: /Users/dalzoo/Desktop/IOS/MemoBooks
+Target Directory: <repo>
 Guard. /tmp/MemoBooks-app-store-compliance-20261128/agent-os/hooks/app-store-compliance-guard.sh
-Store listing. /Users/dalzoo/Desktop/IOS/MemoBooks (pass --metadata to audit a pulled listing)
+Store listing. <repo> (pass --metadata to audit a pulled listing)
 
 Step 1 of 2. Checking the playbook itself first. This takes about two minutes.

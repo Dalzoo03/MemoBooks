@@ -10,8 +10,9 @@ struct EntryView: View {
         self.embedded = embedded
         self.entryDate = entryDate
         self.onPreview = onPreview
-        var descriptor = FetchDescriptor<Expense>(sortBy: [SortDescriptor(\Expense.date, order: .reverse)])
-        descriptor.fetchLimit = 3
+        var descriptor = FetchDescriptor<Expense>(sortBy: [SortDescriptor(\Expense.date, order: .reverse),
+                                                                  SortDescriptor(\Expense.createdAt, order: .reverse)])
+        descriptor.fetchLimit = 200  // UI shows prefix(3); personal RAG uses all 200
         _recentRecords = Query(descriptor)
     }
 
@@ -362,6 +363,11 @@ struct EntryView: View {
         }
     }
 
+    /// Latest 200 saved rows (the @Query re-reads after save/edit) as on-device personal RAG cases.
+    private var personalExamples: [CategoryRetriever.Example] {
+        recentRecords.prefix(200).compactMap { CategoryRetriever.userExample(memo: $0.memo, category: $0.category) }
+    }
+
     private func analyze() {
         guard !busy, !showPreview, input.count <= 500 else { return }
         inputFocused = false; saved = false; errorMessage = nil; isLoading = true
@@ -376,7 +382,7 @@ struct EntryView: View {
                     if requestID == id { isLoading = false; request = nil }
                     return
                 }
-                let result = try await service.parse(original, today: today)
+                let result = try await service.parse(original, today: today, userExamples: personalExamples)
                 guard requestID == id, !Task.isCancelled else { return }
                 amount = String(result.amount)
                 memo = result.draft.memo
@@ -411,7 +417,7 @@ struct EntryView: View {
         case .outOfScope:
             errorMessage = "지출 기록이 아니에요(수입·이체·환불 등). 수입이라면 '직접 입력'에서 유형을 수입으로 골라 주세요."
         case .classified, .needsReview:
-            let local = status.isAvailable ? try? await service.parse(text, today: today) : nil
+            let local = status.isAvailable ? try? await service.parse(text, today: today, userExamples: personalExamples) : nil
             guard requestID == id, !Task.isCancelled else { return }
             amount = local.map { String($0.amount) } ?? InputHints.amount(in: text).map(String.init) ?? ""
             memo = local?.draft.memo ?? text.trimmingCharacters(in: .whitespacesAndNewlines)
