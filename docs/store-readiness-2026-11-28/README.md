@@ -15,7 +15,7 @@
 
 ## Archive 위치와 서명 범위
 
-`/Users/dalzoo/Library/Developer/Xcode/Archives/2026-11-28/MemoBooks-StoreReady-0.2.0-2.xcarchive` — Xcode 표준 Archives 위치에 보관한 로컬 산출물.
+`$HOME/Library/Developer/Xcode/Archives/2026-11-28/MemoBooks-StoreReady-0.2.0-2.xcarchive` — Xcode 표준 Archives 위치에 보관한 로컬 산출물.
 
 `build/MemoBooks-0.2.0-2-archive.zip` — 같은 Archive의 확장 속성을 제외한 압축 사본(Git 제외).
 
@@ -24,7 +24,7 @@
 재검사:
 
 ```sh
-python3 Tools/check-release.py "/Users/dalzoo/Library/Developer/Xcode/Archives/2026-11-28/MemoBooks-StoreReady-0.2.0-2.xcarchive" --require-signing
+python3 Tools/check-release.py "$HOME/Library/Developer/Xcode/Archives/2026-11-28/MemoBooks-StoreReady-0.2.0-2.xcarchive" --require-signing
 ```
 
 Desktop의 Archive 사본에 FileProvider/Finder 속성이 재생성되어 서명 무결성 검사가 반복 실패했다. Desktop 사본을 배포 산출물로 사용하지 않고, 확장 속성을 제외해 Xcode의 표준 Archives 위치로 보관한 뒤 서명 검사를 통과했다. 같은 내용을 확장 속성을 제외한 ZIP으로도 제공한다. 실행 파일을 수정하거나 재서명해서 숨긴 것이 아니다.

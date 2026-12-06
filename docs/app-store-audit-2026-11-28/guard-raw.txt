@@ -1,5 +1,5 @@
 == App Store Compliance Guard ==
-Project. /Users/dalzoo/Desktop/IOS/MemoBooks
+Project. <repo>
 Rule pack. v2.5.3. Its 117 dated sources were verified between 2026-07-13 and 2026-11-26 (newest 2 days ago). The checks run against this dated snapshot, not the live guideline pages.
 Rule pack. 2 of 117 dated sources were last verified more than 60 days ago, so their rules may have changed since. Each one carries its date as verified_on in data/regulatory-deadlines.json.
 Platforms. iOS=1 Android=0 Web=0

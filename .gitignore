@@ -7,3 +7,10 @@ ai-evaluation.json
 *.store
 *.store-shm
 *.store-wal
+
+# Secrets and local environments
+.env
+*.p12
+*.mobileprovision
+__pycache__/
+.venv/

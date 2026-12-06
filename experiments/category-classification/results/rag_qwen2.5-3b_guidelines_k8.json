@@ -3,7 +3,7 @@
     "model": "qwen2.5:3b",
     "mode": "guidelines",
     "rag_k": 8,
-    "dataset": "/Users/dalzoo/orca/workspaces/MemoBooks/sturgeon/datasets/category-classification/v0.2/eval_independent.jsonl",
+    "dataset": "<repo>/datasets/category-classification/v0.2/eval_independent.jsonl",
     "total": 239,
     "schema_valid_rate": 1.0,
     "decision_accuracy": 0.9289,
