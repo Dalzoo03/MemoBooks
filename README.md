@@ -20,6 +20,10 @@
 |:---:|:---:|
 | <img src="docs/images/calendar.png" width="280" alt="달력과 음성·한 줄 입력을 함께 보여주는 메인 가계부"> | <img src="docs/images/calendar-dark.png" width="280" alt="민트와 살구 색감을 유지한 다크 모드 가계부"> |
 
+| 온디바이스 AI 소비분석 | 예산 경고 & 내역 | 예산 · 고정비 관리 |
+|:---:|:---:|:---:|
+| <img src="docs/images/spending-insights.png" width="220" alt="집계 수치와 온디바이스 AI 소비 조언 시트"> | <img src="docs/images/history-budget-alert.png" width="220" alt="예산 임박 경고 카드와 거래 목록"> | <img src="docs/images/budget-recurring.png" width="220" alt="카테고리별 월 예산과 매달 고정비 관리 시트"> |
+
 [소비 요약](docs/stitch-design/previews/summary-light.png) · [전체 내역](docs/images/history.png) · [설정과 백업](docs/images/settings.png)
 
 실제 시뮬레이터 화면입니다. 화면 속 거래는 Debug 전용 메모리 저장소의 가상 데이터이며, AI 추론 결과를 연출한 화면은 아닙니다.
