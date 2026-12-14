@@ -34,67 +34,80 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    HStack(spacing: 16) {
-                        OwlMark(size: 52)
-                        VStack(alignment: .leading, spacing: 5) {
-                            Text("OwlLog").font(.title3.bold())
-                            Text("나의 기록이 머무는 곳").font(.subheadline).foregroundStyle(.secondary)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    OwlHeroCard {
+                        Text("OwlLog").font(.owlAmount(.title2))
+                        Text("나의 기록이 머무는 곳").font(.subheadline).opacity(0.85)
+                        Text("저장한 기록 \(records.count)건").font(.caption.weight(.medium)).monospacedDigit()
+                            .padding(.horizontal, 10).padding(.vertical, 4)
+                            .background(.white.opacity(0.18), in: Capsule())
+                    }
+                    SettingsCard(footer: "카테고리별 월 예산과 매달 나가는 고정비를 등록해요.") {
+                        Button { showBudgets = true } label: {
+                            SettingsRow(title: "예산 · 고정비 관리", icon: "chart.pie.fill", color: AppStyle.mint, chevron: true)
+                        }.buttonStyle(.plain)
+                            .sheet(isPresented: $showBudgets) { BudgetRecurringView() }
+                    }
+                    SettingsCard(title: "데이터 관리",
+                                 footer: "JSON 백업으로 기록을 복원할 수 있어요. CSV는 다른 앱에서 확인하는 용도예요. 내보낸 파일에는 거래 내용이 포함되니 보관 위치를 확인해 주세요.") {
+                        if isWorking { ProgressView("백업을 처리하고 있어요").padding(.vertical, 6) }
+                        LabeledContent("저장한 기록", value: "\(records.count)건").padding(.vertical, 6)
+                        Divider()
+                        Button { Task { await prepareExport(csv: false) } } label: {
+                            SettingsRow(title: "백업 저장하기", icon: "arrow.up.document.fill", color: AppStyle.sky)
+                        }.buttonStyle(.plain)
+                        Button { showImport = true } label: {
+                            SettingsRow(title: "백업에서 복원하기", icon: "arrow.down.document.fill", color: AppStyle.lavenderFill)
+                        }.buttonStyle(.plain)
+                        Button { Task { await prepareExport(csv: true) } } label: {
+                            SettingsRow(title: "CSV로 내보내기", icon: "tablecells.fill", color: AppStyle.mint)
+                        }.buttonStyle(.plain)
+                        if lastBackup > 0 {
+                            LabeledContent("최근 JSON 백업", value: Date(timeIntervalSince1970: lastBackup).formatted(.dateTime.year().month().day()))
+                                .font(.caption).foregroundStyle(.secondary).padding(.vertical, 4)
                         }
-                    }.padding(.vertical, 10)
-                }
-                Section {
-                    Button { showBudgets = true } label: { Label("예산 · 고정비 관리", systemImage: "chart.pie") }
-                        .sheet(isPresented: $showBudgets) { BudgetRecurringView() }
-                } footer: { Text("카테고리별 월 예산과 매달 나가는 고정비를 등록해요.") }
-                Section {
-                    if isWorking { ProgressView("백업을 처리하고 있어요") }
-                    LabeledContent("저장한 기록", value: "\(records.count)건")
-                    Button { Task { await prepareExport(csv: false) } } label: { Label("백업 저장하기", systemImage: "arrow.up.document") }
-                    Button { showImport = true } label: { Label("백업에서 복원하기", systemImage: "arrow.down.document") }
-                    Button { Task { await prepareExport(csv: true) } } label: { Label("CSV로 내보내기", systemImage: "tablecells") }
-                    if lastBackup > 0 {
-                        LabeledContent("최근 JSON 백업", value: Date(timeIntervalSince1970: lastBackup).formatted(.dateTime.year().month().day()))
+                    }
+                    SettingsCard(title: "AI 분류 (실험)",
+                                 footer: serverEnabled
+                                    ? "‘AI 정리’ 시 입력 문장을 이 주소의 MemoBooks 분류 서버(POST /classify)로 보내요. 시뮬레이터는 http://localhost:8080, 실기기는 같은 Wi-Fi의 Mac 주소(예: http://192.168.0.10:8080)를 넣어 주세요."
+                                    : "꺼져 있으면 기기 내 AI만 사용하고 입력 내용을 외부로 보내지 않아요.") {
+                        Toggle(isOn: $serverEnabled) {
+                            SettingsRow(title: "로컬 서버로 카테고리 분류", icon: "server.rack", color: AppStyle.lavenderFill)
+                        }.tint(AppStyle.mint)
+                        if serverEnabled {
+                            TextField("서버 주소", text: $serverURL)
+                                .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                                .padding(12).background(AppStyle.canvas, in: RoundedRectangle(cornerRadius: 14))
+                        }
+                    }
+                    SettingsCard(title: "도움말") {
+                        Button { showWelcome = true } label: {
+                            SettingsRow(title: "사용 방법", icon: "hand.wave.fill", color: AppStyle.apricotFill, chevron: true)
+                        }.buttonStyle(.plain)
+                        NavigationLink { privacy } label: {
+                            SettingsRow(title: "개인정보와 온디바이스 AI", icon: "lock.shield.fill", color: AppStyle.mint, chevron: true)
+                        }.buttonStyle(.plain)
+                        Link(destination: privacyPolicyURL) {
+                            SettingsRow(title: "개인정보처리방침", icon: "hand.raised.fill", color: AppStyle.sky, chevron: true)
+                        }.buttonStyle(.plain)
+                        Link(destination: supportURL) {
+                            SettingsRow(title: "지원 및 문의", icon: "questionmark.bubble.fill", color: AppStyle.lavenderFill, chevron: true)
+                        }.buttonStyle(.plain)
+                        NavigationLink { troubleshooting } label: {
+                            SettingsRow(title: "AI·음성·워치가 안 될 때", icon: "questionmark.circle.fill", color: AppStyle.apricotFill, chevron: true)
+                        }.buttonStyle(.plain)
+                    }
+                    SettingsCard {
+                        LabeledContent("버전", value: "\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"))")
+                        Text("계좌 연결 없이 직접 남기는 가계부예요. 수입 − 지출은 기록 기준 차액이며 실제 계좌 잔액과 다를 수 있어요.")
                             .font(.caption).foregroundStyle(.secondary)
                     }
-                } header: {
-                    Text("데이터 관리")
-                } footer: {
-                    Text("JSON 백업으로 기록을 복원할 수 있어요. CSV는 다른 앱에서 확인하는 용도예요. 내보낸 파일에는 거래 내용이 포함되니 보관 위치를 확인해 주세요.")
-                }
-                Section {
-                    Toggle(isOn: $serverEnabled) { Label("로컬 서버로 카테고리 분류", systemImage: "server.rack") }
-                    if serverEnabled {
-                        TextField("서버 주소", text: $serverURL)
-                            .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                    }
-                } header: {
-                    Text("AI 분류 (실험)")
-                } footer: {
-                    Text(serverEnabled
-                         ? "‘AI 정리’ 시 입력 문장을 이 주소의 MemoBooks 분류 서버(POST /classify)로 보내요. 시뮬레이터는 http://localhost:8080, 실기기는 같은 Wi-Fi의 Mac 주소(예: http://192.168.0.10:8080)를 넣어 주세요."
-                         : "꺼져 있으면 기기 내 AI만 사용하고 입력 내용을 외부로 보내지 않아요.")
-                }
-                Section("도움말") {
-                    Button { showWelcome = true } label: { Label("사용 방법", systemImage: "hand.wave") }
-                    NavigationLink { privacy } label: { Label("개인정보와 온디바이스 AI", systemImage: "lock.shield") }
-                    Link(destination: privacyPolicyURL) { Label("개인정보처리방침", systemImage: "hand.raised") }
-                    Link(destination: supportURL) { Label("지원 및 문의", systemImage: "questionmark.bubble") }
-                    NavigationLink { troubleshooting } label: { Label("AI·음성·워치가 안 될 때", systemImage: "questionmark.circle") }
-                }
-                Section {
-                    LabeledContent("버전", value: "\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"))")
-                    Text("계좌 연결 없이 직접 남기는 가계부예요. 수입 − 지출은 기록 기준 차액이며 실제 계좌 잔액과 다를 수 있어요.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
+                }.padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 32)
             }
             .disabled(isWorking)
-            .scrollContentBackground(.hidden).background(AppStyle.canvas)
-            .contentMargins(.top, 8, for: .scrollContent)
-            .listSectionSpacing(16)
+            .background(AppStyle.canvas.ignoresSafeArea())
             .font(.subheadline)
-            .listRowBackground(AppStyle.surface)
             .navigationTitle("설정").navigationBarTitleDisplayMode(.inline)
             .fileExporter(isPresented: $showExport, document: exportDocument, contentType: exportType,
                           defaultFilename: "MemoBooks-\(DraftValidation.dateText(.now))") { result in
@@ -210,5 +223,51 @@ struct SettingsView: View {
                 Text("AI는 잘못 해석할 수 있어요. 저장 전 미리보기에서 수정하거나 내역을 눌러 고칠 수 있어요. 합계와 예산은 앱이 직접 계산해요.")
             }
         }.navigationTitle("도움말").navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// 20pt rounded settings section card with optional title and footer.
+private struct SettingsCard<Content: View>: View {
+    var title: String? = nil
+    var footer: String? = nil
+    @ViewBuilder var content: Content
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let title {
+                Text(title).font(.footnote.weight(.bold)).foregroundStyle(.secondary)
+                    .padding(.leading, 6).accessibilityAddTraits(.isHeader)
+            }
+            VStack(alignment: .leading, spacing: 4) { content }
+                .padding(.horizontal, 14).padding(.vertical, 10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(AppStyle.surface, in: RoundedRectangle(cornerRadius: 20))
+                .overlay(RoundedRectangle(cornerRadius: 20).stroke(AppStyle.outline.opacity(0.35), lineWidth: 0.75))
+                .shadow(color: AppStyle.cardShadow, radius: 8, y: 3)
+            if let footer {
+                Text(footer).font(.caption).foregroundStyle(.secondary).padding(.horizontal, 6)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
+/// Settings row: 32×32 coloured rounded icon square + title (+ optional chevron).
+private struct SettingsRow: View {
+    let title: String
+    let icon: String
+    let color: Color
+    var chevron = false
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon).font(.subheadline.weight(.semibold)).foregroundStyle(AppStyle.deepNavy)
+                .frame(width: 32, height: 32)
+                .background(color, in: RoundedRectangle(cornerRadius: 9))
+                .accessibilityHidden(true)
+            Text(title).font(.body).foregroundStyle(.primary).multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+            if chevron {
+                Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(.tertiary).accessibilityHidden(true)
+            }
+        }.frame(minHeight: 44).contentShape(Rectangle())
     }
 }

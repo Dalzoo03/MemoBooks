@@ -215,3 +215,31 @@
   - **로직 테스트**: **PASS 8/8 runner** (`Tools/check.sh`, 명시 집계 **155/155 checks** = validation 100 + SpendingSummary 14 + BudgetRecurring 19 + SwiftData 22)
   - **포트폴리오 문서**: `docs/PORTFOLIO_CASE_STUDY.md` 작성 완료
   - **미검증**: 실제 iPhone/Watch 실기기 검증, 실제 Excel 파일 열기 및 Task 5/6 신규 화면 Simulator 캡처
+
+---
+
+## 2026-12-06 — 커스텀 UI + iOS 26 Liquid Glass 리프레시 (`feat/custom-ui-refresh` @ `c27a615`)
+- **담당자**: Codex (`ctx_ff4064aa0125`, `ctx_d59147bda404`, `swiftui-pro` + `swiftui-liquid-glass` + `swiftlint`) ↔ Claude (`ctx_35f9e55bc5ba`, `claude-opus-5-5`, `--effort low`)
+- **변경 내용 (`c27a615`, 6개 파일, 미푸시)**:
+  - 버그·성능 수정: `SpendingInsightView` `Task.isCancelled` 가드 추가, `HistoryView` `filtered` 1회 계산 정리
+  - `AppDesign.swift`: `navy`/`navySurface`/`heroGradient`, `OwlHeroCard`, `BrandSectionHeader`, `LedgerCard` surface/tint 확장
+  - `EntryView.swift`: 브랜드 히어로 헤더 + 음성/AI 액션 버튼 `GlassEffectContainer` & `.glassEffect(.regular.tint(...).interactive(), in: .capsule)` (Reduce Transparency 불투명 폴백)
+  - `HistoryView.swift`/`CalendarView`: 커스텀 `CategoryFilterPill`(아이콘+체크마크+`.isSelected`), `LedgerCard` 필터 박스, `OwlHeroCard` 월 합계 통일
+  - `SpendingInsightView.swift`/`BudgetRecurringView.swift`/`SettingsView.swift`: `OwlHeroCard` + 컬러 `ProgressView` 막대 + `lavenderSurface` AI 카드 + `scrollContentBackground(.hidden)`/`canvas` 커스텀 서피스
+- **검증 수치**:
+  - **코드 리뷰**: `c27a615` 통과 (원본 보고서 `/tmp/owl-c27-qa.md`)
+  - **빌드**: iOS `MemoBooks` + Watch `MemoBooksWatch` 모두 **PASS**
+  - **로직 테스트**: `Tools/check.sh` 전체 **PASS** (22 SwiftData checks 포함)
+  - **Simulator UI QA**: 홈 화면 라이트·다크/AX-XL 캡처 완료; 첫 UI 탭 시 Device Hub 입력 점유 충돌로 안전 중단(`light`/`large` 복원). 나머지 화면 탭 QA 및 실기기 검증은 미완료.
+
+### 2026-12-15 — 따뜻한 웜 페이퍼 & 에스프레소·테라코타 팔레트 확정 (`a933c8c`) 및 `dev` 병합
+- **담당자**: Claude (`ctx_db853a31e577`, `ctx_cff389fb657c`, `ctx_66818308f664`, `ctx_722f5bb98efe`) → Codex (`ctx_64042d60e089`, `ctx_688ce3a316f3`, `ctx_a414646ce0ba`, 원본 보고서 `/tmp/owl-a933-final-qa.md`)
+- **변경 요약**:
+  - `a17df89`: `GlassPillStyle.primary` 대비 보강 + Reduce Transparency/Increase Contrast 불투명 폴백
+  - `8dfd981`: OwlLog 시그니처 커스텀 UI 전면 리프레시(`OwlHeroCard`, `LedgerRow` 플로팅 카드, `CategoryStackBar`, 커스텀 `SettingsView`)
+  - `21b0f84` → `a933c8c`: 따뜻한 웜 페이퍼(`#F8F4EC`) + 에스프레소 히어로(`#2E2520`→`#3F322B`) + 테라코타(`#B8562F`) + 올리브/오커/코코아 어스 톤온톤 팔레트 확정
+- **최종 검증 수치 (`a933c8c`, `iPhone 18 Pro` / iOS 27.2)**:
+  - 빌드: iOS `MemoBooks` **PASS 1/1**
+  - 로직 테스트: `Tools/check.sh` **PASS 8/8 runner**
+  - Simulator 화면 QA: v3 5개 전체 화면 캡처 및 확인 완료(거래 2건 14,000원, 식비 예산 95%, 넷플릭스 15일, 소비분석 수치 요약 폴백), UI 삭제로 0건·빈 설정·`light`/`large` 복원 완료
+  - 실기기 검증: 미검증
