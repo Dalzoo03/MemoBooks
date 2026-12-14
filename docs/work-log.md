@@ -275,3 +275,15 @@
   - 빌드: iOS `MemoBooks` + Watch `MemoBooksWatch` **PASS 2 / FAIL 0 / SKIP 0**
   - 로직 테스트: `Tools/check.sh` **PASS 8/8 runner** (명시 집계 **156/156 checks**)
   - 실기기 검증: 병합 후 사용자 직접 검증 예정
+
+---
+
+## 2026-12-15 — 최종 UX 마무리 + 설정 링크·Watch 점검 (`feat/final-ux-and-watch-check` @ `00f2c8c`)
+- **담당자**: Claude (`ctx_6eeda0480621`) + Codex (`ctx_40290e0ab6ba`, 원본 보고서 `/tmp/owl-final-links-watch.md`)
+- **변경 내용 (`00f2c8c`)**:
+  - `HistoryView.swift`: 홈 히어로 양수 합계 `+` 기호 제거(색 구분, 음수만 `-`), 홈 거래 카드 `.contextMenu`(수정/삭제 + 확인 alert) 추가, `ExpenseEditor` 내 `"이 기록 삭제"`(확인·저장 실패 롤백) 추가
+- **검증 결과**:
+  - **설정 외부 링크**: `개인정보 처리방침` · `지원 및 문의` 2개 모두 **HTTP 200 OK + 정상 본문** 확인
+  - **빌드**: iOS `MemoBooks` + Watch `MemoBooksWatch` (`00f2c8c`) **PASS 2 / FAIL 0 / SKIP 0**
+  - **로직 테스트**: `Tools/check.sh` **PASS 8/8 runner** (명시 집계 **156/156 checks**)
+  - **Watch 점검**: 입력·온디바이스 AI·아웃박스·중복방지·1024×1024 앱 아이콘 PASS (비차단 개선: Watch 수정 행의 개인화 메타데이터 미저장, 실기기 페어링 전송은 실기기 미검증)
