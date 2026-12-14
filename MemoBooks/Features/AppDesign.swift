@@ -10,48 +10,48 @@ enum AppStyle {
                            blue: CGFloat(hex & 255) / 255, alpha: 1)
         })
     }
-    // Palette A — modern fintech: navy + single deep-teal accent, slate tints, muted coral for warnings.
-    static let accent = color(0x0D9488, 0x2DD4BF)
-    static let primaryFill = color(0x0F766E, 0x0F766E)   // white text ≥4.5:1
+    // Warm paper & espresso/terracotta palette: one terracotta accent, olive for income, vermilion warnings.
+    static let accent = color(0xB8562F, 0xE68A5C)
+    static let primaryFill = color(0xB8562F, 0xB8562F)   // white text ≥4.5:1 in both modes
     static let hero = primaryFill
-    static let income = accent
+    static let income = color(0x4A7A58, 0x7FB08C)
     static let expense = Color.primary
-    static let apricot = color(0xE05A47, 0xF87171)        // warning / over-budget
-    static let lavender = color(0x475569, 0x94A3B8)       // slate (secondary tint)
-    static let mintSurface = color(0xECFDF5, 0x123532)
-    static let apricotSurface = color(0xFDEDEA, 0x2B1B1E)
-    static let lavenderSurface = color(0xF1F5F9, 0x1E2532)
-    static let canvas = color(0xF6F7F9, 0x0F141C)
-    static let surface = color(0xFFFFFF, 0x171E29)
-    static let inset = color(0xF1F3F6, 0x1E2532)
-    static let outline = color(0xD5DAE1, 0x2A3444)
-    static let navy = color(0x182230, 0xCBD5E1)
-    static let navySurface = color(0x182230, 0x1E293B)
-    /// Opaque navy hero gradient; white text keeps ≥4.5:1 contrast in both modes.
-    static let heroGradient = LinearGradient(colors: [color(0x182230, 0x1E293B), color(0x233146, 0x26344A)],
+    static let apricot = color(0xC94A38, 0xF07167)        // warning / over-budget
+    static let lavender = color(0x6E6259, 0xB5A89D)       // warm stone (secondary tint)
+    static let mintSurface = color(0xF2EAE0, 0x2D2622)    // soft sand
+    static let apricotSurface = color(0xFBE9E4, 0x3A221E)
+    static let lavenderSurface = color(0xEFE8DE, 0x2B2521)
+    static let canvas = color(0xF8F4EC, 0x171412)
+    static let surface = color(0xFFFDF9, 0x221E1B)
+    static let inset = color(0xF2EAE0, 0x2B2521)
+    static let outline = color(0xE2D8CB, 0x3A322C)
+    static let navy = color(0x2E2520, 0xEFE8DE)
+    static let navySurface = color(0x2E2520, 0x2D2622)
+    /// Opaque espresso hero gradient; white text keeps ≥4.5:1 contrast in both modes.
+    static let heroGradient = LinearGradient(colors: [color(0x2E2520, 0x2D2622), color(0x3F322B, 0x3A2F29)],
                                              startPoint: .topLeading, endPoint: .bottomTrailing)
-    // Fills (badges/bars/icon squares) — tone-on-tone teal & slate; navy text/icons sit on them.
-    static let deepNavy = Color(red: 0x18/255, green: 0x22/255, blue: 0x30/255)
-    static let indigo = Color(red: 0x23/255, green: 0x31/255, blue: 0x46/255)
-    static let mint = color(0x5EEAD4, 0x2DD4BF)            // light teal fill
-    static let apricotFill = color(0xF4A79C, 0xF87171)     // muted coral (recording/warning)
-    static let lavenderFill = color(0xB4C0D0, 0x94A3B8)    // slate blue
-    static let sky = color(0x99D5CF, 0x5EA8A1)             // muted teal
-    static let softGray = color(0xD5DAE1, 0x64748B)
-    static let cardShadow = color(0x182230, 0x000000).opacity(0.07)
+    // Earth-tone fills (badges/bars/icon squares); espresso icons sit on them.
+    static let deepNavy = Color(red: 0x2E/255, green: 0x25/255, blue: 0x20/255)   // espresso
+    static let indigo = Color(red: 0x3F/255, green: 0x32/255, blue: 0x2B/255)
+    static let mint = color(0xF0B996, 0xE68A5C)            // soft terracotta fill
+    static let apricotFill = color(0xF0A493, 0xF07167)     // vermilion tint (recording/warning)
+    static let lavenderFill = color(0xD8CCBE, 0xB5A89D)    // warm stone fill
+    static let sky = color(0xC98A3E, 0xC98A3E)             // warm ochre
+    static let softGray = color(0x7C6354, 0x9C8374)        // cocoa
+    static let cardShadow = color(0x2E2520, 0x000000).opacity(0.07)
     static let radius: CGFloat = 24
     static func categoryFill(_ category: String) -> Color {
         switch ExpenseCategory(stored: category) {
-        case .food, .cafe, .groceries, .shopping, .beauty, .giftEvent: mint
-        case .culture, .exercise, .medical, .education, .travel, .dues: lavenderFill
+        case .food, .cafe, .groceries, .shopping, .beauty, .giftEvent: accent
+        case .culture, .exercise, .medical, .education, .travel, .dues: income
         case .transport, .vehicle, .housing, .telecom, .insurance, .subscription: sky
         default: softGray
         }
     }
     static func categoryColor(_ category: String) -> Color {
         switch ExpenseCategory(stored: category) {
-        case .food, .cafe, .groceries, .shopping, .beauty, .giftEvent,
-             .transport, .vehicle, .housing, .telecom, .insurance, .subscription: accent
+        case .food, .cafe, .groceries, .shopping, .beauty, .giftEvent: accent
+        case .culture, .exercise, .medical, .education, .travel, .dues: income
         default: lavender
         }
     }
@@ -102,7 +102,7 @@ struct OwlHeroCard<Content: View>: View {
 /// Multi-colour capsule bar of category shares (mint · apricot · lavender · sky, cycling).
 struct CategoryStackBar: View {
     let shares: [(name: String, ratio: Double)]
-    private let palette = [AppStyle.accent, AppStyle.lavender, AppStyle.sky, AppStyle.softGray]
+    private let palette = [AppStyle.accent, AppStyle.income, AppStyle.sky, AppStyle.softGray]
     var body: some View {
         GeometryReader { geo in
             HStack(spacing: 2) {
@@ -121,7 +121,7 @@ struct CategoryStackBar: View {
         .accessibilityValue(shares.map { "\($0.name) \(Int(($0.ratio * 100).rounded()))%" }.joined(separator: ", "))
     }
     static func color(at index: Int) -> Color {
-        [AppStyle.accent, AppStyle.lavender, AppStyle.sky, AppStyle.softGray][index % 4]
+        [AppStyle.accent, AppStyle.income, AppStyle.sky, AppStyle.softGray][index % 4]
     }
 }
 
