@@ -21,60 +21,91 @@ struct BudgetRecurringView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    ForEach(budgets.sorted { $0.key.rawValue < $1.key.rawValue }, id: \.key) { item in
-                        LabeledContent(item.key.rawValue, value: currencyText(item.value))
-                    }.onDelete { offsets in
-                        let keys = budgets.sorted { $0.key.rawValue < $1.key.rawValue }.map(\.key)
-                        for i in offsets { budgetStore.remove(keys[i]) }
-                        reload()
-                    }
-                    Picker("카테고리", selection: $budgetCategory) {
-                        ForEach(ExpenseCategory.categories(for: .expense)) { Text($0.rawValue).tag($0) }
-                    }
-                    TextField("월 예산 (원)", text: $budgetAmount).keyboardType(.numberPad)
-                    Button("예산 저장") {
-                        guard let value = DraftValidation.amount(from: budgetAmount) else { message = "금액을 숫자로 입력해 주세요."; return }
-                        budgetStore.set(value, for: budgetCategory); budgetAmount = ""; reload()
-                    }
-                } header: { BrandSectionHeader(title: "카테고리별 월 예산", systemImage: "chart.pie.fill") } footer: { Text("80% 이상 쓰면 내역 화면에 알려 드려요. 밀어서 삭제할 수 있어요.") }
-
-                Section {
-                    ForEach(recurring) { item in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(item.memo).font(.body.weight(.medium))
-                            Text("매달 \(item.dayOfMonth)일 · \(item.category.rawValue) · \(currencyText(item.amount))")
-                                .font(.caption).foregroundStyle(.secondary)
-                            if item.lastAppliedMonth == RecurringStore.monthKey(.now) {
-                                Text("이번 달 등록됨").font(.caption2).foregroundStyle(AppStyle.accent)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        BrandSectionHeader(title: "카테고리별 월 예산", systemImage: "chart.pie.fill")
+                        LedgerCard {
+                            VStack(alignment: .leading, spacing: 14) {
+                                if budgets.isEmpty {
+                                    Text("아직 등록한 예산이 없어요").font(.subheadline).foregroundStyle(.secondary)
+                                }
+                                ForEach(budgets.sorted { $0.key.rawValue < $1.key.rawValue }, id: \.key) { item in
+                                    HStack(spacing: 12) {
+                                        CategoryBadge(category: item.key.rawValue)
+                                        Text(item.key.rawValue).font(.body.weight(.medium))
+                                        Spacer(minLength: 8)
+                                        Text(currencyText(item.value)).font(.owlAmount(.callout)).monospacedDigit()
+                                        deleteButton("\(item.key.rawValue) 예산 삭제") { budgetStore.remove(item.key); reload() }
+                                    }
+                                }
+                                Divider()
+                                Picker("카테고리", selection: $budgetCategory) {
+                                    ForEach(ExpenseCategory.categories(for: .expense)) { Label($0.rawValue, systemImage: $0.icon).tag($0) }
+                                }.tint(AppStyle.accent)
+                                amountField("월 예산", text: $budgetAmount)
+                                Button("예산 저장") {
+                                    guard let value = DraftValidation.amount(from: budgetAmount) else { message = "금액을 숫자로 입력해 주세요."; return }
+                                    budgetStore.set(value, for: budgetCategory); budgetAmount = ""; reload()
+                                }.buttonStyle(OwlPrimaryButtonStyle())
                             }
-                        }.fixedSize(horizontal: false, vertical: true)
-                    }.onDelete { offsets in
-                        for i in offsets { recurringStore.remove(id: recurring[i].id) }
-                        reload()
-                    }
-                    TextField("메모 (예: 월세)", text: $memo)
-                    TextField("금액 (원)", text: $amount).keyboardType(.numberPad)
-                    Picker("카테고리", selection: $category) {
-                        ForEach(ExpenseCategory.categories(for: .expense)) { Text($0.rawValue).tag($0) }
-                    }
-                    Stepper("매달 \(day)일", value: $day, in: 1...31)
-                    Button("고정비 추가") {
-                        guard let value = DraftValidation.amount(from: amount),
-                              recurringStore.add(RecurringExpense(memo: memo.trimmingCharacters(in: .whitespacesAndNewlines),
-                                                                  amount: value, category: category, dayOfMonth: day)) else {
-                            message = "메모와 금액을 확인해 주세요."; return
                         }
-                        memo = ""; amount = ""; reload()
+                        footnote("80% 이상 쓰면 내역 화면에 알려 드려요.")
                     }
-                    if !pending.isEmpty {
-                        Button("이번 달 미등록 고정비 \(pending.count)건 등록") { applyPending() }.bold()
+                    VStack(alignment: .leading, spacing: 8) {
+                        BrandSectionHeader(title: "매달 고정비", systemImage: "calendar.badge.clock", tint: AppStyle.lavender)
+                        LedgerCard {
+                            VStack(alignment: .leading, spacing: 14) {
+                                if recurring.isEmpty {
+                                    Text("아직 등록한 고정비가 없어요").font(.subheadline).foregroundStyle(.secondary)
+                                }
+                                ForEach(recurring) { item in
+                                    HStack(alignment: .top, spacing: 12) {
+                                        CategoryBadge(category: item.category.rawValue)
+                                        VStack(alignment: .leading, spacing: 3) {
+                                            Text(item.memo).font(.body.weight(.medium))
+                                            Text("매달 \(item.dayOfMonth)일 · \(item.category.rawValue)").font(.caption).foregroundStyle(.secondary)
+                                            if item.lastAppliedMonth == RecurringStore.monthKey(.now) {
+                                                Text("이번 달 등록됨").font(.caption2.weight(.semibold)).foregroundStyle(AppStyle.income)
+                                            }
+                                        }.fixedSize(horizontal: false, vertical: true)
+                                        Spacer(minLength: 8)
+                                        Text(currencyText(item.amount)).font(.owlAmount(.callout)).monospacedDigit()
+                                        deleteButton("\(item.memo) 고정비 삭제") { recurringStore.remove(id: item.id); reload() }
+                                    }
+                                }
+                                if !pending.isEmpty {
+                                    Button { applyPending() } label: {
+                                        Label("이번 달 미등록 고정비 \(pending.count)건 등록", systemImage: "checkmark.circle.fill")
+                                            .font(.subheadline.weight(.bold)).frame(maxWidth: .infinity, minHeight: 44)
+                                            .foregroundStyle(AppStyle.accent)
+                                            .background(AppStyle.mintSurface, in: Capsule())
+                                    }.buttonStyle(.plain)
+                                }
+                                Divider()
+                                TextField("메모 (예: 월세)", text: $memo).modifier(InputDock())
+                                amountField("금액", text: $amount)
+                                Picker("카테고리", selection: $category) {
+                                    ForEach(ExpenseCategory.categories(for: .expense)) { Label($0.rawValue, systemImage: $0.icon).tag($0) }
+                                }.tint(AppStyle.accent)
+                                Stepper("결제일 매달 \(day)일", value: $day, in: 1...31)
+                                Button("고정비 추가") {
+                                    guard let value = DraftValidation.amount(from: amount),
+                                          recurringStore.add(RecurringExpense(memo: memo.trimmingCharacters(in: .whitespacesAndNewlines),
+                                                                              amount: value, category: category, dayOfMonth: day)) else {
+                                        message = "메모와 금액을 확인해 주세요."; return
+                                    }
+                                    memo = ""; amount = ""; reload()
+                                }.buttonStyle(OwlPrimaryButtonStyle())
+                            }
+                        }
+                        footnote("31일처럼 없는 날짜는 그 달 마지막 날로 등록해요. 같은 달에는 한 번만 등록돼요.")
                     }
-                } header: { BrandSectionHeader(title: "매달 고정비", systemImage: "calendar.badge.clock", tint: AppStyle.lavender) } footer: { Text("31일처럼 없는 날짜는 그 달 마지막 날로 등록해요. 같은 달에는 한 번만 등록돼요.") }
+                }.padding(16)
             }
-            .scrollContentBackground(.hidden).background(AppStyle.canvas)
-            .listRowBackground(AppStyle.surface)
+            .scrollDismissesKeyboard(.interactively)
+            .background(AppStyle.canvas.ignoresSafeArea())
+            .keyboardDismissToolbar()
             .navigationTitle("예산 · 고정비").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("닫기") { dismiss() } } }
             .alert("확인", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
@@ -85,6 +116,24 @@ struct BudgetRecurringView: View {
     }
 
     private func reload() { budgets = budgetStore.budgets; recurring = recurringStore.items }
+
+    private func deleteButton(_ label: String, action: @escaping () -> Void) -> some View {
+        Button(role: .destructive, action: action) {
+            Image(systemName: "trash").font(.subheadline).foregroundStyle(AppStyle.apricot)
+                .frame(width: 44, height: 44)
+        }.buttonStyle(.plain).accessibilityLabel(label)
+    }
+    private func amountField(_ title: String, text: Binding<String>) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            TextField(title, text: text).keyboardType(.numberPad).font(.owlAmount(.title3)).monospacedDigit()
+                .accessibilityLabel("\(title) 원")
+            Text("원").foregroundStyle(.secondary)
+        }.modifier(InputDock())
+    }
+    private func footnote(_ text: String) -> some View {
+        Text(text).font(.caption).foregroundStyle(.secondary).padding(.horizontal, 6)
+            .fixedSize(horizontal: false, vertical: true)
+    }
 
     private func applyPending() {
         let now = Date.now, items = pending
