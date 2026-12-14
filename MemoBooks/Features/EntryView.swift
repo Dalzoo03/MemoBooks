@@ -127,7 +127,7 @@ struct EntryView: View {
             if !watchInbox.notes.isEmpty { watchNotes }
             if embedded { compactInputCard } else { inputCard }
             if !embedded && !showPreview && !suggestions.isEmpty { suggestionChips }
-            if embedded, let errorMessage {
+            if embedded || showPreview, let errorMessage {  // standalone: inline banner sits in inputCard only while !showPreview
                 Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
                     .font(.subheadline).foregroundStyle(.red).padding(14)
                     .background(.red.opacity(0.06), in: RoundedRectangle(cornerRadius: 16))
