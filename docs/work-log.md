@@ -264,3 +264,14 @@
   - **앱 아이콘**: iOS·Watch 모두 알파 채널 없는 1024×1024 PNG 유효 확인
   - **Must fix**: 0건 (큰 글씨 달력 9pt·Top 5 가로 배치는 비차단 개선 후보)
   - **미검증**: 실기기 화면 QA 및 실기기 Apple Intelligence 추론
+
+---
+
+## 2026-12-15 — 100% 온디바이스 전환 + AI 정리 안정화 + 커스텀 폼/히어로 폴리싱 (`feat/ondevice-only-and-ai-fix`)
+- **담당자**: Claude (`ctx_4963570c44cf`, `ctx_4fc34585e96f`) → Codex (`ctx_d5bea314006d`, `ctx_bab015e5e9cc`, 원본 보고서 `/tmp/owl-714-review.md`)
+- **커밋**: `171afdb` (로컬 서버 완전 제거 + `AI로 정리하기` 안정화) → `6aaeed7` (합계 히어로 카드 + 커스텀 `ExpenseEditor`/`BudgetRecurringView`) → `7147ff0` (`showPreview` 오류 배너 노출 수정)
+- **검증 수치**:
+  - 서버/로컬 네트워크 잔존: `git grep` **0건** (`NSAllowsLocalNetworking` 제거 완료)
+  - 빌드: iOS `MemoBooks` + Watch `MemoBooksWatch` **PASS 2 / FAIL 0 / SKIP 0**
+  - 로직 테스트: `Tools/check.sh` **PASS 8/8 runner** (명시 집계 **156/156 checks**)
+  - 실기기 검증: 병합 후 사용자 직접 검증 예정

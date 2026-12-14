@@ -155,29 +155,55 @@ struct ExpenseEditor: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Picker("유형", selection: $kind) {
-                    ForEach(TransactionKind.allCases) { Text($0.title).tag($0) }
-                }.pickerStyle(.segmented)
-                    .onChange(of: kind) { _, value in
-                        if ExpenseCategory(rawValue: category)?.kind != value { category = ExpenseCategory.fallback(for: value).rawValue }
+            ScrollView {
+                LedgerCard {
+                    VStack(alignment: .leading, spacing: 18) {
+                        KindToggle(kind: $kind)
+                            .onChange(of: kind) { _, value in
+                                if ExpenseCategory(rawValue: category)?.kind != value { category = ExpenseCategory.fallback(for: value).rawValue }
+                            }
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("금액").font(.caption).foregroundStyle(.secondary)
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                TextField("0", text: $amount).keyboardType(.numberPad)
+                                    .font(.owlAmount(.largeTitle)).monospacedDigit()
+                                    .foregroundStyle(kind == .income ? AppStyle.income : AppStyle.apricot)
+                                    .accessibilityLabel("금액 원")
+                                Text("원").font(.title3.weight(.semibold)).foregroundStyle(.secondary)
+                            }.modifier(InputDock())
+                            if DraftValidation.amount(from: amount) == nil {
+                                Text("0원 초과, 1조 원 이하로 입력해 주세요").font(.caption).foregroundStyle(AppStyle.apricot)
+                            }
+                        }
+                        HStack(spacing: 12) {
+                            CategoryBadge(category: category)
+                            Picker("카테고리", selection: $category) {
+                                ForEach(ExpenseCategory.categories(for: kind)) { Label($0.rawValue, systemImage: $0.icon).tag($0.rawValue) }
+                            }.tint(AppStyle.accent)
+                            Spacer(minLength: 0)
+                        }
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("메모").font(.caption).foregroundStyle(.secondary)
+                            TextField("메모", text: $memo, axis: .vertical).lineLimit(1...3)
+                                .accessibilityLabel("거래 메모").modifier(InputDock())
+                        }
+                        DatePicker("날짜", selection: $date, in: Date(timeIntervalSince1970: 0)...Date(timeIntervalSince1970: 32_503_680_000), displayedComponents: .date)
+                            .tint(AppStyle.accent)
+                        if let error {
+                            Label(error, systemImage: "exclamationmark.triangle.fill").font(.subheadline).foregroundStyle(AppStyle.apricot)
+                        }
+                        Button("변경 저장") { save() }
+                            .buttonStyle(OwlPrimaryButtonStyle())
+                            .disabled(DraftValidation.amount(from: amount) == nil || memo.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || memo.count > 500)
                     }
-                TextField("금액 (원)", text: $amount).keyboardType(.numberPad)
-                TextField("메모", text: $memo)
-                Picker("카테고리", selection: $category) {
-                    ForEach(ExpenseCategory.categories(for: kind)) { Text($0.rawValue).tag($0.rawValue) }
-                }
-                DatePicker("날짜", selection: $date, in: Date(timeIntervalSince1970: 0)...Date(timeIntervalSince1970: 32_503_680_000), displayedComponents: .date)
-                if let error { Text(error).foregroundStyle(.red) }
+                }.padding(16)
             }
-            .scrollContentBackground(.hidden).background(AppStyle.canvas)
+            .scrollDismissesKeyboard(.interactively)
+            .background(AppStyle.canvas.ignoresSafeArea())
+            .keyboardDismissToolbar()
             .navigationTitle("기록 수정").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("취소") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("저장") { save() }
-                        .disabled(DraftValidation.amount(from: amount) == nil || memo.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || memo.count > 500)
-                }
             }
         }
     }
@@ -240,6 +266,13 @@ struct CalendarView: View {
                                 .background(AppStyle.mintSurface, in: Capsule())
                         }
                         OwlHeroCard(showsMark: false) {
+                            let net = income - total
+                            Text("이번 달 합계").font(.caption).opacity(0.85)
+                            Text((net >= 0 ? "+" : "-") + won(abs(net))).font(.owlAmount(.title)).monospacedDigit()
+                                .foregroundStyle(net >= 0 ? AppStyle.incomeOnDark : AppStyle.expenseOnDark)
+                                .lineLimit(1).minimumScaleFactor(0.6)
+                                .accessibilityLabel("이번 달 합계 \(net >= 0 ? "플러스" : "마이너스") \(won(abs(net)))")
+                            Divider().overlay(Color.white.opacity(0.3)).padding(.vertical, 6)
                             ViewThatFits(in: .horizontal) {
                                 HStack(spacing: 12) { monthlyTotals }
                                 VStack(alignment: .leading, spacing: 8) { monthlyTotals }
@@ -307,13 +340,13 @@ struct CalendarView: View {
     private var monthlyTotals: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("이번 달 지출").font(.caption).opacity(0.85)
-            Text(won(total)).font(.owlAmount(.title)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+            Text(won(total)).font(.owlAmount(.title3)).monospacedDigit().foregroundStyle(AppStyle.expenseOnDark)
+                .lineLimit(1).minimumScaleFactor(0.75)
         }.frame(maxWidth: .infinity, alignment: .leading)
-        Divider().overlay(Color.white.opacity(0.4))
         VStack(alignment: .leading, spacing: 4) {
             Text("이번 달 수입").font(.caption).opacity(0.85)
-            Text(won(income)).font(.owlAmount(.title3)).monospacedDigit().foregroundStyle(Color(red: 0x9C/255, green: 0xC9/255, blue: 0xA8/255))
-                .lineLimit(1).minimumScaleFactor(0.6)
+            Text(won(income)).font(.owlAmount(.title3)).monospacedDigit().foregroundStyle(AppStyle.incomeOnDark)
+                .lineLimit(1).minimumScaleFactor(0.75)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
 

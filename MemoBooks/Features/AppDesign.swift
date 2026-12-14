@@ -327,3 +327,60 @@ struct InputDock: ViewModifier {
             .shadow(color: AppStyle.mint.opacity(0.12), radius: 8, y: 2)
     }
 }
+
+extension AppStyle {
+    /// Calendar expense/income hues, in their readable variant on the dark espresso hero.
+    static let expenseOnDark = Color(red: 0xF0/255, green: 0x71/255, blue: 0x67/255)
+    static let incomeOnDark = Color(red: 0x7F/255, green: 0xB0/255, blue: 0x8C/255)
+}
+
+/// Full-width terracotta capsule CTA (white text ≥4.5:1 on primaryFill).
+struct OwlPrimaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { PrimaryPill(configuration: configuration) }
+    private struct PrimaryPill: View {
+        let configuration: Configuration
+        @Environment(\.isEnabled) private var isEnabled
+        var body: some View {
+            configuration.label.font(.headline)
+                .frame(maxWidth: .infinity, minHeight: 50)
+                .foregroundStyle(.white)
+                .background(AppStyle.primaryFill, in: Capsule())
+                .opacity(configuration.isPressed ? 0.8 : isEnabled ? 1 : 0.45)
+        }
+    }
+}
+
+/// 지출/수입 toggle pills: expense in vermilion, income in olive.
+struct KindToggle: View {
+    @Binding var kind: TransactionKind
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(TransactionKind.allCases) { item in
+                let selected = kind == item
+                let tint = item == .income ? AppStyle.income : AppStyle.apricot
+                Button { kind = item } label: {
+                    Text(item.title).font(.subheadline.weight(.bold))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .foregroundStyle(selected ? Color.white : tint)
+                        .background(selected ? tint : AppStyle.inset, in: Capsule())
+                }.buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+    }
+}
+
+extension View {
+    /// Keyboard toolbar with an icon button that dismisses the keyboard.
+    func keyboardDismissToolbar() -> some View {
+        toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button {
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                } label: { Image(systemName: "keyboard.chevron.compact.down") }
+                    .accessibilityLabel("키보드 닫기")
+            }
+        }
+    }
+}

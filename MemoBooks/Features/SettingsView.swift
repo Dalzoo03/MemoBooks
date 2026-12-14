@@ -19,8 +19,6 @@ struct SettingsView: View {
     @Environment(\.modelContext) private var context
     @Query private var records: [Expense]
     @AppStorage("lastBackupExport") private var lastBackup = 0.0
-    @AppStorage(ServerClassifier.enabledKey) private var serverEnabled = false
-    @AppStorage(ServerClassifier.urlKey) private var serverURL = ServerClassifier.defaultURL
     @State private var exportDocument = LedgerDocument(data: Data())
     @State private var exportType = UTType.json
     @State private var showExport = false
@@ -66,19 +64,6 @@ struct SettingsView: View {
                         if lastBackup > 0 {
                             LabeledContent("최근 JSON 백업", value: Date(timeIntervalSince1970: lastBackup).formatted(.dateTime.year().month().day()))
                                 .font(.caption).foregroundStyle(.secondary).padding(.vertical, 4)
-                        }
-                    }
-                    SettingsCard(title: "AI 분류 (실험)",
-                                 footer: serverEnabled
-                                    ? "‘AI 정리’ 시 입력 문장을 이 주소의 MemoBooks 분류 서버(POST /classify)로 보내요. 시뮬레이터는 http://localhost:8080, 실기기는 같은 Wi-Fi의 Mac 주소(예: http://192.168.0.10:8080)를 넣어 주세요."
-                                    : "꺼져 있으면 기기 내 AI만 사용하고 입력 내용을 외부로 보내지 않아요.") {
-                        Toggle(isOn: $serverEnabled) {
-                            SettingsRow(title: "로컬 서버로 카테고리 분류", icon: "server.rack", color: AppStyle.lavenderFill)
-                        }.tint(AppStyle.mint)
-                        if serverEnabled {
-                            TextField("서버 주소", text: $serverURL)
-                                .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                                .padding(12).background(AppStyle.canvas, in: RoundedRectangle(cornerRadius: 14))
                         }
                     }
                     SettingsCard(title: "도움말") {
@@ -195,7 +180,7 @@ struct SettingsView: View {
             }
             Section("저장과 이동") {
                 Text("거래는 이 기기의 앱 저장소에 보관해요. 자체 서버, 광고·분석 SDK, 계정이나 앱 자체 클라우드 동기화는 사용하지 않아요.")
-                Text("설정에서 ‘로컬 서버로 카테고리 분류’를 직접 켠 경우에만 ‘AI 정리’ 입력 문장을 사용자가 지정한 서버로 보내요. 기본값은 꺼짐이에요.")
+                Text("‘AI 정리’를 포함한 모든 분석은 기기 안에서만 이뤄지고 입력 문장을 어떤 서버로도 보내지 않아요.")
                 Text("워치 메모는 페어링된 iPhone으로 전달해요. 작성 중인 문장과 수신 대기 메모도 기기에 임시 보관해요.")
                 Text("JSON·CSV를 내보내면 사용자가 선택한 위치에 파일이 저장돼요. 기기를 바꾸거나 앱을 지우기 전 백업을 저장해 주세요. OS 기기 백업 여부는 기기 설정을 따라요.")
             }

@@ -1,3 +1,4 @@
+import FoundationModels
 import SwiftUI
 import SwiftData
 
@@ -28,8 +29,6 @@ struct EntryView: View {
     @AppStorage("entryDraft") private var input = ""
     @AppStorage("entryDraftReference") private var referenceTimestamp = Date.now.timeIntervalSince1970
     @AppStorage("entryWatchNoteID") private var loadedNoteID = ""
-    @AppStorage(ServerClassifier.enabledKey) private var serverEnabled = false
-    @AppStorage(ServerClassifier.urlKey) private var serverURL = ServerClassifier.defaultURL
     @State private var mustPickCategory = false
     @State private var service = ExpenseParsingService()
     @State private var status = ModelStatus(isAvailable: false, message: "AI 상태 확인 중")
@@ -53,7 +52,7 @@ struct EntryView: View {
 
     private let examples = ["점심 김치찌개 9000원", "어제 커피 4500원", "용돈 10만원 받음"]
     private var busy: Bool { isLoading || voice.isRecording || voice.isStarting }
-    private var aiReady: Bool { status.isAvailable || serverEnabled }
+    private var aiReady: Bool { status.isAvailable }
     private var canSave: Bool {
         !mustPickCategory && DraftValidation.amount(from: amount) != nil && !memo.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && memo.count <= 500
     }
@@ -88,6 +87,7 @@ struct EntryView: View {
             }
         }
         .onAppear { status = service.status }
+        .task { status = service.status }   // refresh reliably when presented as a bottom sheet
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { status = service.status }
             if phase == .background { voice.stop() }
@@ -127,7 +127,7 @@ struct EntryView: View {
             if !watchInbox.notes.isEmpty { watchNotes }
             if embedded { compactInputCard } else { inputCard }
             if !embedded && !showPreview && !suggestions.isEmpty { suggestionChips }
-            if let errorMessage {
+            if embedded || showPreview, let errorMessage {  // standalone: inline banner sits in inputCard only while !showPreview
                 Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
                     .font(.subheadline).foregroundStyle(.red).padding(14)
                     .background(.red.opacity(0.06), in: RoundedRectangle(cornerRadius: 16))
@@ -138,10 +138,9 @@ struct EntryView: View {
                 Label("저장했어요. 달력과 내역에 반영했어요", systemImage: "checkmark.circle.fill")
                     .font(.subheadline.weight(.medium)).foregroundStyle(AppStyle.income)
             }
-            if !aiReady { availabilityCard }
+            if embedded && !aiReady { availabilityCard }
             if !embedded {
-                Label(serverEnabled ? "분류를 위해 입력 내용을 설정한 로컬 서버로 보내요" : "입력 내용은 서버로 전송하지 않아요",
-                      systemImage: serverEnabled ? "server.rack" : "lock.shield")
+                Label("입력 내용은 서버로 전송하지 않아요", systemImage: "lock.shield")
                     .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity)
             }
         }
@@ -241,10 +240,7 @@ struct EntryView: View {
                 HStack {
                     Label("한 줄 기록", systemImage: "square.and.pencil").font(.headline)
                     Spacer()
-                    if serverEnabled {
-                        Label("로컬 서버 AI", systemImage: "server.rack")
-                            .font(.caption2.weight(.medium)).foregroundStyle(AppStyle.accent)
-                    } else if status.isAvailable {
+                    if status.isAvailable {
                         Label("기기 내 AI", systemImage: "checkmark.shield.fill")
                             .font(.caption2.weight(.medium)).foregroundStyle(AppStyle.accent)
                     }
@@ -269,6 +265,21 @@ struct EntryView: View {
                             Button("취소") { cancel() }.font(.subheadline)
                         }.padding(.vertical, 10)
                     } else {
+                        // Why the AI button is disabled or failed, right above it.
+                        if !aiReady {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Label(status.message, systemImage: "info.circle").font(.subheadline)
+                                Button("AI 상태 다시 확인") { status = service.status }.font(.caption.weight(.semibold))
+                            }.padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                                .background(AppStyle.mintSurface, in: RoundedRectangle(cornerRadius: 14))
+                        }
+                        if let errorMessage {
+                            Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
+                                .font(.subheadline).foregroundStyle(AppStyle.apricot).padding(12)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(AppStyle.apricotSurface, in: RoundedRectangle(cornerRadius: 14))
+                                .accessibilityLabel("오류: \(errorMessage)")
+                        }
                         Button(action: analyze) {
                             Label("AI로 정리하기", systemImage: "sparkles").font(.headline).padding(.vertical, 4)
                         }.buttonStyle(OwlGradientButtonStyle())
@@ -500,11 +511,6 @@ struct EntryView: View {
         mustPickCategory = false
         request = Task { @MainActor in
             do {
-                if serverEnabled {
-                    try await applyServerClassification(original, today: today, id: id)
-                    if requestID == id { isLoading = false; request = nil }
-                    return
-                }
                 let result = try await service.parse(original, today: today, userExamples: personalExamples)
                 guard requestID == id, !Task.isCancelled else { return }
                 amount = String(result.amount)
@@ -515,7 +521,7 @@ struct EntryView: View {
                 guard requestID == id, !Task.isCancelled else { return }
                 // Amount is known but the model is unsure (unknown item, mixed purchase, possible transfer):
                 // show the draft and ask the user to choose instead of failing.
-                guard case ParsingError.needsReview = error, !serverEnabled, let hinted = InputHints.amount(in: original) else {
+                guard Self.isReviewable(error), let hinted = InputHints.amount(in: original) else {
                     errorMessage = "정리하지 못했어요. \(error.localizedDescription) 직접 입력도 가능해요."
                     if requestID == id { isLoading = false; request = nil }
                     return
@@ -529,28 +535,11 @@ struct EntryView: View {
             if requestID == id { isLoading = false; request = nil }
         }
     }
-    // Server decides category/decision; amount, memo and date come from the on-device draft
-    // when available, otherwise from deterministic hints the user confirms in the preview.
-    private func applyServerClassification(_ text: String, today: Date, id: UUID) async throws {
-        let decision = try await ServerClassifier.classify(text, baseURL: serverURL)
-        guard requestID == id, !Task.isCancelled else { return }
-        switch decision {
-        case .notExpense:
-            errorMessage = "가계부에 기록할 거래가 아니에요(질문·요청 등). 저장하지 않았어요."
-        case .outOfScope:
-            errorMessage = "지출 기록이 아니에요(수입·이체·환불 등). 수입이라면 '직접 입력'에서 유형을 수입으로 골라 주세요."
-        case .classified, .needsReview:
-            let local = status.isAvailable ? try? await service.parse(text, today: today, userExamples: personalExamples) : nil
-            guard requestID == id, !Task.isCancelled else { return }
-            amount = local.map { String($0.amount) } ?? InputHints.amount(in: text).map(String.init) ?? ""
-            memo = local?.draft.memo ?? text.trimmingCharacters(in: .whitespacesAndNewlines)
-            date = local?.date ?? ((try? InputHints.date(in: text, today: today)) ?? nil) ?? today
-            kind = .expense
-            if case .classified(let value) = decision { category = value } else { category = .other }
-            wasAI = true; showPreview = true
-            mustPickCategory = decision == .needsReview
-            aiCategory = mustPickCategory ? nil : category; aiInput = text
-        }
+    /// Errors that still allow a draft with a user-picked category when the amount is known.
+    private static func isReviewable(_ error: Error) -> Bool {
+        if case ParsingError.needsReview = error { return true }
+        if case LanguageModelSession.GenerationError.guardrailViolation = error { return true }
+        return false
     }
     private func cancel() { requestID = nil; request?.cancel(); request = nil; isLoading = false }
     private func openManual() {

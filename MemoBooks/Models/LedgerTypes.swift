@@ -97,32 +97,6 @@ enum ExpenseCategory: String, CaseIterable, Identifiable {
     }
 }
 
-/// Decision from POST /classify on the Spring AI backend (backend/).
-enum ServerClassification: Equatable {
-    case classified(ExpenseCategory)
-    case needsReview
-    case notExpense
-    case outOfScope
-
-    private struct Body: Decodable {
-        let decision: String
-        let category_id: String?
-    }
-
-    /// Anything unexpected (bad JSON, unknown decision/ID, income category) is treated as needsReview.
-    static func decode(_ data: Data) -> Self {
-        guard let body = try? JSONDecoder().decode(Body.self, from: data) else { return .needsReview }
-        switch body.decision {
-        case "classified":
-            guard let id = body.category_id, let category = ExpenseCategory(serverID: id) else { return .needsReview }
-            return .classified(category)
-        case "not_expense": return .notExpense
-        case "out_of_scope": return .outOfScope
-        default: return .needsReview
-        }
-    }
-}
-
 struct BackupRecord: Codable, Identifiable, Equatable, Sendable {
     let id: UUID
     let amount: Int

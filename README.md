@@ -10,7 +10,7 @@
 입력할 때마다 금액·날짜·분류를 고르는 수고를 줄이기 위해 만든 iPhone·Apple Watch 앱입니다. 앱 화면 이름은 **OwlLog**, Xcode 프로젝트와 저장소 이름은 **MemoBooks**입니다.
 거래 해석은 Apple의 온디바이스 모델로 수행하고, 확인한 기록은 SwiftData로 기기에 저장합니다.
 기본 상태에서는 서버·계정·외부 AI API 없이 100% 기기 안에서 동작하며, AI를 사용할 수 없는 기기에서도 직접 입력할 수 있습니다.
-비교 실험용으로 설정에서 직접 켜는 **로컬 Spring AI 분류 서버** 토글이 있으며 기본값은 꺼짐입니다. [backend/README.md](backend/README.md)
+iOS 앱에는 로컬 서버 토글이 없으며 네트워크 예외(`NSAllowsLocalNetworking`) 없이 100% 순수 온디바이스로 동작합니다. `backend/`의 Spring AI 서버는 앱과 연결되지 않은 오프라인 정확도 비교 기준점 기록입니다. [backend/README.md](backend/README.md)
 
 
 
@@ -90,7 +90,7 @@ Watch는 분석 요청 전에 메모를 별도 파일에 원자적으로 저장�
 | 거래 해석 | Foundation Models · `SystemLanguageModel(.general)`, `@Generable`, `@Guide` |
 | 분류 보조 | 온디바이스 TF-IDF RAG(`CategoryRetriever`, 번들 835건 + 최근 거래 200건 개인화) |
 | 소비분석 | `SpendingSummary` 결정론적 집계 + Foundation Models 자연어 코멘트 |
-| 기준점 서버(선택) | Spring AI 분류 서버 `backend/`, 기본 꺼짐 · 실험 비교용 ([케이스 스터디](docs/PORTFOLIO_CASE_STUDY.md)) |
+| 기준점 서버(오프라인) | Spring AI 분류 서버 `backend/`, 앱과 연결 없음 · 정확도 비교 기록용 ([케이스 스터디](docs/PORTFOLIO_CASE_STUDY.md)) |
 | 음성 | Speech · AVFoundation, 기기 내 한국어 인식만 허용 |
 | Watch 전송 | WatchConnectivity · `sendMessage` 요청·응답, 이전 메모는 `transferUserInfo` |
 | 검증 | Swift 실행 검사, 실제 SwiftData 저장소 이전·복원 검사, GitHub Actions |
@@ -104,7 +104,7 @@ MemoBooks/
 WatchApp/           Watch 입력·확인 UI, 요청·응답, 대기 메모 보관
 Shared/             양쪽 앱이 사용하는 요청·응답·거래 초안
 Tests/              로직·Watch 발신함·저장소·RAG·소비 집계·AI 평가
-backend/            Spring AI 기준점 분류 서버(선택, 기본 미사용)
+backend/            Spring AI 기준점 분류 서버(오프라인 비교 기록, 앱 미연결)
 datasets/           카테고리 분류 데이터셋(v0.2, 학습·독립 평가 분리)
 experiments/        분류 실험 기록과 결과
 Tools/check.sh      한 번에 실행하는 로컬 검사
