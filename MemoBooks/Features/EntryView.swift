@@ -5,11 +5,14 @@ struct EntryView: View {
     var embedded = false
     var entryDate: Date? = nil
     var onPreview: () -> Void = {}
+    /// Set when presented as the home "+" bottom sheet: shows a close button.
+    var onClose: (() -> Void)? = nil
 
-    init(embedded: Bool = false, entryDate: Date? = nil, onPreview: @escaping () -> Void = {}) {
+    init(embedded: Bool = false, entryDate: Date? = nil, onPreview: @escaping () -> Void = {}, onClose: (() -> Void)? = nil) {
         self.embedded = embedded
         self.entryDate = entryDate
         self.onPreview = onPreview
+        self.onClose = onClose
         var descriptor = FetchDescriptor<Expense>(sortBy: [SortDescriptor(\Expense.date, order: .reverse),
                                                                   SortDescriptor(\Expense.createdAt, order: .reverse)])
         descriptor.fetchLimit = 200  // UI shows prefix(3); personal RAG uses all 200
@@ -68,12 +71,21 @@ struct EntryView: View {
                     }
                     .background(AppStyle.canvas)
                     .navigationTitle("기록하기").navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        if let onClose {
+                            ToolbarItem(placement: .cancellationAction) { Button("닫기", action: onClose) }
+                        }
+                    }
                     .scrollDismissesKeyboard(.interactively)
                 }
             }
         }
         .toolbar {
-            ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("완료") { inputFocused = false } }
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button { inputFocused = false; dismissKeyboard() } label: { Image(systemName: "keyboard.chevron.compact.down") }
+                    .accessibilityLabel("키보드 닫기")
+            }
         }
         .onAppear { status = service.status }
         .onChange(of: scenePhase) { _, phase in
@@ -114,6 +126,7 @@ struct EntryView: View {
             if !embedded { header }
             if !watchInbox.notes.isEmpty { watchNotes }
             if embedded { compactInputCard } else { inputCard }
+            if !embedded && !showPreview && !suggestions.isEmpty { suggestionChips }
             if let errorMessage {
                 Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
                     .font(.subheadline).foregroundStyle(.red).padding(14)
@@ -310,7 +323,97 @@ struct EntryView: View {
         }
     }
 
+    /// Top 6 frequent (memo, latest amount, category) expense combos from the latest 200 records.
+    private var suggestions: [(memo: String, amount: Int, category: ExpenseCategory)] {
+        var counts: [String: (count: Int, amount: Int, category: String, order: Int)] = [:]
+        for (i, r) in recentRecords.prefix(200).enumerated() where r.kind == .expense {
+            let memo = r.memo.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !memo.isEmpty, memo.count <= 30 else { continue }
+            if let c = counts[memo] { counts[memo]!.count = c.count + 1 }   // records are newest-first: keep latest amount
+            else { counts[memo] = (1, r.amount, r.category, i) }
+        }
+        return counts.sorted { $0.value.count != $1.value.count ? $0.value.count > $1.value.count : $0.value.order < $1.value.order }
+            .prefix(6)
+            .map { (memo: $0.key, amount: $0.value.amount, category: ExpenseCategory(stored: $0.value.category) ?? .other) }
+    }
+
+    private var suggestionChips: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("자주 쓰는 기록").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(suggestions, id: \.memo) { item in
+                        Button { applySuggestion(item) } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: item.category.icon).foregroundStyle(AppStyle.categoryColor(item.category.rawValue))
+                                    .accessibilityHidden(true)
+                                Text("\(item.memo) · \(item.amount.formatted())원").monospacedDigit()
+                            }
+                            .font(.subheadline.weight(.medium)).padding(.horizontal, 14).frame(minHeight: 44)
+                            .background(AppStyle.surface, in: Capsule())
+                            .overlay(Capsule().stroke(AppStyle.outline.opacity(0.6), lineWidth: 0.75))
+                        }.buttonStyle(.plain).disabled(busy)
+                            .accessibilityHint("금액과 분류를 채운 입력 폼을 열어요")
+                    }
+                }
+            }
+        }
+    }
+
+    /// One tap opens the manual form already filled; a second tap ("저장하기") saves.
+    private func applySuggestion(_ item: (memo: String, amount: Int, category: ExpenseCategory)) {
+        saved = false; errorMessage = nil; mustPickCategory = false
+        kind = .expense; category = item.category; amount = String(item.amount); memo = item.memo
+        date = DraftValidation.entryReferenceDate(watchNoteID: loadedNoteID, timestamp: referenceTimestamp, selectedDate: entryDate)
+        wasAI = false; aiCategory = nil; aiInput = nil; showPreview = true
+    }
+
+    private func dismissKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+
+    @ViewBuilder
     private var preview: some View {
+        if wasAI { aiPreview } else { manualForm }
+    }
+
+    /// Dedicated manual-entry form (no AI review copy).
+    private var manualForm: some View {
+        LedgerCard {
+            VStack(alignment: .leading, spacing: 18) {
+                Label("직접 입력", systemImage: "square.and.pencil").font(.title3.bold())
+                Picker("유형", selection: $kind) {
+                    ForEach(TransactionKind.allCases) { Text($0.title).tag($0) }
+                }.pickerStyle(.segmented)
+                    .onChange(of: kind) { _, new in if category.kind != new { category = .fallback(for: new) } }
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("금액").font(.caption).foregroundStyle(.secondary)
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        TextField("0", text: $amount).keyboardType(.numberPad)
+                            .font(.owlAmount(.largeTitle)).monospacedDigit()
+                            .accessibilityLabel("금액 원")
+                        Text("원").font(.title3.weight(.semibold)).foregroundStyle(.secondary)
+                    }
+                    if !amount.isEmpty && DraftValidation.amount(from: amount) == nil {
+                        Text("0원 초과, 1조 원 이하로 입력해 주세요").font(.caption).foregroundStyle(.red)
+                    }
+                }
+                Divider()
+                Picker("분류", selection: $category) {
+                    ForEach(ExpenseCategory.categories(for: kind)) { Label($0.rawValue, systemImage: $0.icon).tag($0) }
+                }
+                TextField("메모 (예: 점심 김치찌개)", text: $memo).accessibilityLabel("거래 메모")
+                DatePicker("날짜", selection: $date, in: Date(timeIntervalSince1970: 0)...Date(timeIntervalSince1970: 32_503_680_000), displayedComponents: .date)
+                Button("저장하기", action: save)
+                    .font(.headline).frame(maxWidth: .infinity).buttonStyle(.borderedProminent).controlSize(.large)
+                    .tint(AppStyle.primaryFill).disabled(!canSave)
+                Button("취소") { showPreview = false; errorMessage = nil }
+                    .font(.subheadline).frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    private var aiPreview: some View {
         LedgerCard {
             VStack(alignment: .leading, spacing: 18) {
                 Label("이렇게 기록할까요?", systemImage: "checkmark.circle").font(.title3.bold())

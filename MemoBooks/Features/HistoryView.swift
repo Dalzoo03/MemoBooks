@@ -12,7 +12,6 @@ struct HistoryView: View {
     @State private var category = "전체"
     @State private var kindFilter = "전체"
     @State private var editing: Expense?
-    @State private var showInsight = false
     @State private var deleting: Expense?
     @State private var error: String?
 
@@ -109,12 +108,6 @@ struct HistoryView: View {
             .font(.subheadline)
             .navigationTitle("내역").navigationBarTitleDisplayMode(.inline)
             .sheet(item: $editing) { ExpenseEditor(expense: $0) }
-            .sheet(isPresented: $showInsight) { SpendingInsightView() }
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button { showInsight = true } label: { Label("AI 소비분석", systemImage: "sparkles") }
-                }
-            }
             .confirmationDialog("이 지출을 삭제할까요?", isPresented: Binding(
                 get: { deleting != nil }, set: { if !$0 { deleting = nil } }
             ), titleVisibility: .visible) {
@@ -216,9 +209,7 @@ struct CalendarView: View {
     @State private var month = Calendar.current.dateInterval(of: .month, for: .now)!.start
     @State private var selected = Calendar.current.startOfDay(for: .now)
     @State private var editing: Expense?
-    @State private var showBudget = false
-    @State private var budgetInput = ""
-    @AppStorage("monthlyExpenseBudget") private var budget = 0
+    @State private var showEntry = false
     private let calendar = Calendar.current
 
     private var monthly: [Expense] {
@@ -233,12 +224,6 @@ struct CalendarView: View {
     private var selectedExpenses: [Expense] {
         monthly.filter { calendar.isDate($0.date, inSameDayAs: selected) }
     }
-    private var categories: [(name: String, amount: Int)] {
-        Dictionary(grouping: monthly.filter { $0.kind == .expense }, by: \.category)
-            .map { (name: $0.key, amount: $0.value.reduce(0) { $0 + $1.amount }) }
-            .sorted { $0.amount == $1.amount ? $0.name < $1.name : $0.amount > $1.amount }
-    }
-
     var body: some View {
         let dayTotals = daily
         return NavigationStack {
@@ -274,88 +259,47 @@ struct CalendarView: View {
                         }.padding(12)
                             .background(AppStyle.surface, in: RoundedRectangle(cornerRadius: 24))
                             .overlay(RoundedRectangle(cornerRadius: 24).stroke(AppStyle.outline.opacity(0.45), lineWidth: 0.75))
-                        HStack {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("선택한 날짜").font(.caption).foregroundStyle(.secondary)
-                                Text(selected, format: .dateTime.month().day()).font(.headline)
-                            }
-                            Spacer()
-                            Text(selected, format: .dateTime.weekday(.wide)).font(.caption.weight(.medium))
-                                .foregroundStyle(AppStyle.apricot).padding(.horizontal, 12).padding(.vertical, 6)
-                                .background(AppStyle.apricotSurface, in: Capsule())
-                        }
-                        EntryView(embedded: true, entryDate: selected) {
-                            withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo("preview", anchor: .top) }
-                        }
-                        HStack {
-                            Text("\(selected.formatted(.dateTime.month().day())) 내역").font(.headline)
-                            Spacer()
-                            Text("지출 \(won(dayTotals[calendar.startOfDay(for: selected), default: 0]))")
-                                .font(.caption).foregroundStyle(AppStyle.apricot)
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(selected, format: .dateTime.month().day().weekday(.wide)).font(.title3.bold())
+                                .accessibilityAddTraits(.isHeader)
+                            Spacer(minLength: 8)
+                            let dayIncome = selectedExpenses.filter { $0.kind == .income }.reduce(0) { $0 + $1.amount }
+                            VStack(alignment: .trailing, spacing: 2) {
+                                Text("지출 \(won(dayTotals[calendar.startOfDay(for: selected), default: 0]))")
+                                    .foregroundStyle(AppStyle.apricot)
+                                if dayIncome > 0 { Text("수입 \(won(dayIncome))").foregroundStyle(AppStyle.income) }
+                            }.font(.caption.weight(.semibold)).monospacedDigit()
                         }
                         VStack(spacing: 10) {
                             if selectedExpenses.isEmpty {
-                                LedgerCard { Text("아직 기록이 없어요. 위에서 첫 기록을 남겨 보세요").font(.subheadline).foregroundStyle(.secondary) }
+                                LedgerCard { Text("아직 기록이 없어요. + 버튼으로 첫 기록을 남겨 보세요").font(.subheadline).foregroundStyle(.secondary) }
                             }
                             ForEach(selectedExpenses) { expense in
                                 Button { editing = expense } label: { ExpenseRow(expense: expense) }.buttonStyle(.plain)
                             }
                         }
-                        DisclosureGroup("예산과 카테고리별 지출") {
-                            VStack(alignment: .leading, spacing: 16) {
-                                Section("월 예산") {
-                                    if budget > 0 {
-                                        LabeledContent("매월 기본 예산", value: won(budget))
-                                        ProgressView(value: min(Double(total) / Double(budget), 1))
-                                            .tint(total > budget ? .orange : AppStyle.accent)
-                                        Text(total > budget ? "\(won(total - budget)) 초과했어요" : "\(won(budget - total)) 남았어요")
-                                            .foregroundStyle(total > budget ? .orange : .secondary)
-                                    } else { Text("예산을 정하고 남은 금액을 확인해 보세요").foregroundStyle(.secondary) }
-                                    Button(budget > 0 ? "예산 변경" : "예산 설정") {
-                                        budgetInput = budget > 0 ? String(budget) : ""
-                                        showBudget = true
-                                    }
-                                }
-                                Section("카테고리별 지출") {
-                                    if categories.isEmpty { Text("기록하면 자동으로 집계돼요").foregroundStyle(.secondary) }
-                                    ForEach(categories, id: \.name) { item in
-                                        VStack(spacing: 6) {
-                                            LabeledContent(item.name, value: won(item.amount))
-                                            ProgressView(value: total > 0 ? Double(item.amount) / Double(total) : 0).tint(AppStyle.accent)
-                                        }.padding(.vertical, 4)
-                                    }
-                                }
-                            }.padding(.top, 12)
-                        }.font(.subheadline).padding(16)
-                            .background(AppStyle.surface, in: RoundedRectangle(cornerRadius: 20))
-                    }.padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 24)
+                    }.padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 96)  // clears the floating + button
                 }.scrollDismissesKeyboard(.interactively)
+            }
+            .overlay(alignment: .bottomTrailing) {
+                Button { showEntry = true } label: {
+                    Image(systemName: "plus").font(.title2.weight(.bold)).foregroundStyle(.white)
+                        .frame(width: 56, height: 56)
+                        .background(AppStyle.primaryFill, in: Circle())
+                        .shadow(color: AppStyle.cardShadow, radius: 10, y: 5)
+                }
+                .accessibilityLabel("거래 추가")
+                .padding(.trailing, 20).padding(.bottom, 16)
+            }
+            .sheet(isPresented: $showEntry) {
+                EntryView(entryDate: selected, onClose: { showEntry = false })
+                    .presentationDetents([.large])
             }
             .background(AppStyle.canvas.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $editing) { ExpenseEditor(expense: $0) }
             .sheet(isPresented: $showWelcome, onDismiss: { hasSeenWelcome = true }) { WelcomeView() }
             .onAppear { if !hasSeenWelcome { showWelcome = true } }
-            .sheet(isPresented: $showBudget) {
-                NavigationStack {
-                    Form {
-                        TextField("매월 기본 예산 (원)", text: $budgetInput).keyboardType(.numberPad)
-                        Text("모든 달에 같은 예산을 적용해요. 지출 합계는 AI가 아닌 앱에서 계산해요.")
-                            .font(.footnote).foregroundStyle(.secondary)
-                        Button("예산 사용 안 함", role: .destructive) { budget = 0; showBudget = false }
-                    }
-                    .scrollContentBackground(.hidden).background(AppStyle.canvas)
-                    .navigationTitle("월 예산").navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) { Button("취소") { showBudget = false } }
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button("저장") {
-                                if let value = DraftValidation.amount(from: budgetInput) { budget = value; showBudget = false }
-                            }.disabled(DraftValidation.amount(from: budgetInput) == nil)
-                        }
-                    }
-                }.presentationDetents([.medium])
-            }
         }
     }
 
@@ -399,10 +343,11 @@ struct CalendarView: View {
                                     }
                                 }
                             Group {
-                                if value > 0 { Text("−" + compactAmount(value)).foregroundStyle(AppStyle.apricot) }
-                                if hasIncome { Text("+" + compactAmount(dayIncome)).foregroundStyle(AppStyle.income) }
+                                if value > 0 { Text("-" + value.formatted()).foregroundStyle(AppStyle.apricot) }
+                                if hasIncome { Text("+" + dayIncome.formatted()).foregroundStyle(AppStyle.income) }
                                 if value == 0 && !hasIncome { Text(" ").accessibilityHidden(true) }
-                            }.font(.caption2).lineLimit(1).minimumScaleFactor(0.55)
+                            }.font(.system(size: 9, weight: .semibold, design: .rounded)).monospacedDigit()
+                                .lineLimit(1).minimumScaleFactor(0.55)
                         }.frame(maxWidth: .infinity, minHeight: 44)
                             .padding(.vertical, 2)
                             .background(isSelected ? AppStyle.mintSurface : .clear, in: RoundedRectangle(cornerRadius: 16))
@@ -413,11 +358,6 @@ struct CalendarView: View {
                 } else { Color.clear.frame(height: 44).accessibilityHidden(true) }
             }
         }
-    }
-
-    private func compactAmount(_ amount: Int) -> String {
-        if amount >= 10_000 { return (Double(amount) / 10_000).formatted(.number.precision(.fractionLength(0...4))) + "만" }
-        return amount.formatted()
     }
 
     private func moveMonth(_ offset: Int) {
