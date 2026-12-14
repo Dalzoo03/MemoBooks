@@ -143,6 +143,7 @@ struct ExpenseEditor: View {
     @State private var category: String
     @State private var date: Date
     @State private var error: String?
+    @State private var confirmDelete = false
 
     init(expense: Expense) {
         self.expense = expense
@@ -195,6 +196,15 @@ struct ExpenseEditor: View {
                         Button("변경 저장") { save() }
                             .buttonStyle(OwlPrimaryButtonStyle())
                             .disabled(DraftValidation.amount(from: amount) == nil || memo.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || memo.count > 500)
+                        Button(role: .destructive) { confirmDelete = true } label: {
+                            Label("이 기록 삭제", systemImage: "trash").font(.subheadline.weight(.semibold))
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .foregroundStyle(AppStyle.apricot)
+                                .background(AppStyle.apricotSurface, in: Capsule())
+                        }.buttonStyle(.plain)
+                            .confirmationDialog("이 기록을 삭제할까요?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                                Button("삭제", role: .destructive) { deleteRecord() }
+                            } message: { Text("삭제한 기록은 되돌릴 수 없어요.") }
                     }
                 }.padding(16)
             }
@@ -205,6 +215,14 @@ struct ExpenseEditor: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("취소") { dismiss() } }
             }
+        }
+    }
+
+    private func deleteRecord() {
+        context.delete(expense)
+        do { try context.save(); dismiss() } catch {
+            context.rollback()
+            self.error = "삭제하지 못했어요. 다시 시도해 주세요."
         }
     }
 
@@ -236,6 +254,9 @@ struct CalendarView: View {
     @State private var selected = Calendar.current.startOfDay(for: .now)
     @State private var editing: Expense?
     @State private var showEntry = false
+    @State private var deleting: Expense?
+    @State private var deleteError: String?
+    @Environment(\.modelContext) private var context
     private let calendar = Calendar.current
 
     private var monthly: [Expense] {
@@ -268,10 +289,10 @@ struct CalendarView: View {
                         OwlHeroCard(showsMark: false) {
                             let net = income - total
                             Text("이번 달 합계").font(.caption).opacity(0.85)
-                            Text((net >= 0 ? "+" : "-") + won(abs(net))).font(.owlAmount(.title)).monospacedDigit()
+                            Text((net < 0 ? "-" : "") + won(abs(net))).font(.owlAmount(.title)).monospacedDigit()
                                 .foregroundStyle(net >= 0 ? AppStyle.incomeOnDark : AppStyle.expenseOnDark)
                                 .lineLimit(1).minimumScaleFactor(0.6)
-                                .accessibilityLabel("이번 달 합계 \(net >= 0 ? "플러스" : "마이너스") \(won(abs(net)))")
+                                .accessibilityLabel("이번 달 합계 \(net < 0 ? "마이너스 " : "")\(won(abs(net)))")
                             Divider().overlay(Color.white.opacity(0.3)).padding(.vertical, 6)
                             ViewThatFits(in: .horizontal) {
                                 HStack(spacing: 12) { monthlyTotals }
@@ -309,6 +330,10 @@ struct CalendarView: View {
                             }
                             ForEach(selectedExpenses) { expense in
                                 Button { editing = expense } label: { ExpenseRow(expense: expense) }.buttonStyle(.plain)
+                                    .contextMenu {
+                                        Button { editing = expense } label: { Label("수정", systemImage: "pencil") }
+                                        Button(role: .destructive) { deleting = expense } label: { Label("삭제", systemImage: "trash") }
+                                    }
                             }
                         }
                     }.padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 96)  // clears the floating + button
@@ -332,6 +357,22 @@ struct CalendarView: View {
             .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $editing) { ExpenseEditor(expense: $0) }
             .sheet(isPresented: $showWelcome, onDismiss: { hasSeenWelcome = true }) { WelcomeView() }
+            .confirmationDialog("이 기록을 삭제할까요?", isPresented: Binding(
+                get: { deleting != nil }, set: { if !$0 { deleting = nil } }
+            ), titleVisibility: .visible) {
+                Button("삭제", role: .destructive) {
+                    guard let expense = deleting else { return }
+                    context.delete(expense)
+                    do { try context.save() } catch {
+                        context.rollback()
+                        deleteError = "삭제하지 못했어요. 다시 시도해 주세요."
+                    }
+                    deleting = nil
+                }
+            }
+            .alert("삭제 오류", isPresented: Binding(get: { deleteError != nil }, set: { if !$0 { deleteError = nil } })) {
+                Button("확인") { deleteError = nil }
+            } message: { Text(deleteError ?? "") }
             .onAppear { if !hasSeenWelcome { showWelcome = true } }
         }
     }
