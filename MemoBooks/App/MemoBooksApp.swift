@@ -28,8 +28,7 @@ struct MemoBooksApp: App {
                         Tab("홈", systemImage: "house", value: .calendar) { CalendarView() }
                         Tab("내역", systemImage: "list.bullet.rectangle", value: .history) { HistoryView() }
                         Tab("요약", systemImage: "chart.bar.xaxis", value: .home) {
-                            HomeView(openEntry: { selectedTab = .calendar }, openCalendar: { selectedTab = .calendar },
-                                     openHistory: { selectedTab = .history })
+                            SpendingInsightView()
                         }
                         Tab("설정", systemImage: "gearshape", value: .settings) { SettingsView() }
                     }

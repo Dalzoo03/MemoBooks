@@ -12,7 +12,6 @@ struct HistoryView: View {
     @State private var category = "전체"
     @State private var kindFilter = "전체"
     @State private var editing: Expense?
-    @State private var showInsight = false
     @State private var deleting: Expense?
     @State private var error: String?
 
@@ -109,12 +108,6 @@ struct HistoryView: View {
             .font(.subheadline)
             .navigationTitle("내역").navigationBarTitleDisplayMode(.inline)
             .sheet(item: $editing) { ExpenseEditor(expense: $0) }
-            .sheet(isPresented: $showInsight) { SpendingInsightView() }
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button { showInsight = true } label: { Label("AI 소비분석", systemImage: "sparkles") }
-                }
-            }
             .confirmationDialog("이 지출을 삭제할까요?", isPresented: Binding(
                 get: { deleting != nil }, set: { if !$0 { deleting = nil } }
             ), titleVisibility: .visible) {
