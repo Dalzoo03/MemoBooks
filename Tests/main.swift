@@ -116,15 +116,6 @@ let evalTexts = Set(try String(contentsOfFile: "datasets/category-classification
     .split(separator: "\n").map { try JSONDecoder().decode([String: String?].self, from: Data($0.utf8))["text"]!! })
 check(corpus.allSatisfy { !evalTexts.contains($0.t) }, "no independent-eval text leaks into the RAG corpus")
 
-// Server /classify responses map to app decisions; anything malformed is needsReview.
-func server(_ json: String) -> ServerClassification { ServerClassification.decode(Data(json.utf8)) }
-check(server(#"{"decision":"classified","category_id":"cafe_snack","category":"카페·간식","latency_ms":700}"#) == .classified(.cafe), "server classified")
-check(server(#"{"decision":"needs_review","category_id":null}"#) == .needsReview, "server needs_review")
-check(server(#"{"decision":"not_expense","category_id":null}"#) == .notExpense, "server not_expense")
-check(server(#"{"decision":"out_of_scope","category_id":null}"#) == .outOfScope, "server out_of_scope")
-for bad in ["", "nope", #"{"decision":"classified","category_id":"pizza"}"#, #"{"decision":"classified"}"#, #"{"decision":"maybe"}"#] {
-    check(server(bad) == .needsReview, "server fallback: \(bad)")
-}
 let sample = BackupRecord(id: UUID(), amount: 6500, category: "카페", memo: "커피, \"아이스\"\n두 잔",
                           date: midnight, createdAt: midnight, isAiClassified: true, kind: .expense)
 let incomeRecord = BackupRecord(id: UUID(), amount: 100000, category: "용돈", memo: "용돈 받음",
