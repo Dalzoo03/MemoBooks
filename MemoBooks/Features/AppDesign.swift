@@ -107,8 +107,9 @@ struct CategoryStackBar: View {
         GeometryReader { geo in
             HStack(spacing: 2) {
                 ForEach(Array(shares.enumerated()), id: \.offset) { i, item in
-                    palette[i % palette.count]
-                        .frame(width: max(4, (geo.size.width - CGFloat(shares.count - 1) * 2) * max(item.ratio, 0)))
+                    let available = max(0, geo.size.width - CGFloat(max(shares.count - 1, 0)) * 2)
+                    let width = max(4, available * CGFloat(max(item.ratio, 0)))
+                    palette[i % palette.count].frame(width: width)
                 }
                 Spacer(minLength: 0)
             }
