@@ -17,6 +17,9 @@ struct RecordCardNotificationIntent: AppIntent {
         guard let parsed = CardNotificationParser.parse(text: notificationText, senderApp: senderApp) else {
             return .result(dialog: "결제 금액을 찾지 못해 기록하지 않았어요.")
         }
+        if !parsed.hasExplicitDate, RecentUndatedNotifications.contains(text: notificationText, senderApp: senderApp) {
+            return .result(dialog: "이미 기록한 결제예요.")
+        }
         let context = try LedgerStore.open().mainContext
         if parsed.isCancellation {
             if ProcessedCancellations.contains(parsed.dedupeID) {
@@ -29,6 +32,7 @@ struct RecordCardNotificationIntent: AppIntent {
             context.delete(target)
             try context.save()
             ProcessedCancellations.record(parsed.dedupeID)
+            if !parsed.hasExplicitDate { RecentUndatedNotifications.record(text: notificationText, senderApp: senderApp) }
             return .result(dialog: "\(target.memo) \(currencyText(parsed.amount)) 결제 취소를 반영해 기록을 지웠어요.")
         }
         let id: UUID? = parsed.dedupeID
@@ -44,6 +48,7 @@ struct RecordCardNotificationIntent: AppIntent {
         expense.isCategoryUserConfirmed = false
         context.insert(expense)
         try context.save()
+        if !parsed.hasExplicitDate { RecentUndatedNotifications.record(text: notificationText, senderApp: senderApp) }
         return .result(dialog: "\(parsed.merchant) \(currencyText(parsed.amount))을 기록했어요.")
     }
 }

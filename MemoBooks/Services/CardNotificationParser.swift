@@ -8,6 +8,8 @@ struct ParsedCardNotification: Equatable, Sendable {
     let cardCompany: String?
     let isCancellation: Bool
     let dedupeID: UUID
+    /// False when the notification carried no date/time; duplicates are then caught by `RecentUndatedNotifications`.
+    var hasExplicitDate = true
 }
 
 /// Minimal shape needed to match a cancellation against stored records (`Expense` conforms in the app).
@@ -21,7 +23,7 @@ protocol CardLedgerRecord {
 /// Pure parser for Korean card approval SMS / push notifications.
 enum CardNotificationParser {
     static let cancellationWords = ["승인취소", "결제취소", "취소", "환불"]
-    static let rejectionWords = ["승인거절", "거절", "결제실패", "승인실패", "한도초과", "잔액부족", "오류"]
+    static let rejectionWords = ["승인거절", "거래거절", "결제실패", "승인실패", "한도초과", "잔액부족"]
     /// Labeled non-payment amount fields ("누적 이용금액 300,000원") removed before reading the payment amount.
     private static let labeledAmountPattern = #"(?:월누적|누적|잔액|한도|합계|잔여|가능|포인트|적립)[^\n\d]{0,12}[0-9,]+(?:\s*원)?"#
     private static let issuerNames = "KB국민|NH농협|IBK|BC|비씨|국민|신한|현대|삼성|롯데|하나|우리|농협|씨티|기업|카카오뱅크|토스뱅크|케이뱅크"
@@ -40,7 +42,8 @@ enum CardNotificationParser {
         let isCancellation = cancellationWords.contains(where: text.contains)
         return ParsedCardNotification(amount: amount, merchant: merchant(in: text), date: date, cardCompany: company,
                                       isCancellation: isCancellation,
-                                      dedupeID: dedupeID(text: text, senderApp: senderApp, explicitDate: explicitDate, now: now, calendar: calendar))
+                                      dedupeID: dedupeID(text: text, senderApp: senderApp, explicitDate: explicitDate, now: now, calendar: calendar),
+                                      hasExplicitDate: explicitDate != nil)
     }
 
     // MARK: Amount
@@ -126,17 +129,11 @@ enum CardNotificationParser {
 
     // MARK: Dedupe
 
-    /// Dated notifications hash their own minute; undated ones hash the local day so a retry
-    /// a minute later still maps to the same record.
+    /// Dated notifications hash their own minute. Undated ones get a per-invocation ID (two real payments
+    /// on the same day both save); retries are blocked by the 5-minute `RecentUndatedNotifications` window.
     static func dedupeID(text: String, senderApp: String?, explicitDate: Date?, now: Date, calendar: Calendar = .current) -> UUID {
         let normalizedText = text.components(separatedBy: .whitespacesAndNewlines).filter { !$0.isEmpty }.joined(separator: " ")
-        let bucket: String
-        if let explicitDate {
-            bucket = "m\(Int(explicitDate.timeIntervalSince1970 / 60))"
-        } else {
-            let day = calendar.dateComponents([.year, .month, .day], from: now)
-            bucket = "d\(day.year ?? 0)-\(day.month ?? 0)-\(day.day ?? 0)"
-        }
+        let bucket = explicitDate.map { "m\(Int($0.timeIntervalSince1970 / 60))" } ?? "t\(now.timeIntervalSince1970)"
         let source = "\(normalizedText)|\(senderApp ?? "")|\(bucket)"
         var bytes = Array(SHA256.hash(data: Data(source.utf8)).prefix(16))
         bytes[6] = (bytes[6] & 0x0F) | 0x50   // name-based UUID layout
@@ -164,12 +161,24 @@ enum CardNotificationParser {
         }
         let loose = window.filter { record in
             let memo = normalize(record.memo)
-            guard !memo.isEmpty, !key.isEmpty, !namesDifferentBranches(memo, key) else { return false }
+            guard !memo.isEmpty, !key.isEmpty, !namesDifferentBranches(memo, key),
+                  !differentBrandQualifiers(memo, key, brand: brand) else { return false }
             if memo.contains(key) || key.contains(memo) { return true }
             if let brand, BrandCatalog.match(in: record.memo) == brand { return true }
             return false
         }
         return loose.count == 1 ? loose[0] : nil
+    }
+
+    /// "스타벅스 강남" vs "스타벅스 홍대": both carry extra tokens beyond the brand and they differ.
+    private static func differentBrandQualifiers(_ a: String, _ b: String, brand: BrandInfo?) -> Bool {
+        guard let brand, let keys = BrandCatalog.entries.first(where: { $0.0 == brand })?.1 else { return false }
+        func rest(_ text: String) -> String {
+            keys.map(normalize).sorted { $0.count > $1.count }
+                .reduce(text) { $0.replacingOccurrences(of: $1, with: "") }
+        }
+        let (ra, rb) = (rest(a), rest(b))
+        return !ra.isEmpty && !rb.isEmpty && ra != rb
     }
 
     private static func namesDifferentBranches(_ a: String, _ b: String) -> Bool {
@@ -195,6 +204,33 @@ enum ProcessedCancellations {
         var ids = (defaults.stringArray(forKey: key) ?? []).filter { $0 != id.uuidString }
         ids.append(id.uuidString)
         defaults.set(Array(ids.suffix(limit)), forKey: key)
+    }
+}
+
+/// Undated notifications seen in the last 5 minutes (text + sender app), persisted so a
+/// re-delivered notification is skipped while a later identical payment still saves.
+enum RecentUndatedNotifications {
+    static let key = "recentUndatedCardNotifications"
+    static let window: TimeInterval = 300
+
+    private static func signature(_ text: String, _ senderApp: String?) -> String {
+        let normalized = text.components(separatedBy: .whitespacesAndNewlines).filter { !$0.isEmpty }.joined(separator: " ")
+        return "\(senderApp ?? "")|\(normalized)"
+    }
+
+    private static func recent(now: Date, defaults: UserDefaults) -> [String: Double] {
+        let all = defaults.dictionary(forKey: key) as? [String: Double] ?? [:]
+        return all.filter { now.timeIntervalSince1970 - $0.value < window }
+    }
+
+    static func contains(text: String, senderApp: String?, now: Date = .now, defaults: UserDefaults = .standard) -> Bool {
+        recent(now: now, defaults: defaults)[signature(text, senderApp)] != nil
+    }
+
+    static func record(text: String, senderApp: String?, now: Date = .now, defaults: UserDefaults = .standard) {
+        var entries = recent(now: now, defaults: defaults)
+        entries[signature(text, senderApp)] = now.timeIntervalSince1970
+        defaults.set(entries, forKey: key)
     }
 }
 

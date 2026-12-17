@@ -68,7 +68,23 @@ check(CardNotificationParser.parse(text: "신한카드 승인 5,000원 우리동
 check(CardNotificationParser.parse(text: "우리카드 승인 5,000원 동네마트", senderApp: nil, now: now, calendar: cal)?.merchant == "동네마트", "issuer header removed")
 let undatedA = CardNotificationParser.parse(text: "신한카드 승인 3,000원 이디야", senderApp: "SMS", now: now, calendar: cal)!
 let undatedB = CardNotificationParser.parse(text: "신한카드 승인 3,000원 이디야", senderApp: "SMS", now: now.addingTimeInterval(60), calendar: cal)!
-check(undatedA.dedupeID == undatedB.dedupeID, "undated retry same ID")
+check(!undatedA.hasExplicitDate && undatedA.dedupeID != undatedB.dedupeID, "undated IDs are per invocation")
+let undatedSuite = "CardAndBrandUndated.\(UUID().uuidString)"
+let undatedDefaults = UserDefaults(suiteName: undatedSuite)!
+let undatedText = "신한카드 승인 3,000원 이디야"
+check(!RecentUndatedNotifications.contains(text: undatedText, senderApp: "SMS", now: now, defaults: undatedDefaults), "first undated is new")
+RecentUndatedNotifications.record(text: undatedText, senderApp: "SMS", now: now, defaults: undatedDefaults)
+check(RecentUndatedNotifications.contains(text: undatedText, senderApp: "SMS", now: now.addingTimeInterval(60), defaults: undatedDefaults), "redelivery after 1 min blocked")
+check(!RecentUndatedNotifications.contains(text: undatedText, senderApp: "KakaoTalk", now: now.addingTimeInterval(60), defaults: undatedDefaults), "other sender not blocked")
+check(!RecentUndatedNotifications.contains(text: undatedText, senderApp: "SMS", now: now.addingTimeInterval(4 * 3600), defaults: undatedDefaults), "same payment hours later is new")
+undatedDefaults.removePersistentDomain(forName: undatedSuite)
+check(CardNotificationParser.parse(text: "신한카드 승인 5,000원 오류동김밥", senderApp: nil, now: now, calendar: cal)?.merchant == "오류동김밥", "오류동 merchant parsed")
+check(CardNotificationParser.parse(text: "신한카드 거래거절 5,000원 이디야", senderApp: nil, now: now, calendar: cal) == nil, "거래거절 rejected")
+let qualifiedRows = [Row(amount: 5000, memo: "스타벅스 강남", date: at(12, 17, 9, 0))]
+let hongdae = CardNotificationParser.parse(text: "신한카드 승인취소 5,000원 12/18 10:00 스타벅스 홍대", senderApp: nil, now: now, calendar: cal)!
+check(CardNotificationParser.findCancellationTarget(in: qualifiedRows, parsed: hongdae) == nil, "different qualifiers not matched")
+let gangnam = CardNotificationParser.parse(text: "신한카드 승인취소 5,000원 12/18 10:00 스타벅스 강남", senderApp: nil, now: now, calendar: cal)!
+check(CardNotificationParser.findCancellationTarget(in: qualifiedRows, parsed: gangnam)?.memo == "스타벅스 강남", "same qualifier matched")
 let branchRows = [Row(amount: 5000, memo: "스타벅스강남점", date: at(12, 17, 9, 0))]
 let otherBranch = CardNotificationParser.parse(text: "신한카드 승인취소 5,000원 12/18 10:00 스타벅스홍대점", senderApp: nil, now: now, calendar: cal)!
 check(CardNotificationParser.findCancellationTarget(in: branchRows, parsed: otherBranch) == nil, "different branch not matched")
