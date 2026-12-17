@@ -39,6 +39,10 @@ xcrun swiftc -module-cache-path "$work_dir/modules" \
   MemoBooks/Models/LedgerTypes.swift MemoBooks/Services/DraftValidation.swift MemoBooks/Services/BudgetAndRecurring.swift \
   Tests/BudgetRecurring/main.swift -o "$work_dir/budget"
 "$work_dir/budget"
+xcrun swiftc -module-cache-path "$work_dir/modules" \
+  MemoBooks/Models/LedgerTypes.swift MemoBooks/Services/DraftValidation.swift MemoBooks/Services/BrandCatalog.swift \
+  MemoBooks/Services/CardNotificationParser.swift Tests/CardAndBrand/main.swift -o "$work_dir/card-brand"
+"$work_dir/card-brand"
 if ! xcodebuild -quiet -project Tests/StoreChecks/StoreChecks.xcodeproj -scheme StoreChecks \
   -configuration Debug -derivedDataPath "$work_dir/store-build" CODE_SIGNING_ALLOWED=NO build \
   > "$work_dir/build.log" 2>&1; then cat "$work_dir/build.log"; exit 1; fi

@@ -287,3 +287,14 @@
   - **빌드**: iOS `MemoBooks` + Watch `MemoBooksWatch` (`00f2c8c`) **PASS 2 / FAIL 0 / SKIP 0**
   - **로직 테스트**: `Tools/check.sh` **PASS 8/8 runner** (명시 집계 **156/156 checks**)
   - **Watch 점검**: 입력·온디바이스 AI·아웃박스·중복방지·1024×1024 앱 아이콘 PASS (비차단 개선: Watch 수정 행의 개인화 메타데이터 미저장, 실기기 페어링 전송은 실기기 미검증)
+
+---
+
+## 2026-12-18 — 카드 결제 알림 자동 기록 + 잠금화면 빠른 입력 + 브랜드 로고 (`feat/card-intent-and-brand-logos`)
+- **담당자**: Claude (`ctx_48e76e42b43c`, `ctx_d044b1a50415`, `ctx_861f7c4516a6`) ↔ Codex (`ctx_aa4f9038c8ac`, `ctx_03c754e2e2b3`, `ctx_7d671e738948`, 보고서 `/tmp/sturgeon-final-review-report.md`)
+- **브랜치·커밋**: `feat/card-intent-and-brand-logos` @ `26dfdaa` (`07bf35b` → `816d51e` → `26dfdaa`, 미푸시·미병합)
+- **검증 수치**:
+  - **빌드**: iOS `MemoBooks` + Watch `MemoBooksWatch` **PASS 2 / FAIL 0 / SKIP 0**
+  - **로직 테스트 (`Tools/check.sh`)**: **PASS 9/9 suite** (`CardAndBrand` **60 assertions PASS**, 0 FAIL, 0 SKIP)
+  - **해소된 주요 버그**: 누적 이용금액 오인, 승인거절 저장, `우리동네마트`/`오류동김밥` 오처리, 미래·다른 지점 취소 오매칭, 날짜 없는 알림 300초 윈도우 중복 차단 및 4시간 뒤 재결제 허용
+  - **남은 경계(2회 수정 후 사용자 보고)**: 날짜 없는 취소 알림을 301초 뒤 재전달할 경우 만료 캐시 통과 가능성 + SwiftData 삭제/UserDefaults 표식 비원자성; 실기기 잠금화면·Wallet 자동화 미검증

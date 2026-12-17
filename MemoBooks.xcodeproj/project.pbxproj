@@ -20,6 +20,10 @@
 		767AC26D246AFCFAAAF08E85 /* Models/LedgerTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F4F21FBDF9E996FAF8029BD /* Models/LedgerTypes.swift */; };
 		77E55E11CF77FBACDF30D192 /* WatchLedgerMessages.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9F17AF86B32800890B1D335 /* WatchLedgerMessages.swift */; };
 		7920BC1F2F0805C22D582E90 /* Services/LedgerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4EF5AF39887FDA262A2D3DD /* Services/LedgerStore.swift */; };
+		64589F096258C1D3620704D4 /* Features/ShortcutGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53D5212701E3EE3FEF24E7B5 /* Features/ShortcutGuideView.swift */; };
+		DCFF321E547C4B5781044BC5 /* Intents/CardPaymentIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72474C031742C4FD5EA32479 /* Intents/CardPaymentIntents.swift */; };
+		05F3D57B8E87FDA2D7A4B19C /* Services/BrandCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44DC449FBF4832E629FDAFBF /* Services/BrandCatalog.swift */; };
+		BC453D0E3FF63AD245401D68 /* Services/CardNotificationParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 564F13D8ABADF14004E67113 /* Services/CardNotificationParser.swift */; };
 		C0FFEE0000000000000000C2 /* Services/SpendingSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE0000000000000000C1 /* Services/SpendingSummary.swift */; };
 		C0FFEE0000000000000000D2 /* Features/SpendingInsightView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE0000000000000000D1 /* Features/SpendingInsightView.swift */; };
 		C0FFEE0000000000000000E2 /* Services/BudgetAndRecurring.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE0000000000000000E1 /* Services/BudgetAndRecurring.swift */; };
@@ -96,6 +100,10 @@
 		BD00B8EA2022490CCD639210 /* Services/BackupService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/BackupService.swift; sourceTree = "<group>"; };
 		D5BAEE75A719B64ECB314F7B /* Features/HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/HomeView.swift; sourceTree = "<group>"; };
 		F4EF5AF39887FDA262A2D3DD /* Services/LedgerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/LedgerStore.swift; sourceTree = "<group>"; };
+		53D5212701E3EE3FEF24E7B5 /* Features/ShortcutGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/ShortcutGuideView.swift; sourceTree = "<group>"; };
+		72474C031742C4FD5EA32479 /* Intents/CardPaymentIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Intents/CardPaymentIntents.swift; sourceTree = "<group>"; };
+		44DC449FBF4832E629FDAFBF /* Services/BrandCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/BrandCatalog.swift; sourceTree = "<group>"; };
+		564F13D8ABADF14004E67113 /* Services/CardNotificationParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/CardNotificationParser.swift; sourceTree = "<group>"; };
 		F9F17AF86B32800890B1D335 /* WatchLedgerMessages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLedgerMessages.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -121,6 +129,10 @@
 			isa = PBXGroup;
 			children = (
 				F4EF5AF39887FDA262A2D3DD /* Services/LedgerStore.swift */,
+				53D5212701E3EE3FEF24E7B5 /* Features/ShortcutGuideView.swift */,
+				72474C031742C4FD5EA32479 /* Intents/CardPaymentIntents.swift */,
+				44DC449FBF4832E629FDAFBF /* Services/BrandCatalog.swift */,
+				564F13D8ABADF14004E67113 /* Services/CardNotificationParser.swift */,
 				875216BF7BBF1577DAFAB915 /* Services/WatchLedgerService.swift */,
 				31924BA9657C091C7605B762 /* PrivacyInfo.xcprivacy */,
 				4FB5962ADE3FED0012F31D5D /* Assets.xcassets */,
@@ -298,6 +310,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				7920BC1F2F0805C22D582E90 /* Services/LedgerStore.swift in Sources */,
+				64589F096258C1D3620704D4 /* Features/ShortcutGuideView.swift in Sources */,
+				DCFF321E547C4B5781044BC5 /* Intents/CardPaymentIntents.swift in Sources */,
+				05F3D57B8E87FDA2D7A4B19C /* Services/BrandCatalog.swift in Sources */,
+				BC453D0E3FF63AD245401D68 /* Services/CardNotificationParser.swift in Sources */,
 				8143193DEF2F8682D2729BAA /* Services/WatchLedgerService.swift in Sources */,
 				77E55E11CF77FBACDF30D192 /* WatchLedgerMessages.swift in Sources */,
 				AE56B070ECE029359F134EF3 /* Models/LedgerTypes.swift in Sources */,
