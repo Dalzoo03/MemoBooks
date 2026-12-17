@@ -19,12 +19,16 @@ struct RecordCardNotificationIntent: AppIntent {
         }
         let context = try LedgerStore.open().mainContext
         if parsed.isCancellation {
+            if ProcessedCancellations.contains(parsed.dedupeID) {
+                return .result(dialog: "이미 반영한 결제 취소예요.")
+            }
             let expenses = try context.fetch(FetchDescriptor<Expense>())
             guard let target = CardNotificationParser.findCancellationTarget(in: expenses, parsed: parsed) else {
                 return .result(dialog: "취소할 \(parsed.merchant) \(currencyText(parsed.amount)) 기록을 찾지 못했어요.")
             }
             context.delete(target)
             try context.save()
+            ProcessedCancellations.record(parsed.dedupeID)
             return .result(dialog: "\(target.memo) \(currencyText(parsed.amount)) 결제 취소를 반영해 기록을 지웠어요.")
         }
         let id: UUID? = parsed.dedupeID

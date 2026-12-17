@@ -21,7 +21,10 @@ protocol CardLedgerRecord {
 /// Pure parser for Korean card approval SMS / push notifications.
 enum CardNotificationParser {
     static let cancellationWords = ["승인취소", "결제취소", "취소", "환불"]
-    private static let ignoredAmountPrefixes = ["누적", "잔액", "한도", "잔여", "가능", "포인트", "적립"]
+    static let rejectionWords = ["승인거절", "거절", "결제실패", "승인실패", "한도초과", "잔액부족", "오류"]
+    /// Labeled non-payment amount fields ("누적 이용금액 300,000원") removed before reading the payment amount.
+    private static let labeledAmountPattern = #"(?:월누적|누적|잔액|한도|합계|잔여|가능|포인트|적립)[^\n\d]{0,12}[0-9,]+(?:\s*원)?"#
+    private static let issuerNames = "KB국민|NH농협|IBK|BC|비씨|국민|신한|현대|삼성|롯데|하나|우리|농협|씨티|기업|카카오뱅크|토스뱅크|케이뱅크"
     private static let cardCompanies: [(keys: [String], name: String)] = [
         (["KB국민", "국민"], "KB국민카드"), (["신한"], "신한카드"), (["현대"], "현대카드"), (["삼성"], "삼성카드"),
         (["롯데"], "롯데카드"), (["하나"], "하나카드"), (["우리"], "우리카드"), (["NH농협", "농협"], "NH농협카드"),
@@ -30,13 +33,14 @@ enum CardNotificationParser {
     ]
 
     static func parse(text: String, senderApp: String?, now: Date = .now, calendar: Calendar = .current) -> ParsedCardNotification? {
-        guard let amount = amount(in: text) else { return nil }
-        let date = date(in: text, now: now, calendar: calendar) ?? now
+        guard !rejectionWords.contains(where: text.contains), let amount = amount(in: text) else { return nil }
+        let explicitDate = date(in: text, now: now, calendar: calendar)
+        let date = explicitDate ?? now
         let company = cardCompany(in: text) ?? senderApp.flatMap(cardCompany(in:))
         let isCancellation = cancellationWords.contains(where: text.contains)
         return ParsedCardNotification(amount: amount, merchant: merchant(in: text), date: date, cardCompany: company,
                                       isCancellation: isCancellation,
-                                      dedupeID: dedupeID(text: text, senderApp: senderApp, date: date, calendar: calendar))
+                                      dedupeID: dedupeID(text: text, senderApp: senderApp, explicitDate: explicitDate, now: now, calendar: calendar))
     }
 
     // MARK: Amount
@@ -45,11 +49,9 @@ enum CardNotificationParser {
 
     static func amount(in text: String) -> Int? {
         guard let regex = try? NSRegularExpression(pattern: amountPattern) else { return nil }
-        let ns = text as NSString
-        for match in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
-            let before = ns.substring(to: match.range.location)
-            let window = String(before.suffix(6)).replacingOccurrences(of: " ", with: "")
-            if ignoredAmountPrefixes.contains(where: window.contains) { continue }
+        let cleaned = text.replacingOccurrences(of: labeledAmountPattern, with: " ", options: .regularExpression)
+        let ns = cleaned as NSString
+        for match in regex.matches(in: cleaned, range: NSRange(location: 0, length: ns.length)) {
             let digits = ns.substring(with: match.range(at: 1)).replacingOccurrences(of: ",", with: "")
             if let value = Int(digits), value > 0, value <= DraftValidation.maximumAmount { return value }
         }
@@ -99,13 +101,15 @@ enum CardNotificationParser {
         var t = text
         let removals = [
             #"\[[^\]]*\]"#,                                                       // [Web발신], [현대카드]
-            #"(?:누적|잔액|한도|잔여|가능|포인트|적립)\s*(?:금액)?\s*:?\s*[0-9,]+\s*원?"#,
+            labeledAmountPattern,
             #"[0-9]{4}[-./][0-9]{1,2}[-./][0-9]{1,2}"#,
             #"[0-9]{1,2}[/.][0-9]{1,2}"#,
             #"[0-9]{1,2}:[0-9]{2}(?::[0-9]{2})?"#,
             #"[0-9,]+\s*원"#,
             #"\([^)]*\)"#,
-            #"(?:KB국민|NH농협|IBK|BC|비씨|국민|신한|현대|삼성|롯데|하나|우리|농협|씨티|기업|카카오뱅크|토스뱅크|케이뱅크)\s*(?:체크|신용)?\s*(?:카드|은행)?"#,
+            // Issuer names only with a card/bank suffix or as the leading header, so "우리동네마트" survives.
+            "(?:\(issuerNames))\\s*(?:체크|신용)?\\s*(?:카드|은행|BC)",
+            "^\\s*(?:\(issuerNames))(?=\\s|[0-9(]|$)",
             #"\S*님"#,
             #"\S*\*\S*"#,
             #"승인취소|결제취소|취소|환불|승인|결제|사용|일시불|할부\s*[0-9]*\s*(?:개월)?|체크|신용|카드|해외|국내"#,
@@ -122,9 +126,18 @@ enum CardNotificationParser {
 
     // MARK: Dedupe
 
-    static func dedupeID(text: String, senderApp: String?, date: Date, calendar: Calendar = .current) -> UUID {
-        let minute = Int(date.timeIntervalSince1970 / 60)
-        let source = "\(text)|\(senderApp ?? "")|\(minute)"
+    /// Dated notifications hash their own minute; undated ones hash the local day so a retry
+    /// a minute later still maps to the same record.
+    static func dedupeID(text: String, senderApp: String?, explicitDate: Date?, now: Date, calendar: Calendar = .current) -> UUID {
+        let normalizedText = text.components(separatedBy: .whitespacesAndNewlines).filter { !$0.isEmpty }.joined(separator: " ")
+        let bucket: String
+        if let explicitDate {
+            bucket = "m\(Int(explicitDate.timeIntervalSince1970 / 60))"
+        } else {
+            let day = calendar.dateComponents([.year, .month, .day], from: now)
+            bucket = "d\(day.year ?? 0)-\(day.month ?? 0)-\(day.day ?? 0)"
+        }
+        let source = "\(normalizedText)|\(senderApp ?? "")|\(bucket)"
         var bytes = Array(SHA256.hash(data: Data(source.utf8)).prefix(16))
         bytes[6] = (bytes[6] & 0x0F) | 0x50   // name-based UUID layout
         bytes[8] = (bytes[8] & 0x3F) | 0x80
@@ -134,26 +147,54 @@ enum CardNotificationParser {
 
     // MARK: Cancellation
 
-    /// Most recent expense within 14 days with the same amount and a matching merchant; nil when unsure.
+    /// Expense the cancellation refers to, or nil when unsure (never deletes on a guess).
+    /// Only same-amount expenses in the 14 days up to the cancellation count. An exact merchant match wins
+    /// (most recent); otherwise a looser match is accepted only when it is the single candidate and the
+    /// two names don't name different branches ("강남점" vs "홍대점").
     static func findCancellationTarget<R: CardLedgerRecord>(in records: [R], parsed: ParsedCardNotification) -> R? {
         guard parsed.isCancellation else { return nil }
         let key = normalize(parsed.merchant)
         let brand = BrandCatalog.match(in: parsed.merchant)
         let earliest = parsed.date.addingTimeInterval(-14 * 86_400)
-        return records
-            .filter { record in
-                guard record.kind == .expense, record.amount == parsed.amount,
-                      record.date >= earliest, record.date <= parsed.date.addingTimeInterval(86_400) else { return false }
-                let memo = normalize(record.memo)
-                if !key.isEmpty, !memo.isEmpty, memo.contains(key) || key.contains(memo) { return true }
-                if let brand, BrandCatalog.match(in: record.memo) == brand { return true }
-                return false
-            }
-            .max { $0.date < $1.date }
+        let window = records.filter {
+            $0.kind == .expense && $0.amount == parsed.amount && $0.date >= earliest && $0.date <= parsed.date
+        }
+        if let exact = window.filter({ !key.isEmpty && normalize($0.memo) == key }).max(by: { $0.date < $1.date }) {
+            return exact
+        }
+        let loose = window.filter { record in
+            let memo = normalize(record.memo)
+            guard !memo.isEmpty, !key.isEmpty, !namesDifferentBranches(memo, key) else { return false }
+            if memo.contains(key) || key.contains(memo) { return true }
+            if let brand, BrandCatalog.match(in: record.memo) == brand { return true }
+            return false
+        }
+        return loose.count == 1 ? loose[0] : nil
+    }
+
+    private static func namesDifferentBranches(_ a: String, _ b: String) -> Bool {
+        a != b && a.hasSuffix("점") && b.hasSuffix("점")
     }
 
     private static func normalize(_ text: String) -> String {
         text.lowercased().replacingOccurrences(of: " ", with: "")
+    }
+}
+
+/// Bounded, persisted list of cancellation event IDs already applied, so a replayed
+/// cancellation never deletes a second, unrelated expense.
+enum ProcessedCancellations {
+    static let key = "processedCancellations"
+    static let limit = 200
+
+    static func contains(_ id: UUID, defaults: UserDefaults = .standard) -> Bool {
+        (defaults.stringArray(forKey: key) ?? []).contains(id.uuidString)
+    }
+
+    static func record(_ id: UUID, defaults: UserDefaults = .standard) {
+        var ids = (defaults.stringArray(forKey: key) ?? []).filter { $0 != id.uuidString }
+        ids.append(id.uuidString)
+        defaults.set(Array(ids.suffix(limit)), forKey: key)
     }
 }
 

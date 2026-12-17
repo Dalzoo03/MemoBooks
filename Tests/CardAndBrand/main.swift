@@ -26,7 +26,7 @@ check(noDate.date == now, "fallback date is now")
 
 // Cancellation detection + matching.
 struct Row: CardLedgerRecord { let amount: Int; let memo: String; let date: Date; var kind: TransactionKind = .expense }
-let rows = [Row(amount: 45000, memo: "쿠팡", date: at(12, 10, 10, 0)), Row(amount: 45000, memo: "쿠팡", date: at(12, 16, 19, 30)),
+let rows = [Row(amount: 45000, memo: "쿠팡", date: at(12, 18, 18, 0)), Row(amount: 45000, memo: "쿠팡", date: at(12, 10, 10, 0)), Row(amount: 45000, memo: "쿠팡", date: at(12, 16, 19, 30)),
             Row(amount: 45000, memo: "무신사", date: at(12, 17, 9, 0)), Row(amount: 45000, memo: "쿠팡", date: at(11, 20, 9, 0))]
 let cancel = CardNotificationParser.parse(text: "[현대카드] 홍길동님 45,000원 승인취소 12.18 10:00 쿠팡", senderApp: nil, now: now, calendar: cal)!
 check(cancel.isCancellation && cancel.merchant == "쿠팡", "cancel parsed: \(cancel.merchant)")
@@ -59,4 +59,31 @@ check(BrandCatalog.match(in: "cu 삼각김밥")?.name == "CU", "case-insensitive
 check(BrandCatalog.match(in: "동네분식") == nil, "unregistered → nil")
 check(BrandCatalog.match(in: "Accurate") == nil, "no partial latin match")
 check(BrandCatalog.entries.count >= 35, "catalog size")
+// Review regressions.
+check(CardNotificationParser.parse(text: "신한카드 누적 이용금액 300,000원 승인 5,000원 스타벅스", senderApp: nil, now: now, calendar: cal)?.amount == 5000, "labeled total ignored")
+for text in ["신한카드 승인거절 5,000원 스타벅스", "KB국민카드 결제실패 5,000원 이디야", "현대카드 한도초과 12,000원 쿠팡", "삼성카드 잔액부족 3,000원 CU"] {
+    check(CardNotificationParser.parse(text: text, senderApp: nil, now: now, calendar: cal) == nil, "declined rejected: \(text)")
+}
+check(CardNotificationParser.parse(text: "신한카드 승인 5,000원 우리동네마트", senderApp: nil, now: now, calendar: cal)?.merchant == "우리동네마트", "merchant keeps 우리")
+check(CardNotificationParser.parse(text: "우리카드 승인 5,000원 동네마트", senderApp: nil, now: now, calendar: cal)?.merchant == "동네마트", "issuer header removed")
+let undatedA = CardNotificationParser.parse(text: "신한카드 승인 3,000원 이디야", senderApp: "SMS", now: now, calendar: cal)!
+let undatedB = CardNotificationParser.parse(text: "신한카드 승인 3,000원 이디야", senderApp: "SMS", now: now.addingTimeInterval(60), calendar: cal)!
+check(undatedA.dedupeID == undatedB.dedupeID, "undated retry same ID")
+let branchRows = [Row(amount: 5000, memo: "스타벅스강남점", date: at(12, 17, 9, 0))]
+let otherBranch = CardNotificationParser.parse(text: "신한카드 승인취소 5,000원 12/18 10:00 스타벅스홍대점", senderApp: nil, now: now, calendar: cal)!
+check(CardNotificationParser.findCancellationTarget(in: branchRows, parsed: otherBranch) == nil, "different branch not matched")
+let ambiguousRows = [Row(amount: 5000, memo: "스타벅스 라떼", date: at(12, 15, 9, 0)), Row(amount: 5000, memo: "스벅 커피", date: at(12, 16, 9, 0))]
+let brandOnly = CardNotificationParser.parse(text: "신한카드 승인취소 5,000원 12/18 10:00 스타벅스", senderApp: nil, now: now, calendar: cal)!
+check(CardNotificationParser.findCancellationTarget(in: ambiguousRows, parsed: brandOnly) == nil, "ambiguous loose matches refused")
+check(CardNotificationParser.findCancellationTarget(in: [ambiguousRows[0]], parsed: brandOnly)?.memo == "스타벅스 라떼", "single loose match accepted")
+let suite = "CardAndBrandTests.\(UUID().uuidString)"
+let defaults = UserDefaults(suiteName: suite)!
+check(!ProcessedCancellations.contains(cancel.dedupeID, defaults: defaults), "not yet processed")
+ProcessedCancellations.record(cancel.dedupeID, defaults: defaults)
+check(ProcessedCancellations.contains(cancel.dedupeID, defaults: defaults), "processed recorded")
+for _ in 0..<250 { ProcessedCancellations.record(UUID(), defaults: defaults) }
+check((defaults.stringArray(forKey: ProcessedCancellations.key) ?? []).count == ProcessedCancellations.limit, "bounded to 200")
+check(!ProcessedCancellations.contains(cancel.dedupeID, defaults: defaults), "oldest evicted")
+defaults.removePersistentDomain(forName: suite)
+
 print("Passed card notification, quick record, and brand catalog checks")
