@@ -231,6 +231,33 @@ struct CategoryBadge: View {
     }
 }
 
+/// Round brand logo: bundled image when present, else signature color + white monogram.
+struct BrandBadge: View {
+    let brand: BrandInfo
+    var body: some View {
+        Group {
+            if let asset = brand.assetName, UIImage(named: asset) != nil {
+                Image(asset).resizable().scaledToFill()
+            } else {
+                Text(brand.monogram).font(.system(size: brand.monogram.count > 2 ? 11 : 15, weight: .heavy, design: .rounded))
+                    .foregroundStyle(.white).minimumScaleFactor(0.6).lineLimit(1).padding(4)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color(hex: brand.hexColor))
+            }
+        }
+        .frame(width: 38, height: 38).clipShape(Circle())
+        .overlay(Circle().stroke(AppStyle.outline.opacity(0.5), lineWidth: 1))
+        .accessibilityHidden(true)
+    }
+}
+
+extension Color {
+    init(hex: String) {
+        let value = UInt32(hex.trimmingCharacters(in: CharacterSet(charactersIn: "#")), radix: 16) ?? 0x7C6354
+        self.init(red: Double((value >> 16) & 255) / 255, green: Double((value >> 8) & 255) / 255, blue: Double(value & 255) / 255)
+    }
+}
+
 func currencyText(_ amount: Int) -> String {
     amount.formatted(.currency(code: "KRW").precision(.fractionLength(0)))
 }
@@ -238,11 +265,19 @@ func currencyText(_ amount: Int) -> String {
 struct LedgerRow: View {
     let expense: Expense
     @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage("showBrandLogos") private var showBrandLogos = true
+    @ViewBuilder private var badge: some View {
+        if showBrandLogos, let brand = BrandCatalog.match(in: expense.memo) ?? expense.rawInput.flatMap(BrandCatalog.match(in:)) {
+            BrandBadge(brand: brand)
+        } else {
+            CategoryBadge(category: expense.category)
+        }
+    }
     var body: some View {
         // Accessibility sizes stack vertically so memo and amount wrap instead of truncating.
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 6) {
-                CategoryBadge(category: expense.category)
+                badge
                 memoText.fixedSize(horizontal: false, vertical: true)
                 detailText
                 amountText.fixedSize(horizontal: false, vertical: true)
@@ -250,7 +285,7 @@ struct LedgerRow: View {
             }.frame(maxWidth: .infinity, alignment: .leading).modifier(RowCard())
         } else {
             HStack(spacing: 12) {
-                CategoryBadge(category: expense.category)
+                badge
                 VStack(alignment: .leading, spacing: 5) { memoText.lineLimit(2); detailText }
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 5) {

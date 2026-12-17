@@ -29,6 +29,7 @@ struct SettingsView: View {
     @State private var showWelcome = false
     @State private var isWorking = false
     @State private var showBudgets = false
+    @AppStorage("showBrandLogos") private var showBrandLogos = true
 
     var body: some View {
         NavigationStack {
@@ -46,6 +47,10 @@ struct SettingsView: View {
                             SettingsRow(title: "예산 · 고정비 관리", icon: "chart.pie.fill", color: AppStyle.mint, chevron: true)
                         }.buttonStyle(.plain)
                             .sheet(isPresented: $showBudgets) { BudgetRecurringView() }
+                        Toggle("브랜드 로고 표시", isOn: $showBrandLogos).padding(.vertical, 6)
+                        NavigationLink { ShortcutGuideView() } label: {
+                            SettingsRow(title: "카드 알림 자동 기록 설정", icon: "creditcard.fill", color: AppStyle.sky, chevron: true)
+                        }.buttonStyle(.plain)
                     }
                     SettingsCard(title: "데이터 관리",
                                  footer: "JSON 백업으로 기록을 복원할 수 있어요. CSV는 다른 앱에서 확인하는 용도예요. 내보낸 파일에는 거래 내용이 포함되니 보관 위치를 확인해 주세요.") {
