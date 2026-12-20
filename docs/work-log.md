@@ -298,3 +298,8 @@
   - **로직 테스트 (`Tools/check.sh`)**: **PASS 9/9 suite** (`CardAndBrand` **60 assertions PASS**, 0 FAIL, 0 SKIP)
   - **해소된 주요 버그**: 누적 이용금액 오인, 승인거절 저장, `우리동네마트`/`오류동김밥` 오처리, 미래·다른 지점 취소 오매칭, 날짜 없는 알림 300초 윈도우 중복 차단 및 4시간 뒤 재결제 허용
   - **남은 경계(2회 수정 후 사용자 보고)**: 날짜 없는 취소 알림을 301초 뒤 재전달할 경우 만료 캐시 통과 가능성 + SwiftData 삭제/UserDefaults 표식 비원자성; 실기기 잠금화면·Wallet 자동화 미검증
+
+---
+
+## 2026-12-20 — PR #10 CI 통과 확인 기록 (`b7f8b17`)
+- **내용**: `AppDesign.swift` (`CategoryStackBar` `CGFloat` 타입 체커 타임아웃 수정, PR #10) 병합 후 GitHub Actions `CI · 50101207133` 전체 통과 확인 (`Logic, Watch outbox and SwiftData checks` + `Build iPhone and embedded Watch app`, `2m 20s`, `success`).
