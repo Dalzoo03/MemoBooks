@@ -102,11 +102,10 @@ check((defaults.stringArray(forKey: ProcessedCancellations.key) ?? []).count == 
 check(!ProcessedCancellations.contains(cancel.dedupeID, defaults: defaults), "oldest evicted")
 defaults.removePersistentDomain(forName: suite)
 
-print("Passed card notification, quick record, and brand catalog checks")
 
 // Fintech app push notifications
-let fintech: [(String, Int, String, String?, Bool)] = [
-    ("[토스페이] 올리브영에서 6,200원 결제했어요", 6200, "올리브영", nil, false),
+let fintech: [(String, Int, String, String, Bool)] = [
+    ("[토스페이] 올리브영에서 6,200원 결제했어요", 6200, "올리브영", "토스뱅크", false),
     ("토스뱅크 체크카드 4,500원 결제 스타벅스", 4500, "스타벅스", "토스뱅크", false),
     ("카카오뱅크 8,900원 출금 · 배달의민족", 8900, "배달의민족", "카카오뱅크", false),
     ("신한SOL페이 12,000원 결제 완료 GS25", 12000, "GS25", "신한카드", false),
@@ -116,6 +115,16 @@ let fintech: [(String, Int, String, String?, Bool)] = [
 for (text, amount, merchant, company, cancel) in fintech {
     let p = CardNotificationParser.parse(text: text, senderApp: nil, now: now, calendar: cal)!
     check(p.amount == amount && p.merchant == merchant && p.isCancellation == cancel, "fintech \(text): \(p)")
-    if let company { check(p.cardCompany == company, "fintech company \(text): \(String(describing: p.cardCompany))") }
+    check(p.cardCompany == company, "fintech company \(text): \(String(describing: p.cardCompany))")
     check(BrandCatalog.match(in: p.merchant)?.name == merchant, "fintech brand \(text)")
 }
+
+// Non-payment notifications from bank/pay apps are not expenses
+for text in ["이번 주 쿠폰! 5,000원 할인", "토스뱅크 50,000원 출금 · 내 계좌 이체", "30,000원 입금되었어요",
+             "친구 초대하고 5,000원 받기", "포인트가 쌓였어요 1,000원"] {
+    check(CardNotificationParser.parse(text: text, senderApp: nil, now: now, calendar: cal) == nil, "non-payment rejected: \(text)")
+}
+let wallet = CardNotificationParser.parse(text: "스타벅스 5000원", senderApp: "Wallet", now: now, calendar: cal)
+check(wallet?.amount == 5000 && wallet?.merchant == "스타벅스", "wallet short format: \(String(describing: wallet))")
+check(CardNotificationParser.parse(text: "신한카드 승인 5,000원 출금동김밥", senderApp: nil, now: now, calendar: cal)?.merchant == "출금동김밥", "출금동김밥 kept")
+print("Passed card notification, quick record, and brand catalog checks")

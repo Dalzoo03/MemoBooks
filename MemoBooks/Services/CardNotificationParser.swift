@@ -23,6 +23,9 @@ protocol CardLedgerRecord {
 /// Pure parser for Korean card approval SMS / push notifications.
 enum CardNotificationParser {
     static let cancellationWords = ["승인취소", "결제취소", "취소", "환불"]
+    /// Coupons, transfers, deposits and rewards from bank/pay apps: carry "원" but are not card spending.
+    static let nonPaymentWords = ["쿠폰", "할인", "이벤트", "광고", "입금", "이체", "송금", "보냈어요", "받았어요", "받기", "이자", "캐시백", "충전"]
+    private static let paymentWords = ["승인", "결제", "사용", "출금", "취소", "환불"]
     static let rejectionWords = ["승인거절", "거래거절", "결제실패", "승인실패", "한도초과", "잔액부족"]
     /// Labeled non-payment amount fields ("누적 이용금액 300,000원") removed before reading the payment amount.
     private static let labeledAmountPattern = #"(?:월누적|누적|잔액|한도|합계|잔여|가능|포인트|적립)[^\n\d]{0,12}[0-9,]+(?:\s*원)?"#
@@ -35,7 +38,8 @@ enum CardNotificationParser {
     ]
 
     static func parse(text: String, senderApp: String?, now: Date = .now, calendar: Calendar = .current) -> ParsedCardNotification? {
-        guard !rejectionWords.contains(where: text.contains), let amount = amount(in: text) else { return nil }
+        guard !rejectionWords.contains(where: text.contains), !nonPaymentWords.contains(where: text.contains),
+              !isProseWithoutPayment(text), let amount = amount(in: text) else { return nil }
         let explicitDate = date(in: text, now: now, calendar: calendar)
         let date = explicitDate ?? now
         let company = cardCompany(in: text) ?? senderApp.flatMap(cardCompany(in:))
@@ -44,6 +48,12 @@ enum CardNotificationParser {
                                       isCancellation: isCancellation,
                                       dedupeID: dedupeID(text: text, senderApp: senderApp, explicitDate: explicitDate, now: now, calendar: calendar),
                                       hasExplicitDate: explicitDate != nil)
+    }
+
+    /// "스타벅스 5000원" (Wallet) passes; a sentence like "포인트가 쌓였어요 1,000원" with no payment word does not.
+    private static func isProseWithoutPayment(_ text: String) -> Bool {
+        !paymentWords.contains(where: text.contains)
+            && text.range(of: #"[요다!?](?:\s|$)"#, options: .regularExpression) != nil
     }
 
     // MARK: Amount
@@ -111,8 +121,9 @@ enum CardNotificationParser {
             #"[0-9,]+\s*원"#,
             #"\([^)]*\)"#,
             // Fintech pay/bank app headers and push boilerplate ("토스페이", "결제했어요").
-            #"토스페이|신한\s*SOL\s*페이|신한\s*SOL|KB\s*Pay|KB\s*페이|카카오페이|네이버페이"#,
-            #"(?:결제|승인|취소|출금)(?:했어요|되었습니다|됐어요)|완료|출금|했어요|되었습니다|됐어요"#,
+            #"(?<![A-Za-z가-힣0-9])(?:토스페이|신한\s*SOL\s*페이|신한\s*SOL|KB\s*Pay|KB\s*페이|카카오페이|네이버페이)(?![A-Za-z가-힣0-9])"#,
+            #"(?:결제|승인|취소|출금)?(?:했어요|되었습니다|됐어요)(?![가-힣])"#,
+            #"(?<![A-Za-z가-힣0-9])(?:완료|출금)(?![A-Za-z가-힣0-9])"#,
             // Issuer names only with a card/bank suffix or as the leading header, so "우리동네마트" survives.
             "(?:\(issuerNames))\\s*(?:체크|신용)?\\s*(?:카드|은행|BC)",
             "^\\s*(?:\(issuerNames))(?=\\s|[0-9(]|$)",
