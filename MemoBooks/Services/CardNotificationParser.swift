@@ -28,7 +28,7 @@ enum CardNotificationParser {
     private static let labeledAmountPattern = #"(?:월누적|누적|잔액|한도|합계|잔여|가능|포인트|적립)[^\n\d]{0,12}[0-9,]+(?:\s*원)?"#
     private static let issuerNames = "KB국민|NH농협|IBK|BC|비씨|국민|신한|현대|삼성|롯데|하나|우리|농협|씨티|기업|카카오뱅크|토스뱅크|케이뱅크"
     private static let cardCompanies: [(keys: [String], name: String)] = [
-        (["KB국민", "국민"], "KB국민카드"), (["신한"], "신한카드"), (["현대"], "현대카드"), (["삼성"], "삼성카드"),
+        (["KB국민", "국민", "KB Pay", "KB페이"], "KB국민카드"), (["신한"], "신한카드"), (["현대"], "현대카드"), (["삼성"], "삼성카드"),
         (["롯데"], "롯데카드"), (["하나"], "하나카드"), (["우리"], "우리카드"), (["NH농협", "농협"], "NH농협카드"),
         (["BC", "비씨"], "BC카드"), (["카카오뱅크"], "카카오뱅크"), (["토스뱅크", "토스"], "토스뱅크"),
         (["씨티"], "씨티카드"), (["IBK", "기업"], "IBK기업은행"), (["케이뱅크"], "케이뱅크"),
@@ -110,19 +110,23 @@ enum CardNotificationParser {
             #"[0-9]{1,2}:[0-9]{2}(?::[0-9]{2})?"#,
             #"[0-9,]+\s*원"#,
             #"\([^)]*\)"#,
+            // Fintech pay/bank app headers and push boilerplate ("토스페이", "결제했어요").
+            #"토스페이|신한\s*SOL\s*페이|신한\s*SOL|KB\s*Pay|KB\s*페이|카카오페이|네이버페이"#,
+            #"(?:결제|승인|취소|출금)(?:했어요|되었습니다|됐어요)|완료|출금|했어요|되었습니다|됐어요"#,
             // Issuer names only with a card/bank suffix or as the leading header, so "우리동네마트" survives.
             "(?:\(issuerNames))\\s*(?:체크|신용)?\\s*(?:카드|은행|BC)",
             "^\\s*(?:\(issuerNames))(?=\\s|[0-9(]|$)",
             #"\S*님"#,
             #"\S*\*\S*"#,
             #"승인취소|결제취소|취소|환불|승인|결제|사용|일시불|할부\s*[0-9]*\s*(?:개월)?|체크|신용|카드|해외|국내"#,
-            #"(?<![A-Za-z가-힣])[0-9]+(?![A-Za-z가-힣])"#,
+            #"(?<![A-Za-z가-힣0-9])[0-9]+(?![A-Za-z가-힣0-9])"#,
         ]
         for pattern in removals {
             t = t.replacingOccurrences(of: pattern, with: " ", options: [.regularExpression, .caseInsensitive])
         }
         let tokens = t.components(separatedBy: .whitespacesAndNewlines)
             .map { $0.trimmingCharacters(in: .punctuationCharacters.union(.symbols)) }
+            .map { $0.count > 2 && $0.hasSuffix("에서") ? String($0.dropLast(2)) : $0 }   // "올리브영에서"
             .filter { $0.rangeOfCharacter(from: .letters) != nil }
         return tokens.isEmpty ? "카드 결제" : tokens.joined(separator: " ")
     }

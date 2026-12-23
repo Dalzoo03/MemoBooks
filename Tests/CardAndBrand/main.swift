@@ -103,3 +103,19 @@ check(!ProcessedCancellations.contains(cancel.dedupeID, defaults: defaults), "ol
 defaults.removePersistentDomain(forName: suite)
 
 print("Passed card notification, quick record, and brand catalog checks")
+
+// Fintech app push notifications
+let fintech: [(String, Int, String, String?, Bool)] = [
+    ("[토스페이] 올리브영에서 6,200원 결제했어요", 6200, "올리브영", nil, false),
+    ("토스뱅크 체크카드 4,500원 결제 스타벅스", 4500, "스타벅스", "토스뱅크", false),
+    ("카카오뱅크 8,900원 출금 · 배달의민족", 8900, "배달의민족", "카카오뱅크", false),
+    ("신한SOL페이 12,000원 결제 완료 GS25", 12000, "GS25", "신한카드", false),
+    ("KB Pay 7,500원 승인 메가커피", 7500, "메가커피", "KB국민카드", false),
+    ("토스뱅크 체크카드 6,200원 결제취소 올리브영", 6200, "올리브영", "토스뱅크", true),
+]
+for (text, amount, merchant, company, cancel) in fintech {
+    let p = CardNotificationParser.parse(text: text, senderApp: nil, now: now, calendar: cal)!
+    check(p.amount == amount && p.merchant == merchant && p.isCancellation == cancel, "fintech \(text): \(p)")
+    if let company { check(p.cardCompany == company, "fintech company \(text): \(String(describing: p.cardCompany))") }
+    check(BrandCatalog.match(in: p.merchant)?.name == merchant, "fintech brand \(text)")
+}
