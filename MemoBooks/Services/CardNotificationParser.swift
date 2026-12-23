@@ -24,8 +24,7 @@ protocol CardLedgerRecord {
 enum CardNotificationParser {
     static let cancellationWords = ["승인취소", "결제취소", "취소", "환불"]
     /// Coupons, transfers, deposits and rewards from bank/pay apps: carry "원" but are not card spending.
-    static let nonPaymentWords = ["쿠폰", "할인쿠폰", "이벤트", "광고", "입금", "이체", "송금", "보냈어요", "받았어요", "받기", "이자", "캐시백", "카드대금", "청구", "ATM", "현금인출", "명세서",
-                                  "결제예정금액", "결제 예정 금액", "결제예정액", "출금예정", "출금 예정"]
+    static let nonPaymentWords = ["쿠폰", "할인쿠폰", "이벤트", "광고", "입금", "이체", "송금", "보냈어요", "받았어요", "받기", "이자", "캐시백", "카드대금", "청구", "ATM", "현금인출", "명세서"]
     private static let paymentWords = ["승인", "결제", "사용", "출금", "취소", "환불"]
     static let rejectionWords = ["승인거절", "거래거절", "결제실패", "승인실패", "한도초과", "잔액부족"]
     /// Labeled non-payment amount fields ("누적 이용금액 300,000원") removed before reading the payment amount.
@@ -40,7 +39,8 @@ enum CardNotificationParser {
 
     static func parse(text: String, senderApp: String?, now: Date = .now, calendar: Calendar = .current) -> ParsedCardNotification? {
         guard !rejectionWords.contains(where: text.contains), !nonPaymentWords.contains(where: text.uppercased().contains),
-              !isProseWithoutPayment(text), !lacksPaymentWordFromApp(text, senderApp: senderApp), let amount = amount(in: text) else { return nil }
+              !isProseWithoutPayment(text), !isScheduledNotice(text),
+              !lacksPaymentWordFromApp(text, senderApp: senderApp), let amount = amount(in: text) else { return nil }
         let explicitDate = date(in: text, now: now, calendar: calendar)
         let date = explicitDate ?? now
         let company = cardCompany(in: text) ?? senderApp.flatMap(cardCompany(in:))
@@ -62,6 +62,13 @@ enum CardNotificationParser {
     private static func lacksPaymentWordFromApp(_ text: String, senderApp: String?) -> Bool {
         let app = (senderApp ?? "").trimmingCharacters(in: .whitespaces).lowercased()
         return !app.isEmpty && app != "wallet" && app != "지갑" && !paymentWords.contains(where: text.contains)
+    }
+
+    /// Rejects scheduled/upcoming billing notices ("결제 예정금액", "결제될 예정입니다", "결제 예정일 안내")
+    /// while allowing a real approval SMS that merely notes "(결제 예정일 01/15)".
+    private static func isScheduledNotice(_ text: String) -> Bool {
+        text.replacingOccurrences(of: "예정일", with: "").contains("예정")
+            || (text.contains("예정일") && !text.contains("승인"))
     }
 
     // MARK: Amount

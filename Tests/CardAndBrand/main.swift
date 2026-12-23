@@ -143,4 +143,7 @@ let walletMulti = CardNotificationParser.parse(text: "스타벅스 강남 대로
 check(walletMulti?.amount == 5000 && walletMulti?.merchant == "스타벅스 강남 대로점", "wallet multi-word: \(String(describing: walletMulti))")
 let dueDate = CardNotificationParser.parse(text: "신한카드 승인 12,000원 스타벅스 (결제 예정일 01/15)", senderApp: nil, now: now, calendar: cal)
 check(dueDate?.amount == 12000 && dueDate?.merchant == "스타벅스", "approval with 예정일: \(String(describing: dueDate))")
+for text in ["이번 달 결제 예정금액 50,000원", "내일 50,000원이 결제될 예정입니다", "결제 예정일 01/15 금액 50,000원"] {
+    check(CardNotificationParser.parse(text: text, senderApp: "토스", now: now, calendar: cal) == nil, "scheduled notice rejected: \(text)")
+}
 print("Passed card notification, quick record, and brand catalog checks")
