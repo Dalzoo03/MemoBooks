@@ -24,7 +24,7 @@ protocol CardLedgerRecord {
 enum CardNotificationParser {
     static let cancellationWords = ["승인취소", "결제취소", "취소", "환불"]
     /// Coupons, transfers, deposits and rewards from bank/pay apps: carry "원" but are not card spending.
-    static let nonPaymentWords = ["쿠폰", "할인쿠폰", "이벤트", "광고", "입금", "이체", "송금", "보냈어요", "받았어요", "받기", "이자", "캐시백", "카드대금", "청구", "ATM", "현금인출"]
+    static let nonPaymentWords = ["쿠폰", "할인쿠폰", "이벤트", "광고", "입금", "이체", "송금", "보냈어요", "받았어요", "받기", "이자", "캐시백", "카드대금", "청구", "ATM", "현금인출", "예정", "명세서"]
     private static let paymentWords = ["승인", "결제", "사용", "출금", "취소", "환불"]
     static let rejectionWords = ["승인거절", "거래거절", "결제실패", "승인실패", "한도초과", "잔액부족"]
     /// Labeled non-payment amount fields ("누적 이용금액 300,000원") removed before reading the payment amount.
@@ -52,8 +52,10 @@ enum CardNotificationParser {
 
     /// "스타벅스 5000원" (Wallet) passes; a sentence like "포인트가 쌓였어요 1,000원" with no payment word does not.
     private static func isProseWithoutPayment(_ text: String) -> Bool {
-        !paymentWords.contains(where: text.contains)
-            && text.range(of: #"[요다!?](?:\s|$)"#, options: .regularExpression) != nil
+        guard !paymentWords.contains(where: text.contains) else { return false }
+        return text.range(of: #"[요다!?](?:\s|$)"#, options: .regularExpression) != nil
+            || text.split(whereSeparator: \.isWhitespace).count > 3
+            || ["이용금액", "안내", "알림"].contains(where: text.contains)
     }
 
     /// Bank/pay/card apps must say 승인·결제 etc.; only Wallet (or no sender) may send the bare "가맹점 금액원" form.

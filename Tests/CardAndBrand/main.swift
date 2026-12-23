@@ -136,4 +136,7 @@ for text in ["신한카드 5,000원 승인 할인마트", "할인마트 5000원"
     check(p?.amount == 5000 && p?.merchant == "할인마트", "할인마트 kept: \(String(describing: p))")
 }
 check(CardNotificationParser.parse(text: "신한카드 승인 5,000원 네이버페이 가맹점", senderApp: nil, now: now, calendar: cal)?.merchant == "네이버페이 가맹점", "mid-text pay name kept")
+check(CardNotificationParser.parse(text: "이번 달 결제 예정 금액 50,000원", senderApp: "토스", now: now, calendar: cal) == nil, "billing notice rejected")
+check(CardNotificationParser.parse(text: "이번 달 카드 이용금액 50,000원", senderApp: nil, now: now, calendar: cal) == nil, "usage summary rejected")
+check(CardNotificationParser.parse(text: "스타벅스 강남점 5000원", senderApp: "Wallet", now: now, calendar: cal)?.merchant == "스타벅스 강남점", "wallet with branch")
 print("Passed card notification, quick record, and brand catalog checks")
