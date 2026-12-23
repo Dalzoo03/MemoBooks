@@ -127,4 +127,13 @@ for text in ["이번 주 쿠폰! 5,000원 할인", "토스뱅크 50,000원 출�
 let wallet = CardNotificationParser.parse(text: "스타벅스 5000원", senderApp: "Wallet", now: now, calendar: cal)
 check(wallet?.amount == 5000 && wallet?.merchant == "스타벅스", "wallet short format: \(String(describing: wallet))")
 check(CardNotificationParser.parse(text: "신한카드 승인 5,000원 출금동김밥", senderApp: nil, now: now, calendar: cal)?.merchant == "출금동김밥", "출금동김밥 kept")
+// Sender-aware payment keyword requirement and header anchoring
+for (text, app) in [("이번 달 카드대금 50,000원", "토스"), ("토스뱅크 50,000원 출금 · ATM", "토스"), ("이번 주 쿠폰! 5,000원 할인", "토스")] {
+    check(CardNotificationParser.parse(text: text, senderApp: app, now: now, calendar: cal) == nil, "app non-payment rejected: \(text)")
+}
+for text in ["신한카드 5,000원 승인 할인마트", "할인마트 5000원"] {
+    let p = CardNotificationParser.parse(text: text, senderApp: nil, now: now, calendar: cal)
+    check(p?.amount == 5000 && p?.merchant == "할인마트", "할인마트 kept: \(String(describing: p))")
+}
+check(CardNotificationParser.parse(text: "신한카드 승인 5,000원 네이버페이 가맹점", senderApp: nil, now: now, calendar: cal)?.merchant == "네이버페이 가맹점", "mid-text pay name kept")
 print("Passed card notification, quick record, and brand catalog checks")
