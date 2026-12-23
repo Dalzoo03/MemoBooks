@@ -139,4 +139,8 @@ check(CardNotificationParser.parse(text: "신한카드 승인 5,000원 네이버
 check(CardNotificationParser.parse(text: "이번 달 결제 예정 금액 50,000원", senderApp: "토스", now: now, calendar: cal) == nil, "billing notice rejected")
 check(CardNotificationParser.parse(text: "이번 달 카드 이용금액 50,000원", senderApp: nil, now: now, calendar: cal) == nil, "usage summary rejected")
 check(CardNotificationParser.parse(text: "스타벅스 강남점 5000원", senderApp: "Wallet", now: now, calendar: cal)?.merchant == "스타벅스 강남점", "wallet with branch")
+let walletMulti = CardNotificationParser.parse(text: "스타벅스 강남 대로점 5000원", senderApp: "Wallet", now: now, calendar: cal)
+check(walletMulti?.amount == 5000 && walletMulti?.merchant == "스타벅스 강남 대로점", "wallet multi-word: \(String(describing: walletMulti))")
+let dueDate = CardNotificationParser.parse(text: "신한카드 승인 12,000원 스타벅스 (결제 예정일 01/15)", senderApp: nil, now: now, calendar: cal)
+check(dueDate?.amount == 12000 && dueDate?.merchant == "스타벅스", "approval with 예정일: \(String(describing: dueDate))")
 print("Passed card notification, quick record, and brand catalog checks")
