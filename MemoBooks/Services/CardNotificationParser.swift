@@ -23,19 +23,24 @@ protocol CardLedgerRecord {
 /// Pure parser for Korean card approval SMS / push notifications.
 enum CardNotificationParser {
     static let cancellationWords = ["승인취소", "결제취소", "취소", "환불"]
+    /// Coupons, transfers, deposits and rewards from bank/pay apps: carry "원" but are not card spending.
+    static let nonPaymentWords = ["쿠폰", "할인쿠폰", "이벤트", "광고", "입금", "이체", "송금", "보냈어요", "받았어요", "받기", "이자", "캐시백", "카드대금", "청구", "ATM", "현금인출", "명세서"]
+    private static let paymentWords = ["승인", "결제", "사용", "출금", "취소", "환불"]
     static let rejectionWords = ["승인거절", "거래거절", "결제실패", "승인실패", "한도초과", "잔액부족"]
     /// Labeled non-payment amount fields ("누적 이용금액 300,000원") removed before reading the payment amount.
     private static let labeledAmountPattern = #"(?:월누적|누적|잔액|한도|합계|잔여|가능|포인트|적립)[^\n\d]{0,12}[0-9,]+(?:\s*원)?"#
     private static let issuerNames = "KB국민|NH농협|IBK|BC|비씨|국민|신한|현대|삼성|롯데|하나|우리|농협|씨티|기업|카카오뱅크|토스뱅크|케이뱅크"
     private static let cardCompanies: [(keys: [String], name: String)] = [
-        (["KB국민", "국민"], "KB국민카드"), (["신한"], "신한카드"), (["현대"], "현대카드"), (["삼성"], "삼성카드"),
+        (["KB국민", "국민", "KB Pay", "KB페이"], "KB국민카드"), (["신한"], "신한카드"), (["현대"], "현대카드"), (["삼성"], "삼성카드"),
         (["롯데"], "롯데카드"), (["하나"], "하나카드"), (["우리"], "우리카드"), (["NH농협", "농협"], "NH농협카드"),
         (["BC", "비씨"], "BC카드"), (["카카오뱅크"], "카카오뱅크"), (["토스뱅크", "토스"], "토스뱅크"),
         (["씨티"], "씨티카드"), (["IBK", "기업"], "IBK기업은행"), (["케이뱅크"], "케이뱅크"),
     ]
 
     static func parse(text: String, senderApp: String?, now: Date = .now, calendar: Calendar = .current) -> ParsedCardNotification? {
-        guard !rejectionWords.contains(where: text.contains), let amount = amount(in: text) else { return nil }
+        guard !rejectionWords.contains(where: text.contains), !nonPaymentWords.contains(where: text.uppercased().contains),
+              !isProseWithoutPayment(text), !isScheduledNotice(text),
+              !lacksPaymentWordFromApp(text, senderApp: senderApp), let amount = amount(in: text) else { return nil }
         let explicitDate = date(in: text, now: now, calendar: calendar)
         let date = explicitDate ?? now
         let company = cardCompany(in: text) ?? senderApp.flatMap(cardCompany(in:))
@@ -44,6 +49,26 @@ enum CardNotificationParser {
                                       isCancellation: isCancellation,
                                       dedupeID: dedupeID(text: text, senderApp: senderApp, explicitDate: explicitDate, now: now, calendar: calendar),
                                       hasExplicitDate: explicitDate != nil)
+    }
+
+    /// "스타벅스 5000원" (Wallet) passes; a sentence like "포인트가 쌓였어요 1,000원" with no payment word does not.
+    private static func isProseWithoutPayment(_ text: String) -> Bool {
+        guard !paymentWords.contains(where: text.contains) else { return false }
+        return text.range(of: #"[요다!?](?:\s|$)"#, options: .regularExpression) != nil
+            || ["이용금액", "안내", "알림"].contains(where: text.contains)
+    }
+
+    /// Bank/pay/card apps must say 승인·결제 etc.; only Wallet (or no sender) may send the bare "가맹점 금액원" form.
+    private static func lacksPaymentWordFromApp(_ text: String, senderApp: String?) -> Bool {
+        let app = (senderApp ?? "").trimmingCharacters(in: .whitespaces).lowercased()
+        return !app.isEmpty && app != "wallet" && app != "지갑" && !paymentWords.contains(where: text.contains)
+    }
+
+    /// Rejects scheduled/upcoming billing notices ("결제 예정금액", "결제될 예정입니다", "결제 예정일 안내")
+    /// while allowing a real approval SMS that merely notes "(결제 예정일 01/15)".
+    private static func isScheduledNotice(_ text: String) -> Bool {
+        text.replacingOccurrences(of: "예정일", with: "").contains("예정")
+            || (text.contains("예정일") && !text.contains("승인"))
     }
 
     // MARK: Amount
@@ -110,19 +135,24 @@ enum CardNotificationParser {
             #"[0-9]{1,2}:[0-9]{2}(?::[0-9]{2})?"#,
             #"[0-9,]+\s*원"#,
             #"\([^)]*\)"#,
+            // Fintech pay/bank app headers and push boilerplate ("토스페이", "결제했어요").
+            #"^\s*(?:토스페이|신한\s*SOL\s*페이|신한\s*SOL|KB\s*Pay|KB\s*페이|카카오페이|네이버페이)(?=\s|$)"#,
+            #"(?:결제|승인|취소|출금)?(?:했어요|되었습니다|됐어요)(?![가-힣])"#,
+            #"(?<![A-Za-z가-힣0-9])(?:완료|출금)(?![A-Za-z가-힣0-9])"#,
             // Issuer names only with a card/bank suffix or as the leading header, so "우리동네마트" survives.
             "(?:\(issuerNames))\\s*(?:체크|신용)?\\s*(?:카드|은행|BC)",
             "^\\s*(?:\(issuerNames))(?=\\s|[0-9(]|$)",
             #"\S*님"#,
             #"\S*\*\S*"#,
             #"승인취소|결제취소|취소|환불|승인|결제|사용|일시불|할부\s*[0-9]*\s*(?:개월)?|체크|신용|카드|해외|국내"#,
-            #"(?<![A-Za-z가-힣])[0-9]+(?![A-Za-z가-힣])"#,
+            #"(?<![A-Za-z가-힣0-9])[0-9]+(?![A-Za-z가-힣0-9])"#,
         ]
         for pattern in removals {
             t = t.replacingOccurrences(of: pattern, with: " ", options: [.regularExpression, .caseInsensitive])
         }
         let tokens = t.components(separatedBy: .whitespacesAndNewlines)
             .map { $0.trimmingCharacters(in: .punctuationCharacters.union(.symbols)) }
+            .map { $0.count > 2 && $0.hasSuffix("에서") ? String($0.dropLast(2)) : $0 }   // "올리브영에서"
             .filter { $0.rangeOfCharacter(from: .letters) != nil }
         return tokens.isEmpty ? "카드 결제" : tokens.joined(separator: " ")
     }

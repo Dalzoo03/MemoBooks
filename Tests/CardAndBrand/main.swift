@@ -102,4 +102,48 @@ check((defaults.stringArray(forKey: ProcessedCancellations.key) ?? []).count == 
 check(!ProcessedCancellations.contains(cancel.dedupeID, defaults: defaults), "oldest evicted")
 defaults.removePersistentDomain(forName: suite)
 
+
+// Fintech app push notifications
+let fintech: [(String, Int, String, String, Bool)] = [
+    ("[토스페이] 올리브영에서 6,200원 결제했어요", 6200, "올리브영", "토스뱅크", false),
+    ("토스뱅크 체크카드 4,500원 결제 스타벅스", 4500, "스타벅스", "토스뱅크", false),
+    ("카카오뱅크 8,900원 출금 · 배달의민족", 8900, "배달의민족", "카카오뱅크", false),
+    ("신한SOL페이 12,000원 결제 완료 GS25", 12000, "GS25", "신한카드", false),
+    ("KB Pay 7,500원 승인 메가커피", 7500, "메가커피", "KB국민카드", false),
+    ("토스뱅크 체크카드 6,200원 결제취소 올리브영", 6200, "올리브영", "토스뱅크", true),
+]
+for (text, amount, merchant, company, cancel) in fintech {
+    let p = CardNotificationParser.parse(text: text, senderApp: nil, now: now, calendar: cal)!
+    check(p.amount == amount && p.merchant == merchant && p.isCancellation == cancel, "fintech \(text): \(p)")
+    check(p.cardCompany == company, "fintech company \(text): \(String(describing: p.cardCompany))")
+    check(BrandCatalog.match(in: p.merchant)?.name == merchant, "fintech brand \(text)")
+}
+
+// Non-payment notifications from bank/pay apps are not expenses
+for text in ["이번 주 쿠폰! 5,000원 할인", "토스뱅크 50,000원 출금 · 내 계좌 이체", "30,000원 입금되었어요",
+             "친구 초대하고 5,000원 받기", "포인트가 쌓였어요 1,000원"] {
+    check(CardNotificationParser.parse(text: text, senderApp: nil, now: now, calendar: cal) == nil, "non-payment rejected: \(text)")
+}
+let wallet = CardNotificationParser.parse(text: "스타벅스 5000원", senderApp: "Wallet", now: now, calendar: cal)
+check(wallet?.amount == 5000 && wallet?.merchant == "스타벅스", "wallet short format: \(String(describing: wallet))")
+check(CardNotificationParser.parse(text: "신한카드 승인 5,000원 출금동김밥", senderApp: nil, now: now, calendar: cal)?.merchant == "출금동김밥", "출금동김밥 kept")
+// Sender-aware payment keyword requirement and header anchoring
+for (text, app) in [("이번 달 카드대금 50,000원", "토스"), ("토스뱅크 50,000원 출금 · ATM", "토스"), ("이번 주 쿠폰! 5,000원 할인", "토스")] {
+    check(CardNotificationParser.parse(text: text, senderApp: app, now: now, calendar: cal) == nil, "app non-payment rejected: \(text)")
+}
+for text in ["신한카드 5,000원 승인 할인마트", "할인마트 5000원"] {
+    let p = CardNotificationParser.parse(text: text, senderApp: nil, now: now, calendar: cal)
+    check(p?.amount == 5000 && p?.merchant == "할인마트", "할인마트 kept: \(String(describing: p))")
+}
+check(CardNotificationParser.parse(text: "신한카드 승인 5,000원 네이버페이 가맹점", senderApp: nil, now: now, calendar: cal)?.merchant == "네이버페이 가맹점", "mid-text pay name kept")
+check(CardNotificationParser.parse(text: "이번 달 결제 예정 금액 50,000원", senderApp: "토스", now: now, calendar: cal) == nil, "billing notice rejected")
+check(CardNotificationParser.parse(text: "이번 달 카드 이용금액 50,000원", senderApp: nil, now: now, calendar: cal) == nil, "usage summary rejected")
+check(CardNotificationParser.parse(text: "스타벅스 강남점 5000원", senderApp: "Wallet", now: now, calendar: cal)?.merchant == "스타벅스 강남점", "wallet with branch")
+let walletMulti = CardNotificationParser.parse(text: "스타벅스 강남 대로점 5000원", senderApp: "Wallet", now: now, calendar: cal)
+check(walletMulti?.amount == 5000 && walletMulti?.merchant == "스타벅스 강남 대로점", "wallet multi-word: \(String(describing: walletMulti))")
+let dueDate = CardNotificationParser.parse(text: "신한카드 승인 12,000원 스타벅스 (결제 예정일 01/15)", senderApp: nil, now: now, calendar: cal)
+check(dueDate?.amount == 12000 && dueDate?.merchant == "스타벅스", "approval with 예정일: \(String(describing: dueDate))")
+for text in ["이번 달 결제 예정금액 50,000원", "내일 50,000원이 결제될 예정입니다", "결제 예정일 01/15 금액 50,000원"] {
+    check(CardNotificationParser.parse(text: text, senderApp: "토스", now: now, calendar: cal) == nil, "scheduled notice rejected: \(text)")
+}
 print("Passed card notification, quick record, and brand catalog checks")
